@@ -1,0 +1,753 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=27mm}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\addbibresource{references.bib}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{counterexample}{Counterexample}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\sig}{\sigma}
+\newcommand{\N}{N}
+\newcommand{\Uone}{U_1}
+\newcommand{\Upos}{U_1^{+}}
+\newcommand{\Lplus}{\mathcal{L}^{+}_{1,1}}
+\newcommand{\AlgEquiv}{\simeq_{\R\text{-alg}}}
+\newcommand{\MulEquiv}{\simeq_{\mathrm{grp}}}
+
+\title{\textbf{Intrinsic Realization of the Proper Orthochronous \texorpdfstring{$1+1$}{1+1} Lorentz Boost Group by a Two-Sector Real Algebra}\\[0.45em]
+\large Carrier equivalence, dependency audit, and formal Lean verification\\[0.35em]
+\normalsize Version 3}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{27 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note asks a deliberately limited mathematical question. A two-dimensional associative unital real algebra $A$ is chosen together with two nonzero complementary orthogonal idempotents $p,q$. Does the intrinsic multiplicative structure of that chosen carrier realize the proper orthochronous $1+1$ Lorentz boost group, or does it merely reproduce isolated hyperbolic identities?
+
+The carrier description is first audited. In any unital real algebra, the existence of a nontrivial split generator $\eps$ with $\eps^2=1$ and $\eps\neq\pm1$ is equivalent to the existence of two nonzero complementary orthogonal idempotents. Thus replacing one description by the other is a reformulation, not an assumption reduction. In dimension two, commutativity is derived rather than assumed; the idempotents form a basis and force $A\AlgEquiv\R\times\R$. The sector-exchanging involution induces the multiplicative norm $\N(ap+bq)=ab$. The positive norm-one units are uniquely $g_\eta=e^\eta p+e^{-\eta}q$, and their ordinary left-multiplication action gives reciprocal sector scaling.
+
+Independently, define
+\[
+ J=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad
+ \Lplus:=\{M\in M_2(\R):M^TJM=J,\ \det M=1,\ M_{00}>0\}.
+\]
+No rapidity parametrization is built into this definition. Every $M\in\Lplus$ is proved to have a unique rapidity $\eta$ and to equal
+\[
+ B(\eta)=\begin{pmatrix}\cosh\eta&\sinh\eta\\\sinh\eta&\cosh\eta\end{pmatrix}.
+\]
+When regular multiplication by $g_\eta$ is written in the independently defined coordinates $u=T+X$, $v=T-X$, its matrix is exactly $B(\eta)$. The representation is faithful, and the positive norm-one unit group is group-isomorphic to $\Lplus$ through this same regular action.
+
+Hence the selected carrier intrinsically realizes the proper orthochronous $1+1$ Lorentz boost group. The selection of the carrier itself is not derived or explained. The result is strictly $1+1$-dimensional; no $3+1$ extension, physical realization, dynamics, value of $c$, or interpretation of the sectors is claimed. All central dependency and group-identification statements are formalized in Lean~4.
+\end{abstract}
+
+\noindent\textbf{Keywords:} split-complex algebra; complementary idempotents; norm-one units; Lorentz group; rapidity; faithful representation; formal verification; Lean~4.
+
+\section{Question and scope}
+
+The mathematical question is:
+\begin{quote}
+Given a specified two-sector real algebraic carrier, does its intrinsic positive norm-one multiplicative action realize exactly the proper orthochronous $1+1$ Lorentz boost group?
+\end{quote}
+
+This is not a selection theorem for the carrier. No argument is offered for why such an algebra must occur in nature or in any external theory. The objective is conditional: determine exactly what follows from the carrier once it is chosen.
+
+The methodological constraint is a \emph{conservation of difficulty}. An equivalent reformulation of an assumption is not counted as a derivation. A structure is called derived here only when it follows from logically prior data without reintroducing the target structure under another name.
+
+The result is restricted to $1+1$ dimensions. The equations are interpreted only as the algebraic, quadratic-form, representation-theoretic, or group-theoretic statements that they prove.
+
+\section{Historical position}
+
+Algebraic systems containing a real generator whose square is $+1$ occur in Cockle's nineteenth-century work \cite{Cockle1848,Cockle1849}. Split-complex, hyperbolic, or ``perplex'' numbers and their relation to Lorentzian formulas are established mathematics; Fjelstad treats the relation to special relativity explicitly \cite{Fjelstad1986}, and Sobczyk gives a systematic account of the hyperbolic number plane \cite{Sobczyk1995}. Einstein's 1905 paper gives the physical kinematics of special relativity \cite{Einstein1905}; Minkowski's 1908 lecture, published in 1909, gives its invariant spacetime formulation \cite{Minkowski1909}.
+
+No novelty is claimed for the existence of split-complex descriptions of $1+1$ Lorentz transformations. The purpose of the present note is narrower: to separate carrier choice from consequences, to identify the intrinsic norm-one action with an independently defined Lorentz group, and to formalize the dependency chain.
+
+\section{Primitive carrier data}
+\label{sec:primitive}
+
+Let $A$ be an associative unital real algebra satisfying
+\begin{equation}
+ \dim_{\R}A=2.
+ \label{eq:dim2}
+\end{equation}
+Assume $p,q\in A$ satisfy
+\begin{equation}
+ p^2=p,\qquad q^2=q,\qquad pq=0,\qquad p+q=1,
+ \label{eq:sector-relations}
+\end{equation}
+and
+\begin{equation}
+ p\neq0,\qquad q\neq0.
+ \label{eq:sector-nonzero}
+\end{equation}
+
+Commutativity is not assumed. No split generator, multiplication table, involution, norm, quadratic form, norm-one group, boost, rapidity, or Minkowski coordinates are primitive.
+
+\section{Carrier equivalence: reformulation, not weakening}
+\label{sec:carrier-equivalence}
+
+Two commonly used descriptions of the split carrier are equivalent under much weaker hypotheses than \eqref{eq:dim2}.
+
+\begin{theorem}[Equivalent carrier descriptions]
+Let $A$ be any associative unital real algebra. The following are equivalent:
+\begin{enumerate}[label=(\alph*)]
+\item there exists $\eps\in A$ such that
+\begin{equation}
+ \eps^2=1,\qquad \eps\neq1,\qquad \eps\neq-1;
+ \label{eq:split-generator}
+\end{equation}
+\item there exist $p,q\in A$ satisfying \eqref{eq:sector-relations} and \eqref{eq:sector-nonzero}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+From (b), set
+\begin{equation}
+ \eps:=p-q.
+ \label{eq:epsilon-from-pq}
+\end{equation}
+Since $q=1-p$ and $q^2=q$, orthogonality is two-sided: $qp=0$. Hence
+\[
+\eps^2=(p-q)^2=p^2-pq-qp+q^2=p+q=1.
+\]
+If $\eps=1$, then $p-q=p+q$, so $q=0$; if $\eps=-1$, then $p-q=-(p+q)$, so $p=0$. Thus \eqref{eq:split-generator} holds.
+
+Conversely, from (a) define
+\begin{equation}
+ p:=\frac{1+\eps}{2},\qquad q:=\frac{1-\eps}{2}.
+ \label{eq:pq-from-epsilon}
+\end{equation}
+Using $\eps^2=1$ gives $p^2=p$, $q^2=q$, $pq=0$, and $p+q=1$. The conditions $\eps\neq-1$ and $\eps\neq1$ give $p\neq0$ and $q\neq0$, respectively.
+\end{proof}
+
+Thus \eqref{eq:split-generator} and \eqref{eq:sector-relations}--\eqref{eq:sector-nonzero} carry the same split-carrier information. The idempotent formulation is useful because the two sectors and their multiplication are explicit, but it is not a weaker carrier assumption.
+
+\section{Commutativity is derived in dimension two}
+
+\begin{proposition}
+Every two-dimensional associative unital real algebra is commutative.
+\end{proposition}
+
+\begin{proof}
+Choose $a\notin\R1$. Then $(1,a)$ is linearly independent and, by \eqref{eq:dim2}, a basis. Thus
+\[
+ x=\alpha1+\beta a,\qquad y=\gamma1+\delta a.
+\]
+The real scalar image is central in a real algebra. Expanding both products by associativity gives
+\[
+xy=\alpha\gamma1+(\alpha\delta+\beta\gamma)a+\beta\delta a^2=yx.
+\]
+\end{proof}
+
+Accordingly, commutativity is not part of the primitive ledger in this version.
+
+\section{Sector basis and algebra identification}
+
+The relations \eqref{eq:sector-relations}--\eqref{eq:sector-nonzero} imply that $p$ and $q$ are linearly independent: from $ap+bq=0$, multiplication by $p$ gives $ap=0$, hence $a=0$ because $p\neq0$; similarly $b=0$. Together with \eqref{eq:dim2}, $(p,q)$ is a basis of $A$.
+
+Therefore every $z\in A$ has unique coordinates
+\begin{equation}
+ z=ap+bq.
+ \label{eq:sector-decomp}
+\end{equation}
+Using commutativity as derived above and the sector relations,
+\begin{equation}
+ (ap+bq)(cp+dq)=ac\,p+bd\,q.
+ \label{eq:coord-mul}
+\end{equation}
+Hence
+\begin{equation}
+ \Phi:A\longrightarrow\R\times\R,\qquad \Phi(ap+bq)=(a,b)
+ \label{eq:Phi-prod}
+\end{equation}
+is a unital real-algebra isomorphism:
+\begin{equation}
+ \boxed{A\AlgEquiv\R\times\R.}
+ \label{eq:A-prod}
+\end{equation}
+
+Equation \eqref{eq:A-prod} identifies the chosen carrier. It does not select that carrier from alternatives.
+
+\section{Involution and multiplicative norm}
+
+Relative to the sector basis define
+\begin{equation}
+ \sig(ap+bq):=bp+aq.
+ \label{eq:sigma}
+\end{equation}
+Then $\sig(p)=q$, $\sig(q)=p$, $\sig^2=\id$, $\sig(1)=1$, and \eqref{eq:coord-mul} gives
+\begin{equation}
+ \sig(zw)=\sig(z)\sig(w).
+ \label{eq:sigma-mul}
+\end{equation}
+The algebra endomorphism exchanging $p$ and $q$ is unique because $(p,q)$ is a basis.
+
+For $z=ap+bq$,
+\[
+ z\sig(z)=(ap+bq)(bp+aq)=ab(p+q)=ab\,1.
+\]
+Define $\N(z)\in\R$ by
+\begin{equation}
+ z\sig(z)=\N(z)1.
+ \label{eq:norm-def}
+\end{equation}
+Then
+\begin{equation}
+ \boxed{\N(ap+bq)=ab.}
+ \label{eq:norm-coords}
+\end{equation}
+From \eqref{eq:coord-mul},
+\begin{equation}
+ \N(zw)=\N(z)\N(w).
+ \label{eq:norm-mul}
+\end{equation}
+
+Set $\eps=p-q$. By \cref{sec:carrier-equivalence}, $\eps^2=1$ and $\eps\neq\pm1$. Since $1=p+q$ and $\eps=p-q$,
+\begin{equation}
+ T1+X\eps=(T+X)p+(T-X)q.
+ \label{eq:TX-sector}
+\end{equation}
+Therefore
+\begin{equation}
+ \boxed{\N(T1+X\eps)=T^2-X^2.}
+ \label{eq:Minkowski-norm}
+\end{equation}
+In the basis $(1,\eps)$ the quadratic form is represented by
+\begin{equation}
+ J=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+ \label{eq:J}
+\end{equation}
+This is a statement about the norm induced by the selected algebra.
+
+\section{Norm-one units and the positive branch}
+
+Let
+\begin{equation}
+ \Uone(A):=\{g\in A:\N(g)=1\}.
+ \label{eq:U1}
+\end{equation}
+If $g\in\Uone(A)$, then $g\sig(g)=1$, so $g$ is a unit with inverse $\sig(g)$. Multiplicativity of $\N$ makes the norm-one units a subgroup of $A^\times$.
+
+For $g=ap+bq$,
+\begin{equation}
+ \N(g)=1\iff ab=1\iff b=a^{-1}.
+ \label{eq:norm-one-reciprocal}
+\end{equation}
+Define the algebraic positive branch
+\begin{equation}
+ \Upos(A):=\{ap+a^{-1}q:a>0\}\subset A^\times.
+ \label{eq:Upos}
+\end{equation}
+For each $a>0$ there is a unique $\eta=\log a$, hence every element of \eqref{eq:Upos} has the unique form
+\begin{equation}
+ \boxed{g_\eta=e^\eta p+e^{-\eta}q.}
+ \label{eq:geta}
+\end{equation}
+The sector multiplication yields
+\begin{equation}
+ g_0=1,\qquad g_{\eta_1}g_{\eta_2}=g_{\eta_1+\eta_2},\qquad g_\eta^{-1}=g_{-\eta}.
+ \label{eq:geta-group}
+\end{equation}
+Thus
+\begin{equation}
+ (\R,+)\MulEquiv\Upos(A).
+ \label{eq:R-Upos}
+\end{equation}
+
+The positivity condition is load-bearing for uniqueness on this branch. The full norm-one set has two algebraic branches:
+\begin{equation}
+ g\in\Uone(A)\iff \exists\eta\in\R:\ g=g_\eta\ \text{or}\ g=-g_\eta.
+ \label{eq:two-branches}
+\end{equation}
+In particular $-1\in\Uone(A)$ but $-1\notin\Upos(A)$. No topological identity-component statement is used.
+
+\section{Intrinsic regular action}
+\label{sec:regular-action}
+
+For
+\begin{equation}
+ z=up+vq,
+ \label{eq:zuv}
+\end{equation}
+ordinary multiplication by the derived unit $g_\eta$ gives
+\begin{equation}
+\begin{aligned}
+ g_\eta z
+ &=\left(e^\eta p+e^{-\eta}q\right)(up+vq)\\
+ &=e^\eta u\,p+e^{-\eta}v\,q.
+\end{aligned}
+\label{eq:intrinsic-action}
+\end{equation}
+Thus the sector coordinates of the regular action are
+\begin{equation}
+ \boxed{u'=e^\eta u,\qquad v'=e^{-\eta}v.}
+ \label{eq:reciprocal}
+\end{equation}
+This transformation is not separately postulated. It is the coordinate expression of multiplication by $g_\eta$.
+
+Since $\N(g_\eta)=1$ and $\N$ is multiplicative,
+\begin{equation}
+ \N(g_\eta z)=\N(z),
+ \label{eq:norm-action-invariant}
+\end{equation}
+which in sector coordinates is
+\begin{equation}
+ u'v'=uv.
+ \label{eq:uv-invariant}
+\end{equation}
+
+\section{Independent definition of the \texorpdfstring{$1+1$}{1+1} Lorentz boost group}
+\label{sec:lorentz-independent}
+
+The Lorentz side is now defined independently of $A$.
+
+On $V=\R^2$ with coordinates $(T,X)$, let $J$ be \eqref{eq:J} and
+\begin{equation}
+ Q(T,X)=T^2-X^2.
+ \label{eq:Q}
+\end{equation}
+Define
+\begin{equation}
+ \boxed{
+ \Lplus:=\left\{M\in M_2(\R):M^TJM=J,\ \det M=1,\ M_{00}>0\right\}.}
+ \label{eq:Lplus}
+\end{equation}
+No rapidity parameter occurs in \eqref{eq:Lplus}. This set is closed under multiplication and inversion and is the proper orthochronous $1+1$ boost group; it is often denoted $SO^+(1,1)$ or $SO_0(1,1)$. Here \eqref{eq:Lplus} is the definition used.
+
+For $\eta\in\R$, define only the candidate matrix
+\begin{equation}
+ B(\eta):=
+ \begin{pmatrix}
+ \cosh\eta&\sinh\eta\\
+ \sinh\eta&\cosh\eta
+ \end{pmatrix}.
+ \label{eq:B}
+\end{equation}
+Direct calculation gives
+\begin{equation}
+ B(\eta)^TJB(\eta)=J,
+ \qquad
+ \det B(\eta)=1,
+ \qquad
+ B(\eta)_{00}=\cosh\eta>0,
+ \label{eq:B-Lorentz}
+\end{equation}
+and
+\begin{equation}
+ B(0)=I,\qquad B(\eta_1)B(\eta_2)=B(\eta_1+\eta_2),\qquad B(\eta)^{-1}=B(-\eta).
+ \label{eq:B-group}
+\end{equation}
+
+The converse is the nontrivial classification statement.
+
+\begin{theorem}[Unique rapidity classification]
+For every $M\in M_2(\R)$,
+\begin{equation}
+ M\in\Lplus
+ \quad\Longleftrightarrow\quad
+ \exists!\eta\in\R:\ M=B(\eta).
+ \label{eq:unique-rapidity}
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Algebraic proof outline]
+Write $M=(m_{ij})$. From $M^TJM=J$ and $\det M=1$ one obtains
+\[
+ m_{00}^2-m_{10}^2=1,
+ \qquad
+ m_{00}m_{01}-m_{10}m_{11}=0,
+ \]
+\[
+ m_{01}^2-m_{11}^2=-1,
+ \qquad
+ m_{00}m_{11}-m_{01}m_{10}=1.
+\]
+Together with $m_{00}>0$, these imply
+\[
+ m_{11}=m_{00},\qquad m_{01}=m_{10},\qquad
+ m_{00}=\sqrt{1+m_{10}^2}.
+\]
+Set
+\[
+ \eta:=\operatorname{arsinh}(m_{10}).
+\]
+Then $\sinh\eta=m_{10}$ and $\cosh\eta=\sqrt{1+m_{10}^2}=m_{00}$, so $M=B(\eta)$. Uniqueness follows from injectivity of $\sinh$ on $\R$.
+\end{proof}
+
+The condition $M_{00}>0$ is necessary for this classification. The matrix $-I$ satisfies
+\begin{equation}
+ (-I)^TJ(-I)=J,\qquad \det(-I)=1,
+ \label{eq:minusI}
+\end{equation}
+but $(-I)_{00}=-1<0$, and $-I\neq B(\eta)$ for every real $\eta$.
+
+\section{The regular action is exactly the Lorentz boost representation}
+\label{sec:exact-identification}
+
+Introduce the independent linear change of coordinates
+\begin{equation}
+ u=T+X,\qquad v=T-X,
+ \label{eq:null-coords}
+\end{equation}
+with inverse
+\begin{equation}
+ T=\frac{u+v}{2},\qquad X=\frac{u-v}{2}.
+ \label{eq:null-inverse}
+\end{equation}
+By \eqref{eq:TX-sector}, the corresponding algebra element is
+\[
+ z=T1+X\eps=up+vq.
+\]
+Applying \eqref{eq:intrinsic-action} and then \eqref{eq:null-inverse},
+\begin{align}
+ T'&=\cosh\eta\,T+\sinh\eta\,X,
+ \label{eq:T-boost}\\
+ X'&=\sinh\eta\,T+\cosh\eta\,X.
+ \label{eq:X-boost}
+\end{align}
+Equivalently, the matrix of left multiplication by $g_\eta$ in the basis $(1,\eps)$ is
+\begin{equation}
+ \boxed{\rho(g_\eta)=B(\eta).}
+ \label{eq:rhoB}
+\end{equation}
+Indeed,
+\begin{equation}
+ g_\eta=\cosh\eta\,1+\sinh\eta\,\eps,
+ \qquad
+ g_\eta\eps=\sinh\eta\,1+\cosh\eta\,\eps,
+ \label{eq:columns}
+\end{equation}
+which are exactly the two columns of \eqref{eq:B}.
+
+The regular representation is faithful. If left multiplication by a unit $g$ is the identity map, then applying it to $1$ gives $g=1$. Hence
+\begin{equation}
+ \rho(g_1)=\rho(g_2)\Longrightarrow g_1=g_2.
+ \label{eq:faithful}
+\end{equation}
+
+Combine \eqref{eq:R-Upos}, \eqref{eq:unique-rapidity}, and \eqref{eq:rhoB}. The parameter $\eta$ is unique on both sides, and the same $\eta$ labels the regular action and the independently classified Lorentz matrix. Therefore:
+
+\begin{theorem}[Exact group identification]
+The regular multiplicative action induces a group isomorphism
+\begin{equation}
+ \boxed{\Upos(A)\MulEquiv\Lplus.}
+ \label{eq:main-isomorphism}
+\end{equation}
+Under this isomorphism, the image of $g\in\Upos(A)$ is exactly the matrix of left multiplication by $g$ in the basis $(1,\eps)$.
+\end{theorem}
+
+Thus \eqref{eq:main-isomorphism} is stronger than equality of selected coordinate formulas: the intrinsically defined positive norm-one unit group is faithfully represented as, and is group-isomorphic to, the independently defined proper orthochronous $1+1$ Lorentz boost group.
+
+\section{Consequences in standard coordinates}
+
+Only after \eqref{eq:main-isomorphism} introduce an arbitrary real scale $c$ by
+\begin{equation}
+ T=ct.
+ \label{eq:Tct}
+\end{equation}
+Then \eqref{eq:T-boost}--\eqref{eq:X-boost} become
+\begin{align}
+ ct'&=\cosh\eta\,ct+\sinh\eta\,x,
+ \label{eq:ctboost}\\
+ x'&=\sinh\eta\,ct+\cosh\eta\,x,
+ \label{eq:xboost}
+\end{align}
+and \eqref{eq:Minkowski-norm} gives
+\begin{equation}
+ c^2t'^2-x'^2=c^2t^2-x^2.
+ \label{eq:minkowski-c}
+\end{equation}
+The group-identification theorem does not depend on $c$. Equation \eqref{eq:Tct} is only a rescaling of the first coordinate.
+
+With
+\begin{equation}
+ \beta:=\tanh\eta,
+ \label{eq:beta}
+\end{equation}
+one has
+\begin{equation}
+ |\beta|<1,
+ \qquad
+ \gamma:=\cosh\eta=\frac{1}{\sqrt{1-\beta^2}},
+ \qquad
+ \gamma\beta=\sinh\eta.
+ \label{eq:gamma}
+\end{equation}
+These are identities of the hyperbolic parametrization of $B(\eta)$.
+
+\section{Sectorwise invariant dual pairings}
+
+For real dual coefficients $k_+,k_-$, let the contragredient transformation be
+\begin{equation}
+ k_+'=e^{-\eta}k_+,
+ \qquad
+ k_-'=e^\eta k_-.
+ \label{eq:dual-action}
+\end{equation}
+Together with \eqref{eq:reciprocal},
+\begin{equation}
+ k_+'u'=k_+u,
+ \qquad
+ k_-'v'=k_-v.
+ \label{eq:dual-invariant}
+\end{equation}
+These are invariant pairings between the sector representation and its contragredient representation. They are not used to establish the Lorentzian status of the action; that status is supplied by \eqref{eq:main-isomorphism}.
+
+If one writes $\Phi_+=k_+u$ and $\Phi_-=k_-v$, or subsequently $e^{i\Phi_\pm}$, this is optional notation and adds no theorem beyond \eqref{eq:dual-invariant}.
+
+\section{Sharpness and non-vacuity}
+\label{sec:sharpness}
+
+\subsection{Two-dimensionality is load-bearing}
+
+Complementary nonzero orthogonal idempotents do not force $A\cong\R\times\R$ in higher dimension. In $\R^3$ with coordinatewise multiplication, take
+\[
+ p=(1,0,0),\qquad q=(0,1,1).
+\]
+They satisfy all sector equations and are nonzero, but
+\[
+ ap+bq=(a,b,b)
+\]
+never equals $(0,1,0)$. Hence $(p,q)$ does not span $\R^3$ and no algebra isomorphism $\R^3\AlgEquiv\R\times\R$ exists.
+
+\subsection{The nonzero-sector hypotheses are load-bearing}
+
+Let $D=\R[\delta]/(\delta^2)$ be the dual-number algebra. It is two-dimensional and contains a nonzero element $\delta$ with $\delta^2=0$. The degenerate pair
+\begin{equation}
+ p=1,\qquad q=0
+ \label{eq:degenerate-pair}
+\end{equation}
+satisfies $p^2=p$, $q^2=q$, $pq=0$, and $p+q=1$, but $D$ is not isomorphic to $\R\times\R$: $D$ contains a nonzero square-zero element, whereas coordinatewise multiplication in $\R\times\R$ has none. The symmetric choice $p=0,q=1$ gives the same obstruction.
+
+Thus $p\neq0$ and $q\neq0$ are not cosmetic assumptions.
+
+\subsection{The positive branch is not the full norm-one group}
+
+Equation \eqref{eq:two-branches} shows that positivity is necessary for the unique real exponential parametrization. The full norm-one group also contains the negative branch. No topological statement is required.
+
+\subsection{The orthochronous inequality is load-bearing}
+
+Equation \eqref{eq:minusI} shows that preservation of $J$ and determinant one alone include $-I$, which is not a member of the real boost family \eqref{eq:B}. The condition $M_{00}>0$ removes this additional branch and is necessary for \eqref{eq:unique-rapidity}.
+
+\subsection{The hypotheses are satisfiable}
+
+The assumptions are not vacuous. The concrete algebra $A=\R\times\R$ with
+\[
+ p=(1,0),\qquad q=(0,1)
+\]
+satisfies \eqref{eq:dim2}--\eqref{eq:sector-nonzero}; the full construction and group isomorphism therefore have an explicit witness.
+
+\section{Why the result is specifically \texorpdfstring{$1+1$}{1+1}}
+\label{sec:dimension-scope}
+
+The sector norm factorization is
+\begin{equation}
+ T^2-X^2=(T+X)(T-X).
+ \label{eq:11-factor}
+\end{equation}
+Thus the null set in $1+1$ dimensions is the union of the two real lines $T+X=0$ and $T-X=0$, matching the two sector coordinates.
+
+No analogous factorization into two real linear forms exists for the nondegenerate $3+1$ quadratic form
+\begin{equation}
+ T^2-X^2-Y^2-Z^2.
+ \label{eq:31-form}
+\end{equation}
+Indeed, a product of two real linear forms has an associated symmetric matrix of rank at most $2$, whereas the matrix $\operatorname{diag}(1,-1,-1,-1)$ has rank $4$. Therefore the two-sector factorization used here is intrinsically a $1+1$ construction.
+
+This observation does not state that $1+1$ Lorentz boosts cannot occur as subgroups or restrictions of higher-dimensional Lorentz groups. It states only that the present two-linear-sector factorization does not by itself constitute a $3+1$ construction. No $3+1$ result is claimed in this paper.
+
+\section{Dependency and difficulty ledger}
+
+The exact logical status is summarized in \cref{tab:ledger}.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.57\textwidth}p{0.32\textwidth}@{}}
+\toprule
+\textbf{Item} & \textbf{Status}\\
+\midrule
+Associative unital real algebra, $\dim_\R A=2$ & Primitive carrier choice\\
+$p,q$ complementary orthogonal idempotents, $p,q\neq0$ & Primitive carrier choice\\
+Commutativity & Derived from dimension two\\
+Nontrivial split generator $\eps^2=1$, $\eps\neq\pm1$ & Equivalent carrier formulation, not weaker\\
+Nonzero complementary sector pair & Equivalent carrier formulation, not weaker\\
+Sector basis and $A\AlgEquiv\R\times\R$ & Derived\\
+Sector-exchanging involution & Derived\\
+$\N(ap+bq)=ab$ and multiplicativity & Derived\\
+Norm-one units & Derived\\
+Positive branch and unique $g_\eta$ parametrization & Derived after explicit positivity restriction\\
+Reciprocal sector action & Derived as ordinary multiplication by $g_\eta$\\
+Independent group $\Lplus$ & Defined without sector algebra or rapidity\\
+Unique rapidity classification of $\Lplus$ & Derived\\
+$\rho(g_\eta)=B(\eta)$ & Derived from regular multiplication\\
+Faithfulness of $\rho$ & Derived\\
+$\Upos(A)\MulEquiv\Lplus$ via the regular action & Derived\\
+$T=ct$ and the value/meaning of $c$ & Coordinate choice; value and meaning not derived\\
+Contragredient dual pairings & Derived; subordinate to group identification\\
+Reason for selecting the carrier & Not derived\\
+Physical realization or interpretation of sectors & Not claimed\\
+$3+1$ Lorentz geometry & Not derived; explicitly outside scope\\
+Dynamics, particles, spin, waves, clocks, internal motion & Not claimed\\
+\bottomrule
+\end{tabular}
+\caption{Carrier, derived structure, and unresolved burden.}
+\label{tab:ledger}
+\end{table}
+\FloatBarrier
+
+\section{Main theorem}
+
+\begin{theorem}[Conditional Lorentz-group realization]
+\label{thm:main}
+Let $A$ be a two-dimensional associative unital real algebra with nonzero complementary orthogonal idempotents $p,q$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $A$ is commutative and $A\AlgEquiv\R\times\R$;
+\item the sector-exchanging involution defines a multiplicative norm $\N(ap+bq)=ab$;
+\item the positive norm-one unit group $\Upos(A)$ is uniquely parametrized by $g_\eta=e^\eta p+e^{-\eta}q$ and is group-isomorphic to $(\R,+)$;
+\item regular multiplication acts on sector coordinates by $(u,v)\mapsto(e^\eta u,e^{-\eta}v)$;
+\item under $u=T+X$, $v=T-X$, the regular-action matrix is $B(\eta)$;
+\item the independently defined group $\Lplus$ in \eqref{eq:Lplus} consists exactly of the matrices $B(\eta)$, each with unique $\eta$;
+\item the regular action is faithful and induces the group isomorphism
+\begin{equation}
+ \boxed{\Upos(A)\MulEquiv\Lplus.}
+ \label{eq:theorem-iso}
+\end{equation}
+\end{enumerate}
+The isomorphism in (vii) maps each positive norm-one unit to the actual matrix of its regular multiplication action in the basis $(1,\eps)$.
+\end{theorem}
+
+The theorem is conditional on the chosen carrier. It does not assert a derivation or selection of that carrier.
+
+\section{Formal verification in Lean 4}
+\label{sec:lean}
+
+The third formalization separates the carrier, the independent Lorentz matrix group, and their group identification into distinct Lean modules:
+\begin{itemize}[nosep]
+\item \texttt{RequestProject/CarrierEquivalence.lean};
+\item \texttt{RequestProject/LorentzMatrix.lean};
+\item \texttt{RequestProject/SectorLorentzGroup.lean};
+\item the earlier algebraic development \texttt{RequestProject/SectorAlgebra.lean}.
+\end{itemize}
+
+The Lorentz module does not import or mention the sector algebra. Its definition
+\nolinkurl{Lorentz.IsSO11Plus} is exactly the matrix condition in \eqref{eq:Lplus}; the unique-rapidity classification is then proved independently.
+
+The group-identification module then proves that the regular multiplication matrix of $g_\eta$ is the independently defined boost matrix and packages the identification as a genuine group equivalence.
+
+\subsection{Central theorem correspondence}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{0.43\textwidth}p{0.49\textwidth}@{}}
+\toprule
+\textbf{Mathematical statement} & \textbf{Lean theorem}\\
+\midrule
+Dimension two implies commutativity & \nolinkurl{Sector.commutative_of_finrank_two}\\
+Carrier descriptions are equivalent & \nolinkurl{Sector.splitGenerator_iff_sectorPair}\\
+Dual-number obstruction & \nolinkurl{Sector.DualNumbers.not_algEquiv_prod}\\
+Independent Minkowski preservation & \nolinkurl{Lorentz.lorentzBoostMatrix_preserves_minkowski}\\
+Boost determinant one & \nolinkurl{Lorentz.lorentzBoostMatrix_det}\\
+Boost group law & \nolinkurl{Lorentz.lorentzBoostMatrix_group_law}\\
+Independent unique rapidity classification & \nolinkurl{Lorentz.SO11Plus_unique_rapidity}\\
+Necessity of $M_{00}>0$ & \nolinkurl{Lorentz.not_isSO11Plus_neg_one}; \nolinkurl{Lorentz.neg_one_ne_B}\\
+Positive norm-one group $\simeq(\R,+)$ & \nolinkurl{Sector.SectorAlgebra.positiveNormOne_equiv_additiveReal}\\
+Regular action matrix equals $B(\eta)$ & \nolinkurl{Sector.SectorAlgebra.regularAction_matrix_eq_lorentzBoost}\\
+Faithfulness / injectivity & \nolinkurl{Sector.SectorAlgebra.regularAction_faithful}; \nolinkurl{rho_injective}\\
+Exact group equivalence & \nolinkurl{Sector.SectorAlgebra.positiveNormOne_mulEquiv_SO11Plus}\\
+Equivalence is the regular action & \nolinkurl{Sector.SectorAlgebra.Phi_coe_eq_regMatrix}; \nolinkurl{Phi_eq_rho}\\
+Corrected bundled dependency theorem & \nolinkurl{Sector.sector_dependency_theorem_v3}\\
+Concrete non-vacuity witness & \nolinkurl{Sector.sector_dependency_hypotheses_satisfiable}; \nolinkurl{Sector.prod_positiveNormOne_mulEquiv_SO11Plus}\\
+\bottomrule
+\end{tabular}
+\caption{Principal Lean theorems used in Version 3.}
+\label{tab:lean-map}
+\end{table}
+\FloatBarrier
+
+The corrected bundled theorem no longer bypasses the algebraic action. Its Lorentz-coordinate clauses are stated for the coordinates of $g_\eta z$; its dual-pairing clauses are stated for the coordinates of $g_\eta(up+vq)$; and it includes the group identification.
+
+The reported formal environment is:
+\begin{itemize}[nosep]
+\item Lean 4.28.0;
+\item mathlib v4.28.0, resolved revision \texttt{8f9d9cff6bd728b17a24e163c9402775d9e6a365};
+\item whole-project \texttt{lake build}: successful in the Aristotle artifact;
+\item no \texttt{sorry}, no \texttt{admit}, no project-specific axiom declarations, and no \texttt{implemented\_by} escape hatch.
+\end{itemize}
+Lean~4 and mathlib are described in \cite{deMouraUllrich2021,Mathlib2020}.
+
+The central theorem audit reported by Aristotle is uniformly
+\begin{verbatim}
+[propext, Classical.choice, Quot.sound]
+\end{verbatim}
+for \nolinkurl{commutative_of_finrank_two}, \nolinkurl{splitGenerator_iff_sectorPair}, the dual-number obstruction, the independent Lorentz classification, the positive norm-one equivalence, the regular-action identification, the exact Lorentz-group equivalence, and \nolinkurl{sector_dependency_theorem_v3}.
+
+\medskip
+\noindent\textbf{Formal proof artifact:}\quad
+\url{https://aristotle.harmonic.fun/dashboard/requests/bf83645f-493c-47a7-b344-5b1e3d2e04c4}
+\cite{Aristotle2026}
+
+\section{Audit of possible overclaims}
+
+The refinements from the earlier formulations may be summarized as follows.
+
+\begin{enumerate}[label=\textbf{A\arabic*.},leftmargin=*,itemsep=0.5em]
+\item \textbf{Carrier reformulation.} Replacing $\eps^2=1$, $\eps\neq\pm1$ by nonzero complementary orthogonal idempotents is not an assumption reduction. Their equivalence is proved explicitly.
+\item \textbf{Boost input.} Reciprocal exponential scaling is no longer an independent transformation definition. It is the coordinate expression of regular multiplication by the intrinsically obtained positive norm-one unit $g_\eta$.
+\item \textbf{Detached hyperbolic identities.} Lorentzian status is not inferred from isolated $\exp/\cosh/\sinh$ equalities. The Lorentz group is defined independently and then classified; the regular action is proved to be group-isomorphic to it.
+\item \textbf{Bundle dependency.} The corrected final Lean theorem uses $g_\eta z$ and its derived coordinates in its Lorentz and dual-pairing clauses; it no longer bypasses the algebraic action.
+\item \textbf{Commutativity.} It is redundant under the two-dimensional associative unital real-algebra hypothesis and is therefore derived rather than primitive.
+\item \textbf{Nonzero sectors.} Their necessity is tested by a two-dimensional dual-number counterexample.
+\item \textbf{Positive branch.} The exponential parametrization is not claimed for the full norm-one group; the negative branch is explicitly retained.
+\item \textbf{Ortho\-chronous branch.} The condition $M_{00}>0$ is tested and is necessary to exclude $-I$ from the unique-rapidity boost classification.
+\item \textbf{Dual pairings.} They are classified only as invariant pairings with the contragredient representation; they are not evidence for Lorentzian structure.
+\item \textbf{Dimension.} The construction is explicitly limited to $1+1$. The two-linear-factor mechanism does not by itself extend to the nondegenerate $3+1$ Minkowski form.
+\item \textbf{Carrier selection.} No claim is made that the carrier has been derived, selected, or physically explained. The theorem is conditional on the carrier choice.
+\end{enumerate}
+
+\section{Conclusion}
+
+The two carrier descriptions used in the development are equivalent: the idempotent language does not weaken the split-carrier assumption. What is genuinely added by the algebraic development begins after that choice. In dimension two the carrier is commutative and isomorphic to $\R\times\R$; its sector exchange produces the multiplicative norm; norm one forces reciprocal coefficients; positivity gives the unique exponential family $g_\eta$; and ordinary multiplication by these units produces the reciprocal action.
+
+Independently, the matrices preserving $J$, with determinant one and positive $(0,0)$ entry, are classified by a unique rapidity and are exactly the standard matrices $B(\eta)$. The matrix of the carrier's regular action is exactly the same $B(\eta)$, the action is faithful, and the induced map is a group isomorphism
+\[
+ \boxed{\Upos(A)\MulEquiv\Lplus.}
+\]
+
+Accordingly, the mathematical conclusion is conditional but non-vacuous: the chosen two-sector carrier intrinsically realizes the proper orthochronous $1+1$ Lorentz boost group. The theorem does not explain why the carrier should be chosen, does not derive a physical scale $c$, and does not provide a $3+1$ construction or a physical interpretation.
+
+\section*{Acknowledgements}
+The editor thanks Thomas Klimpel (``Jakito'') for valuable discussions that helped sharpen the methodological distinction between genuinely resolving a difficulty and merely relocating it into earlier assumptions.
+
+\printbibliography
+
+\end{document}

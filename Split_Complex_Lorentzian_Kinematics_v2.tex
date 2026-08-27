@@ -1,0 +1,755 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=27mm}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\addbibresource{references.bib}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{counterexample}{Counterexample}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\finrank}{\operatorname{finrank}}
+\newcommand{\Uone}{U_1}
+\newcommand{\Upos}{U_1^{+}}
+\newcommand{\sig}{\sigma}
+\newcommand{\N}{N}
+\newcommand{\AlgEquiv}{\simeq_{\R\text{-alg}}}
+
+\title{\textbf{From Complementary Idempotents to \texorpdfstring{$1+1$}{1+1} Lorentz Kinematics}\\[0.45em]
+\large An assumption-audited algebraic derivation with formal Lean verification\\[0.35em]
+\normalsize Version 2}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{27 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note isolates a precise implication in real algebra. Let $A$ be a two-dimensional commutative unital real algebra containing two nonzero complementary orthogonal idempotents $p,q$. From these assumptions alone one obtains an algebra isomorphism $A\AlgEquiv \R\times\R$, a derived element $\eps=p-q$ satisfying $\eps^2=1$, a unique sector-exchanging involution, and a multiplicative scalar norm $\N(ap+bq)=ab$. The norm-one condition forces reciprocal sector coefficients. Restricting to the positive norm-one branch yields the unique parametrization
+\[
+ g_\eta=e^\eta p+e^{-\eta}q,
+\]
+and ordinary multiplication by $g_\eta$ yields
+\[
+ (u,v)\longmapsto(e^\eta u,e^{-\eta}v).
+\]
+The product $uv$ is invariant. Under the coordinate substitution $u=ct+x$, $v=ct-x$, this product is $c^2t^2-x^2$, and the induced coordinate transformation is the standard $1+1$ Lorentz boost, up to the sign convention for rapidity. Contragredient sector coefficients give two invariant real dual pairings.
+
+The dependency structure is part of the result. The relation $\eps^2=1$, the split multiplication table, the norm, and the reciprocal exponential action are not primitive in this version. Two-dimensionality is load-bearing: without it, complementary orthogonal idempotents do not force $A\cong\R\times\R$. The positive exponential branch is also a proper subset of the full norm-one set. The complete dependency theorem and both sharpness statements are formalized in Lean~4. No physical realization, value of $c$, $3+1$ extension, dynamics, or interpretation of the sectors is derived or asserted.
+\end{abstract}
+
+\noindent\textbf{Keywords:} complementary idempotents; split-complex algebra; hyperbolic numbers; Lorentz boost; rapidity; norm-one group; formal verification; Lean~4.
+
+\section{Statement of the problem}
+
+The question considered here is algebraic:
+
+\begin{quote}
+Which assumptions are sufficient to obtain the reciprocal exponential action and the standard $1+1$ Lorentz formulas without taking either $\eps^2=1$ or the boost itself as primitive data?
+\end{quote}
+
+The construction below starts from a two-dimensional commutative unital real algebra and two distinguished idempotents. Every subsequent object is either defined from previously derived data or proved to exist from those data.
+
+The methodological constraint is a \emph{conservation of difficulty}: replacing a target equation by an equivalent assumption does not constitute a derivation. Accordingly, each primitive assumption is displayed explicitly, and two requested implications that could have been overgeneralized are tested by counterexample.
+
+The result is restricted to $1+1$ dimensions. The equations are interpreted only at the level at which they are proved.
+
+\section{Historical position}
+
+Algebraic systems containing a real unit with square $+1$ occur in nineteenth-century work of Cockle \cite{Cockle1848,Cockle1849}. The modern split-complex/hyperbolic number plane and its relation to Lorentzian formulas are established subjects; Fjelstad treats ``perplex numbers'' in special relativity \cite{Fjelstad1986}, and Sobczyk gives a systematic account of the hyperbolic number plane \cite{Sobczyk1995}. Einstein's 1905 paper gives the physical kinematical derivation of special relativity \cite{Einstein1905}; Minkowski's 1908 lecture, published in 1909, gives the invariant spacetime formulation \cite{Minkowski1909}.
+
+No novelty is claimed for the existence of split-complex representations of $1+1$ Lorentz transformations. The purpose of this note is narrower: to expose and formally verify an assumption-minimized dependency chain in which the split generator and reciprocal exponential action are consequences rather than initial definitions.
+
+\section{Primitive data}
+\label{sec:primitive}
+
+Let $A$ be a commutative associative unital $\R$-algebra with
+\[
+\dim_{\R} A=2.
+\]
+Assume $p,q\in A$ satisfy
+\begin{equation}
+ p^2=p,\qquad q^2=q,\qquad pq=0,\qquad p+q=1,
+ \label{eq:primitive-relations}
+\end{equation}
+and
+\begin{equation}
+ p\neq0,\qquad q\neq0.
+ \label{eq:nonzero}
+\end{equation}
+Since the algebra is commutative, $qp=0$ also holds.
+
+No element $\eps$, split-complex multiplication table, conjugation, norm, quadratic form, norm-one group, boost, or Minkowski coordinates are assumed.
+
+\section{Sector decomposition and the algebra \texorpdfstring{$\R\times\R$}{R x R}}
+
+\begin{lemma}[Linear independence]
+The pair $(p,q)$ is linearly independent over $\R$.
+\end{lemma}
+
+\begin{proof}
+Suppose
+\[
+ ap+bq=0.
+\]
+Multiplication by $p$ and use of \eqref{eq:primitive-relations} gives
+\[
+ ap=0.
+\]
+If $a\neq0$, scalar multiplication by $a^{-1}$ would give $p=0$, contradicting \eqref{eq:nonzero}. Hence $a=0$. The same argument after multiplication by $q$ gives $b=0$.
+\end{proof}
+
+Because $\dim_{\R}A=2$, the linearly independent pair $(p,q)$ is a basis. Thus every $z\in A$ has unique coordinates $a,b\in\R$ with
+\begin{equation}
+ z=ap+bq.
+ \label{eq:sector-decomposition}
+\end{equation}
+
+\begin{proposition}[Coordinatewise multiplication]
+For all $a,b,c,d\in\R$,
+\begin{equation}
+ (ap+bq)(cp+dq)=ac\,p+bd\,q.
+ \label{eq:coordinatewise-mul}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Expand and use $p^2=p$, $q^2=q$, and $pq=qp=0$:
+\[
+\begin{aligned}
+(ap+bq)(cp+dq)
+ &=ac\,p^2+ad\,pq+bc\,qp+bd\,q^2\\
+ &=ac\,p+bd\,q.
+\end{aligned}
+\]
+\end{proof}
+
+Define
+\[
+\Phi:A\to\R\times\R,\qquad \Phi(ap+bq)=(a,b).
+\]
+Uniqueness of \eqref{eq:sector-decomposition} makes $\Phi$ well defined. It is linear and bijective, and \eqref{eq:coordinatewise-mul} gives
+\[
+\Phi(zw)=\Phi(z)\Phi(w)
+\]
+for coordinatewise multiplication on $\R\times\R$. Since $1=p+q$,
+\[
+\Phi(1)=(1,1).
+\]
+Therefore
+\begin{equation}
+ \boxed{A\AlgEquiv \R\times\R.}
+ \label{eq:alg-equiv}
+\end{equation}
+
+Equation \eqref{eq:alg-equiv} identifies the algebra determined by the primitive data. It does not assert why such primitive data should be selected.
+
+\section{The split generator is derived}
+
+Only after \eqref{eq:alg-equiv} is available, define
+\begin{equation}
+ \eps:=p-q.
+ \label{eq:epsilon-def}
+\end{equation}
+Then
+\[
+\begin{aligned}
+\eps^2
+ &=(p-q)^2\\
+ &=p^2-pq-qp+q^2\\
+ &=p+q\\
+ &=1.
+\end{aligned}
+\]
+Hence
+\begin{equation}
+ \boxed{\eps^2=1.}
+ \label{eq:epsilon-square}
+\end{equation}
+Thus \eqref{eq:epsilon-square} is a consequence of \eqref{eq:primitive-relations}, not a defining relation of the algebra in this construction.
+
+Moreover,
+\begin{equation}
+ p=\frac{1+\eps}{2},\qquad q=\frac{1-\eps}{2}.
+ \label{eq:idempotents-from-epsilon}
+\end{equation}
+The nonzero assumptions imply
+\begin{equation}
+ \eps\neq1,\qquad \eps\neq-1.
+ \label{eq:epsilon-nontrivial}
+\end{equation}
+Indeed, $\eps=1$ together with $p+q=1$ would imply $q=0$, and $\eps=-1$ would imply $p=0$.
+
+Equations \eqref{eq:epsilon-square}--\eqref{eq:epsilon-nontrivial} state exactly that the derived element is a nontrivial split generator.
+
+\section{Sector exchange and the multiplicative norm}
+
+Using the unique decomposition \eqref{eq:sector-decomposition}, define
+\begin{equation}
+ \sig(ap+bq):=bp+aq.
+ \label{eq:sigma}
+\end{equation}
+Then
+\[
+\sig(p)=q,\qquad \sig(q)=p,
+\]
+and
+\begin{equation}
+ \sig^2=\id.
+ \label{eq:sigma-involutive}
+\end{equation}
+Equation \eqref{eq:coordinatewise-mul} gives
+\[
+\sig(zw)=\sig(z)\sig(w),
+\]
+and $\sig(1)=1$. Thus $\sig$ is an involutive unital $\R$-algebra automorphism.
+
+Relative to the chosen ordered pair $(p,q)$ it is unique: an algebra endomorphism satisfying $f(p)=q$ and $f(q)=p$ is fixed on the basis $(p,q)$ and hence equals $\sig$.
+
+From \eqref{eq:epsilon-def},
+\begin{equation}
+ \sig(\eps)=-\eps.
+ \label{eq:sigma-epsilon}
+\end{equation}
+
+For $z=ap+bq$,
+\[
+\begin{aligned}
+ z\sig(z)
+ &=(ap+bq)(bp+aq)\\
+ &=ab(p+q)\\
+ &=ab\,1.
+\end{aligned}
+\]
+Define $\N(z)\in\R$ by
+\begin{equation}
+ z\sig(z)=\N(z)1.
+ \label{eq:norm-def}
+\end{equation}
+The scalar is unique, and
+\begin{equation}
+ \boxed{\N(ap+bq)=ab.}
+ \label{eq:norm-coordinates}
+\end{equation}
+
+\begin{proposition}[Multiplicativity]
+For all $z,w\in A$,
+\begin{equation}
+ \N(zw)=\N(z)\N(w).
+ \label{eq:norm-multiplicative}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write $z=ap+bq$, $w=cp+dq$. By \eqref{eq:coordinatewise-mul},
+\[
+zw=ac\,p+bd\,q.
+\]
+Therefore
+\[
+\N(zw)=(ac)(bd)=(ab)(cd)=\N(z)\N(w).
+\]
+\end{proof}
+
+\section{The induced quadratic form}
+
+Set
+\begin{equation}
+ a=t+x,\qquad b=t-x.
+ \label{eq:null-substitution}
+\end{equation}
+Then \eqref{eq:norm-coordinates} gives
+\begin{equation}
+ \N\bigl((t+x)p+(t-x)q\bigr)=t^2-x^2.
+ \label{eq:split-quadratic}
+\end{equation}
+Equivalently, since $1=p+q$ and $\eps=p-q$,
+\begin{equation}
+ \N(t\,1+x\eps)=t^2-x^2.
+ \label{eq:one-eps-quadratic}
+\end{equation}
+The pair $(1,\eps)$ is a basis of $A$, and in this basis the quadratic polynomial is represented by $\operatorname{diag}(1,-1)$. Its polar form is nondegenerate. Hence the quadratic form has signature $(1,1)$.
+
+A real constant $c$ may be introduced as a coordinate scale by replacing $t$ with $ct$:
+\begin{equation}
+ \N\bigl((ct+x)p+(ct-x)q\bigr)=c^2t^2-x^2.
+ \label{eq:c-quadratic}
+\end{equation}
+Nothing in the preceding algebra determines $c$ or assigns a physical meaning to it.
+
+The proved implication is
+\[
+\text{sector algebra}\Longrightarrow\text{indefinite quadratic norm}.
+\]
+No converse is asserted.
+
+\section{Norm-one elements}
+
+Define
+\begin{equation}
+ \Uone:=\{g\in A:\N(g)=1\}.
+ \label{eq:U1}
+\end{equation}
+If $g\in\Uone$, then \eqref{eq:norm-def} gives
+\begin{equation}
+ g\sig(g)=1.
+ \label{eq:unit-inverse}
+\end{equation}
+Therefore every norm-one element is a unit, with inverse $\sig(g)$.
+
+For
+\[
+ g=ap+bq,
+\]
+condition \eqref{eq:U1} is, by \eqref{eq:norm-coordinates},
+\begin{equation}
+ ab=1.
+ \label{eq:ab-one}
+\end{equation}
+In particular $a\neq0$, and
+\begin{equation}
+ b=a^{-1}.
+ \label{eq:reciprocal-from-norm}
+\end{equation}
+Thus reciprocal sector coefficients are a consequence of the norm-one condition.
+
+Multiplicativity \eqref{eq:norm-multiplicative} implies closure under multiplication, and \eqref{eq:unit-inverse} implies closure under inversion. Hence norm-one units form a subgroup of $A^\times$.
+
+\section{The positive norm-one branch}
+
+Define the algebraic positive branch
+\begin{equation}
+ \Upos:=\left\{a p+a^{-1}q:\ a>0\right\}.
+ \label{eq:Upos}
+\end{equation}
+No topological statement is contained in this definition.
+
+Every positive real number has a unique logarithm. Hence every element of \eqref{eq:Upos} has a unique representation
+\begin{equation}
+ \boxed{g_\eta=e^\eta p+e^{-\eta}q,\qquad \eta\in\R.}
+ \label{eq:g-eta}
+\end{equation}
+Indeed, for $a>0$ take $\eta=\log a$; conversely $e^\eta>0$.
+
+Using \eqref{eq:coordinatewise-mul},
+\begin{equation}
+ g_0=1,
+ \label{eq:g-zero}
+\end{equation}
+\begin{equation}
+ g_{\eta_1+\eta_2}=g_{\eta_1}g_{\eta_2},
+ \label{eq:g-add}
+\end{equation}
+and
+\begin{equation}
+ g_\eta^{-1}=g_{-\eta}.
+ \label{eq:g-inverse}
+\end{equation}
+Also
+\begin{equation}
+ \N(g_\eta)=e^\eta e^{-\eta}=1.
+ \label{eq:g-norm-one}
+\end{equation}
+Thus $\eta\mapsto g_\eta$ is an injective one-parameter group whose range is exactly $\Upos$.
+
+\subsection{The positive branch is not the full norm-one set}
+
+The element $-1$ satisfies
+\[
+\N(-1)=1,
+\]
+but cannot be written as \eqref{eq:g-eta}, since its $p$-coordinate is $-1$ whereas $e^\eta>0$ for all $\eta\in\R$. Thus
+\begin{equation}
+ \Upos\subsetneq\Uone.
+ \label{eq:proper-branch}
+\end{equation}
+More precisely, every norm-one element has one of the two forms
+\begin{equation}
+ g= g_\eta\qquad\text{or}\qquad g=-g_\eta
+ \label{eq:two-branches}
+\end{equation}
+for some $\eta\in\R$. Equation \eqref{eq:two-branches} is an algebraic decomposition; no assertion about connected components is made.
+
+\section{The reciprocal exponential action is derived}
+\label{sec:action}
+
+Let
+\begin{equation}
+ z=up+vq.
+ \label{eq:zuv}
+\end{equation}
+No boost map is introduced. Apply ordinary multiplication in $A$ by the already derived element $g_\eta$. From \eqref{eq:coordinatewise-mul} and \eqref{eq:g-eta},
+\begin{equation}
+\begin{aligned}
+ g_\eta z
+ &=\left(e^\eta p+e^{-\eta}q\right)(up+vq)\\
+ &=e^\eta u\,p+e^{-\eta}v\,q.
+\end{aligned}
+\label{eq:intrinsic-action}
+\end{equation}
+Hence the sector coordinates transform as
+\begin{equation}
+ \boxed{u'=e^\eta u,\qquad v'=e^{-\eta}v.}
+ \label{eq:reciprocal-action}
+\end{equation}
+Equation \eqref{eq:reciprocal-action} is not an independent definition. It is the coordinate expression of multiplication by $g_\eta$.
+
+Since $\N$ is multiplicative and \eqref{eq:g-norm-one} holds,
+\begin{equation}
+ \N(g_\eta z)=\N(g_\eta)\N(z)=\N(z).
+ \label{eq:norm-invariance}
+\end{equation}
+By \eqref{eq:norm-coordinates}, this is
+\begin{equation}
+ \boxed{u'v'=uv.}
+ \label{eq:uv-invariant}
+\end{equation}
+
+\section{\texorpdfstring{$1+1$}{1+1} Lorentz formulas as coordinate corollaries}
+
+Now, and only now, introduce the linear coordinate substitution
+\begin{equation}
+ u=ct+x,\qquad v=ct-x.
+ \label{eq:uv-ctx}
+\end{equation}
+Its inverse is
+\begin{equation}
+ ct=\frac{u+v}{2},\qquad x=\frac{u-v}{2}.
+ \label{eq:ctx-uv}
+\end{equation}
+Apply \eqref{eq:reciprocal-action} and use \eqref{eq:ctx-uv}:
+\begin{align}
+ ct'
+ &=\frac{e^\eta(ct+x)+e^{-\eta}(ct-x)}{2}\\
+ &=\cosh\eta\,ct+\sinh\eta\,x,
+ \label{eq:lorentz-ct}\\
+ x'
+ &=\frac{e^\eta(ct+x)-e^{-\eta}(ct-x)}{2}\\
+ &=\sinh\eta\,ct+\cosh\eta\,x.
+ \label{eq:lorentz-x}
+\end{align}
+Equations \eqref{eq:lorentz-ct}--\eqref{eq:lorentz-x} are the standard $1+1$ Lorentz boost with the rapidity sign convention fixed by \eqref{eq:g-eta}. The convention with negative off-diagonal terms is obtained by $\eta\mapsto-\eta$.
+
+From \eqref{eq:uv-invariant} and \eqref{eq:uv-ctx},
+\begin{equation}
+ \boxed{c^2t'^2-x'^2=c^2t^2-x^2.}
+ \label{eq:minkowski-invariant}
+\end{equation}
+No additional invariance assumption is used in deriving \eqref{eq:minkowski-invariant}.
+
+Define
+\begin{equation}
+ \beta:=\tanh\eta.
+ \label{eq:beta}
+\end{equation}
+Then
+\begin{equation}
+ |\beta|<1,
+ \label{eq:beta-bound}
+\end{equation}
+and
+\begin{equation}
+ \gamma:=\cosh\eta=\frac{1}{\sqrt{1-\beta^2}},
+ \label{eq:gamma}
+\end{equation}
+with
+\begin{equation}
+ \gamma\beta=\sinh\eta.
+ \label{eq:gamma-beta}
+\end{equation}
+These are identities relating the rapidity parameter to the usual hyperbolic parametrization of the $1+1$ Lorentz matrix.
+
+\section{Sectorwise invariant dual pairings}
+
+Let $k_+,k_-\in\R$. Under \eqref{eq:reciprocal-action}, define the contragredient coefficients
+\begin{equation}
+ k_+'=e^{-\eta}k_+,
+ \qquad
+ k_-'=e^{\eta}k_-.
+ \label{eq:dual-action}
+\end{equation}
+Then
+\begin{equation}
+ k_+'u'=(e^{-\eta}k_+)(e^\eta u)=k_+u,
+ \label{eq:dual-plus}
+\end{equation}
+and
+\begin{equation}
+ k_-'v'=(e^\eta k_-)(e^{-\eta}v)=k_-v.
+ \label{eq:dual-minus}
+\end{equation}
+Thus the representation has two sectorwise invariant real dual pairings.
+
+One may define $\Phi_+=k_+u$ and $\Phi_-=k_-v$, or even exponentiate them as $e^{i\Phi_\pm}$, but such notation adds no mathematical content to \eqref{eq:dual-plus}--\eqref{eq:dual-minus}. No physical or quantum interpretation is asserted.
+
+\section{Sharpness of the assumptions}
+
+\subsection{Two-dimensionality is load-bearing}
+
+The implication
+\[
+\text{nonzero complementary orthogonal idempotents}
+\Longrightarrow
+A\cong\R\times\R
+\]
+is false without the dimension hypothesis.
+
+\begin{counterexample}
+Let
+\[
+ B:=\R^3
+\]
+with coordinatewise multiplication, and set
+\[
+ p_c=(1,0,0),\qquad q_c=(0,1,1).
+\]
+Then
+\[
+ p_c^2=p_c,\qquad q_c^2=q_c,\qquad p_cq_c=0,
+\]
+\[
+ p_c+q_c=(1,1,1)=1,
+\]
+and both idempotents are nonzero. However
+\[
+ (0,1,0)\neq a p_c+b q_c
+\]
+for every $a,b\in\R$, because
+\[
+ a p_c+b q_c=(a,b,b).
+\]
+Thus $p_c,q_c$ do not span $B$. In particular $B$ is not isomorphic as a real algebra to $\R\times\R$.
+\end{counterexample}
+
+This counterexample locates the first failure: without $\dim_\R A=2$, the sector decomposition \eqref{eq:sector-decomposition} need not be exhaustive.
+
+\subsection{The exponential parametrization requires branch selection}
+
+Equation \eqref{eq:proper-branch} shows that norm one alone does not imply a unique representation $g=g_\eta$. The positive sign condition selects one of the two algebraic branches in \eqref{eq:two-branches}. This selection is an explicit condition, not a derived topological statement.
+
+\section{Dependency theorem}
+
+\begin{theorem}[Assumption-audited dependency theorem]
+\label{thm:dependency}
+Let $A$ be a two-dimensional commutative associative unital real algebra, and let $p,q\in A$ satisfy \eqref{eq:primitive-relations} and \eqref{eq:nonzero}. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $A\AlgEquiv\R\times\R$, and every $z\in A$ has unique coordinates $z=ap+bq$;
+\item $\eps:=p-q$ satisfies $\eps^2=1$ and $\eps\neq\pm1$;
+\item there is a unique unital real-algebra automorphism $\sig$ exchanging $p$ and $q$, and $\sig^2=\id$;
+\item the scalar determined by $z\sig(z)=\N(z)1$ satisfies $\N(ap+bq)=ab$ and $\N(zw)=\N(z)\N(w)$;
+\item every element of the positive norm-one branch has a unique form $g_\eta=e^\eta p+e^{-\eta}q$, with $g_{\eta_1+\eta_2}=g_{\eta_1}g_{\eta_2}$;
+\item multiplication by $g_\eta$ acts by $(u,v)\mapsto(e^\eta u,e^{-\eta}v)$;
+\item this action preserves $uv$;
+\item under $u=ct+x$, $v=ct-x$, the action gives \eqref{eq:lorentz-ct}--\eqref{eq:lorentz-x} and preserves $c^2t^2-x^2$;
+\item the contragredient action \eqref{eq:dual-action} preserves the pairings $k_+u$ and $k_-v$ separately.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Items (i)--(ix) are exactly the results established in the preceding sections. The formal Lean theorem corresponding to this dependency statement is\\\nolinkurl{Sector.sector_dependency_theorem}.
+\end{proof}
+
+\section{Conservation of difficulty}
+
+The dependency chain may be displayed without interpretive additions:
+\[
+\boxed{
+\begin{gathered}
+\dim_\R A=2,\\
+p^2=p,\ q^2=q,\ pq=0,\ p+q=1,\ p,q\neq0
+\end{gathered}}
+\]
+\[
+\Downarrow
+\]
+\[
+A\AlgEquiv\R\times\R
+\]
+\[
+\Downarrow
+\]
+\[
+\eps=p-q,\qquad \eps^2=1
+\]
+\[
+\Downarrow
+\]
+\[
+\sig(ap+bq)=bp+aq,
+\qquad
+\N(ap+bq)=ab
+\]
+\[
+\Downarrow
+\]
+\[
+\N(g)=1\Longrightarrow b=a^{-1}
+\]
+\[
+\Downarrow\quad(a>0)
+\]
+\[
+ g_\eta=e^\eta p+e^{-\eta}q
+\]
+\[
+\Downarrow
+\]
+\[
+ (u,v)\longmapsto(e^\eta u,e^{-\eta}v)
+\]
+\[
+\Downarrow
+\]
+\[
+ u'v'=uv
+\]
+\[
+\Downarrow\quad u=ct+x,\ v=ct-x
+\]
+\[
+\boxed{c^2t'^2-x'^2=c^2t^2-x^2.}
+\]
+
+The construction therefore no longer takes either $\eps^2=1$ or reciprocal exponential scaling as primitive. The remaining primitive burden is exactly the structure listed in \cref{sec:primitive}. The mathematics in this note does not derive why that primitive structure should occur.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.58\textwidth}p{0.31\textwidth}@{}}
+\toprule
+\textbf{Item} & \textbf{Status}\\
+\midrule
+$A$ commutative unital real algebra, $\dim_\R A=2$ & Primitive\\
+$p,q$ nonzero complementary orthogonal idempotents & Primitive\\
+$A\AlgEquiv\R\times\R$ & Derived\\
+$\eps=p-q$ and $\eps^2=1$ & Derived\\
+Sector-exchanging involution and uniqueness & Derived\\
+$\N(ap+bq)=ab$ and multiplicativity & Derived\\
+Indefinite form $t^2-x^2$ & Derived\\
+Norm-one units and reciprocal coefficients & Derived\\
+Positive branch $g_\eta=e^\eta p+e^{-\eta}q$ & Derived after explicit $a>0$ branch selection\\
+Reciprocal exponential action & Derived by multiplication with $g_\eta$\\
+Invariant $uv$ & Derived\\
+$1+1$ Lorentz formulas after $u=ct+x$, $v=ct-x$ & Derived\\
+Invariant dual pairings & Derived\\
+Value or physical meaning of $c$ & Not derived\\
+Reason for selecting the primitive sector algebra & Not derived\\
+Physical meaning of $p,q,u,v$ & Not claimed\\
+$3+1$ Lorentz geometry & Not derived\\
+Dynamics, particles, spin, waves, clocks, internal motion & Not claimed\\
+\bottomrule
+\end{tabular}
+\caption{Assumption and difficulty ledger.}
+\label{tab:ledger}
+\end{table}
+\FloatBarrier
+
+\section{Formal verification in Lean 4}
+
+The refined formalization is contained in \texttt{RequestProject/SectorAlgebra.lean}. It imports \texttt{Mathlib} directly and does not import the earlier concrete split-complex formalization. Its primitive Lean data are
+\[
+\texttt{[CommRing A]},\qquad \texttt{[Algebra Real A]},\qquad
+\texttt{Module.finrank Real A = 2},
+\]
+together with the explicit hypotheses on $p$ and $q$.
+
+The main formal theorem is
+\[
+\texttt{Sector.sector\_dependency\_theorem}.
+\]
+Its conclusion packages the nine items of \cref{thm:dependency}, with all primitive hypotheses visible in the theorem statement.
+
+The formal environment reported by the proof artifact is:
+\begin{itemize}[nosep]
+\item Lean 4.28.0;
+\item mathlib v4.28.0;
+\item resolved mathlib revision \texttt{8f9d9cff6bd728b17a24e163c9402775d9e6a365};
+\item \texttt{lake build}: successful;
+\item no \texttt{sorry}, no \texttt{admit}, and no project-specific axiom declarations.
+\end{itemize}
+Lean~4 and mathlib are described in \cite{deMouraUllrich2021,Mathlib2020}.
+
+The reported axiom audit is
+\begin{verbatim}
+#print axioms Sector.sector_dependency_theorem
+'Sector.sector_dependency_theorem' depends on axioms:
+[propext, Classical.choice, Quot.sound]
+\end{verbatim}
+The same reported dependency set occurs for the principal component theorems, including \texttt{epsilon\_sq}, \texttt{exists\_algEquiv\_prod}, \texttt{N\_mul}, \texttt{exists\_unique\_eta}, \texttt{gElem\_mul}, both invariant dual-pairing theorems, and both sharpness counterexamples.
+
+\medskip
+\noindent\textbf{Formal proof artifact:}\quad
+\url{https://aristotle.harmonic.fun/dashboard/requests/bf83645f-493c-47a7-b344-5b1e3d2e04c4}
+\cite{Aristotle2026}
+
+\subsection{Lean theorem correspondence}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{0.40\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{Mathematical statement} & \textbf{Lean theorem(s)}\\
+\midrule
+Sector basis and unique decomposition & \texttt{linearIndependent\_pq}; \texttt{existsUnique\_coords}; \texttt{decomp}\\
+Coordinatewise multiplication & \texttt{mul\_decomp}\\
+$A\AlgEquiv\R\times\R$ & \texttt{equivProd}; \texttt{exists\_algEquiv\_prod}\\
+$\eps=p-q$, $\eps^2=1$, $\eps\neq\pm1$ & \texttt{epsilon}; \texttt{epsilon\_sq}; \texttt{epsilon\_ne\_one}; \texttt{epsilon\_ne\_neg\_one}\\
+Sector-exchanging involution & \texttt{sigmaHom}; \texttt{sigmaHom\_sigmaHom}; \texttt{sigmaHom\_unique}\\
+Norm and multiplicativity & \texttt{mul\_sigmaHom}; \texttt{N\_unique}; \texttt{N\_smul\_add\_smul}; \texttt{N\_mul}\\
+Indefinite form and nondegeneracy & \texttt{N\_lightcone}; \texttt{N\_one\_epsilon\_frame}; \texttt{polar\_nondegenerate}\\
+Norm-one units and reciprocal coordinate & \texttt{isUnit\_of\_mem\_U1}; \texttt{coordQ\_eq\_inv\_coordP}; \texttt{U1Group}\\
+Positive branch and unique rapidity & \texttt{U1pos}; \texttt{exists\_unique\_eta}; \texttt{etaEquiv}\\
+Derived reciprocal action & \texttt{gElem\_mul}; \texttt{coordP\_gElem\_mul}; \texttt{coordQ\_gElem\_mul}\\
+Norm/product invariance & \texttt{N\_gElem\_mul}; \texttt{coord\_product\_invariant}\\
+Lorentz formulas & \texttt{lorentz\_boost}; \texttt{minkowski\_invariant\_c}; \texttt{velocity\_eq\_tanh}; \texttt{gamma\_eq\_cosh}\\
+Invariant dual pairings & \texttt{dual\_pairing\_p\_invariant}; \texttt{dual\_pairing\_q\_invariant}\\
+Dimension counterexample & \texttt{Counterexample.no\_sector\_decomposition}; \texttt{Counterexample.not\_algEquiv\_prod}\\
+Full norm-one two-branch statement & \texttt{mem\_U1\_iff\_exists}; \texttt{U1pos\_ne\_U1}\\
+Final dependency theorem & \texttt{sector\_dependency\_theorem}\\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between the mathematical dependency chain and the refined Lean formalization.}
+\label{tab:lean-correspondence}
+\end{table}
+\FloatBarrier
+
+\section{Conclusion}
+
+From the primitive data \eqref{eq:primitive-relations}--\eqref{eq:nonzero} together with $\dim_\R A=2$, the algebra is forced to be $\R\times\R$ up to real-algebra isomorphism. The split generator $\eps$ is then derived as $p-q$, and $\eps^2=1$ follows. The sector exchange defines a multiplicative norm $\N(ap+bq)=ab$. Norm one forces reciprocal coordinates; positivity gives the unique exponential parametrization $g_\eta=e^\eta p+e^{-\eta}q$; multiplication by $g_\eta$ gives reciprocal exponential scaling and preserves $uv$. The substitution $u=ct+x$, $v=ct-x$ converts this invariant and action into the standard $1+1$ Lorentz quadratic form and boost equations.
+
+Two limitations are also proved rather than left implicit. Removing two-dimensionality invalidates the exhaustive sector decomposition, and removing the positive-branch condition invalidates unique exponential parametrization of the full norm-one set. Thus the formal result identifies both what follows and where the remaining assumptions enter.
+
+No equation in the derivation supplies a physical realization of the primitive algebra, a value for $c$, or a $3+1$ extension. Those questions are outside the theorem proved here.
+
+\section*{Acknowledgements}
+The editor thanks Thomas Klimpel (``Jakito'') for valuable discussions that helped sharpen the methodological distinction between genuinely resolving a difficulty and merely relocating it into earlier assumptions.
+
+\printbibliography
+
+\end{document}

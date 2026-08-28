@@ -1,0 +1,1424 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=26mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\AtBeginBibliography{\small\sloppy}
+\addbibresource{references.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\newtheorem{obligation}{Next proof obligation}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Herm}{\operatorname{Herm}_2(\C)}
+\newcommand{\Mtwo}{M_2(\C)}
+\newcommand{\SLtwo}{SL(2,\C)}
+\newcommand{\GLtwo}{GL(2,\C)}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\SOone}{SO_0(1,1)}
+\newcommand{\Gdet}{G_{\det}}
+\newcommand{\Uscalar}{U(1)_{\mathrm{scalar}}}
+\newcommand{\Asa}{\mathcal A_{\mathrm{sa}}}
+\newcommand{\PSD}{\mathcal P}
+\newcommand{\PD}{\mathcal P^{\circ}}
+\newcommand{\DCA}{\operatorname{Aut}^{+}_{\det,\PSD}(\Asa)}
+\newcommand{\dagg}{\dagger}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\adjoin}{\operatorname{Alg}}
+\newcommand{\Jsq}{\mathcal C_{\mathrm{sq}}}
+\newcommand{\Njin}{N_J}
+\newcommand{\Bjin}{B_J}
+\newcommand{\trJ}{\operatorname{tr}_{J}}
+
+\title{\textbf{Jordan Trace, Intrinsic Norm Formula, and Square-Cone Orientation}\\[0.45em]
+\large First genuine assumption reductions below the Hermitian Lorentz carrier, with counterexamples and exact residual obstructions\\[0.35em]
+\normalsize Version 7}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{28 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Versions~3--6 progressively separated the standard Lorentz realization from the assumptions used to construct it.  Version~6 left six principal items at the proof boundary: complex scalar structure, an associative unital ambient algebra, a $*$-/real-form datum, complementary sectors, a normalized cross-sector channel, and the distinguished determinant/quadratic norm.  The present version reports the first substantial reduction of that list.
+
+On the four-dimensional real Hermitian Jordan carrier with
+\[
+H\circ K=\frac12(HK+KH),
+\]
+Lean proves that the trace is recoverable from the real Jordan regular representation,
+\[
+\operatorname{Tr}_{\R}(L_H)=2\,\operatorname{tr}(H),
+\qquad L_H(K)=H\circ K.
+\]
+It further proves the rank-two formula
+\[
+\det H=\frac12\bigl((\operatorname{tr}H)^2-\operatorname{tr}(H\circ H)\bigr),
+\]
+so the quadratic norm is mathematically eliminable as an independent choice once the Jordan product and its derived trace are available.  Polarization yields a symmetric nondegenerate real bilinear form whose Gram matrix is
+\[
+\operatorname{diag}(1,-1,-1,-1).
+\]
+Independently, the cone of Jordan squares
+\[
+\Jsq:=\{H:\exists K=K^\dagger,\ H=K\circ K\}
+\]
+is proved equal to the positive-semidefinite cone, is pointed, contains $I$, excludes $-I$, and satisfies
+\[
+H\in\Jsq
+\iff
+\operatorname{tr}(H)\ge0\ \land\ N_J(H)\ge0.
+\]
+Thus the quadratic norm alone remains unoriented, whereas the unital ordered Jordan structure distinguishes one of the two opposite causal cones.
+
+The matrix-unit assumptions are also weakened.  Complementarity derives sector orthogonality; two cross-support equations derive the remaining support relations; and under one-dimensional corner hypotheses the two coefficients in $ee^\dagger=\alpha p$ and $e^\dagger e=\beta q$ are proved equal and real.  If $\alpha>0$, normalization is canonical.  Explicit counterexamples show that $\alpha$ can be $0$ or negative and that higher-rank corners need not be scalar, so positivity and rank-two/minimal-corner information remain genuine content.
+
+Several boundaries remain.  Complex scalars are only reformulated as a central real-algebra element $J$ with $J^2=-1$; the naturally produced operator $e-e^\dagger$ squares to $-I$ but is noncentral.  The Jordan product does not uniquely determine associative multiplication: the opposite product is a distinct compatible multiplication, but no classification ``unique up to opposite'' is proved.  A real form canonically determines a conjugation, yet anti-multiplicativity requires an additional compatibility condition.  Finally, the current Task-7 Lean definition of $N_J$ still uses \texttt{Matrix.det}; the determinant-free formula is proved as an equality rather than installed as the primary definition.  Version~8 is therefore assigned the stricter obligation of making trace, norm, square cone, and the norm-cone automorphism group intrinsic at the definition level before the standard determinant, PSD cone, or Lorentz group appear.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz group; Hermitian matrices; Jordan algebra; Jordan trace; quadratic norm; square cone; matrix units; complex structure; formal verification; Lean~4.
+
+\section{Question, method, and formal status}
+
+The question in this version is not whether the standard Hermitian realization of Lorentz kinematics exists; that is classical mathematics \cite{PenroseRindler1984,Naber2012}.  The question is narrower and methodological:
+\begin{quote}
+After the effective Lorentz group has already been derived from determinant-preserving Hermitian congruences, which of the remaining carrier and action structures are genuinely independent, which are canonical consequences of earlier data, which are only equivalent reformulations, and which can be characterized uniquely under explicit hypotheses?
+\end{quote}
+
+The governing rule is conservation of difficulty.  A theorem is counted as an assumption reduction only when an item previously treated as independent is logically obtained from strictly prior data.  An equivalent presentation is labelled as such.  A uniqueness result is stated only with the class over which uniqueness has actually been proved.
+
+The new formal artifact is the cumulative Aristotle Task~7 development \cite{AristotleTask7_2026}; all Task~1--6 sources are preserved and nine Task-7 modules are added.  The supplied toolchain is Lean~4.28.0 with mathlib revision
+\nolinkurl{8f9d9cff6bd728b17a24e163c9402775d9e6a365}.  The supplied report states that \texttt{lake build} succeeds.  A source scan of the Task-7 modules found no \texttt{sorry}, \texttt{admit}, project-specific \texttt{axiom}, or \texttt{unsafe} escape.  The reported \texttt{\#print axioms} output for the central Task-7 theorems is uniformly
+\[
+\texttt{propext},\qquad
+\texttt{Classical.choice},\qquad
+\texttt{Quot.sound}.
+\]
+The theorem statements and critical proof paths were inspected for this paper.  A separate local kernel rebuild was not available in the present editorial environment and is therefore not claimed; the supplied successful build report is recorded as artifact evidence rather than used as a mathematical premise.
+
+\section{Verified foundation inherited from Versions 3--5}
+
+The prior chain is retained unchanged.  In $1+1$ dimensions the chosen two-sector algebra yields an intrinsic positive norm-one group and Lean proves
+\begin{equation}
+U_1^+\cong\SOone.
+\label{eq:v3}
+\end{equation}
+The $3+1$ Hermitian coordinate representation is
+\begin{equation}
+H(T,X,Y,Z)=
+\begin{pmatrix}
+T+Z & X-iY\\
+X+iY & T-Z
+\end{pmatrix},
+\label{eq:hcoords}
+\end{equation}
+with
+\begin{equation}
+\det H(T,X,Y,Z)=T^2-X^2-Y^2-Z^2.
+\label{eq:detmink}
+\end{equation}
+Version~4 proved, against an independently defined proper orthochronous Lorentz group,
+\begin{equation}
+\SLtwo/\{\pm I\}\cong\SOplus,
+\label{eq:v4}
+\end{equation}
+and proved that \eqref{eq:v3} is the exact diagonal/longitudinal restriction of this representation.
+
+Version~5 removed $SL(2,\C)$ from the primitive acting-group layer.  Starting from $\GLtwo$ and the chosen congruence action
+\begin{equation}
+\rho_A(H)=AHA^\dagger,
+\label{eq:congruence}
+\end{equation}
+it defined
+\[
+\Gdet:=\{A\in\GLtwo:\det(AHA^\dagger)=\det H\text{ for every }H\in\Herm\}
+\]
+and proved
+\begin{equation}
+\Gdet=\{A\in\GLtwo:|\det A|=1\},
+\qquad
+\ker\rho=\Uscalar,
+\label{eq:v5group}
+\end{equation}
+with
+\begin{equation}
+\boxed{
+\Gdet/\Uscalar
+\cong
+\SLtwo/\{\pm I\}
+\cong
+\SOplus.
+}
+\label{eq:v5chain}
+\end{equation}
+Thus $SL(2,\C)$ is a determinant-one representative normalization, not the full determinant-preserving group.
+
+\section{The new primitive boundary at the start of Task 6}
+
+After Version~5, a coarse list of apparently independent data was still
+\begin{enumerate}[label=(P\arabic*)]
+\item the complex matrix algebra $\Mtwo$;
+\item conjugate transpose $\dagger$;
+\item the Hermitian real carrier $\Herm$;
+\item the group $\GLtwo$ of invertible matrices;
+\item the positive/future orientation condition;
+\item the particular two-sided action $H\mapsto AHA^\dagger$;
+\item the determinant/quadratic norm.
+\end{enumerate}
+Task~6 does not eliminate all of these.  It establishes that several are canonical consequences of earlier entries and that the action is conditionally forced under a precisely specified class.
+
+\begin{boundary}[Task-6 starting boundary]
+The ambient complex $*$-algebra $(\Mtwo,\dagger)$ remains chosen at the start of the main chain.  Task~6 is therefore not a derivation of complex numbers, of matrix multiplication, or of the involution from no prior structure.
+\end{boundary}
+
+\section{The Hermitian carrier is the canonical fixed-point real form}
+
+Let
+\[
+\mathcal A:=\Mtwo
+\]
+with its chosen conjugate-linear involution.  Define intrinsically
+\begin{equation}
+\Asa:=\{H\in\mathcal A:H^\dagger=H\}.
+\label{eq:selfadjoint}
+\end{equation}
+Lean proves that this set is exactly the previously used Hermitian carrier.  The formal statements are
+\begin{center}
+\nolinkurl{Carrier.selfAdjoint_eq_Herm},\qquad
+\nolinkurl{Carrier.selfAdjoint_set_eq_Herm}.
+\end{center}
+Hence, once $(\Mtwo,\dagger)$ is fixed, $\Herm$ is no longer an independent carrier choice.
+
+More strongly, for every $X\in\Mtwo$ define
+\begin{equation}
+H_X:=\frac{X+X^\dagger}{2},
+\qquad
+K_X:=\frac{X-X^\dagger}{2i}.
+\label{eq:decomp}
+\end{equation}
+Then
+\[
+H_X^\dagger=H_X,
+\qquad
+K_X^\dagger=K_X,
+\]
+and
+\begin{equation}
+\boxed{X=H_X+iK_X.}
+\label{eq:hik}
+\end{equation}
+Task~6 proves uniqueness and packages the result as a real-linear equivalence
+\begin{equation}
+\boxed{
+\Mtwo\simeq_{\R}\Herm\times\Herm.
+}
+\label{eq:decompequiv}
+\end{equation}
+The corresponding Lean theorems are
+\begin{center}
+\nolinkurl{Carrier.hermitian_decomposition},\quad
+\nolinkurl{Carrier.hermitian_decomposition_unique},\quad
+\nolinkurl{Carrier.decompEquiv}.
+\end{center}
+
+The converse direction is also rigid in a delimited sense.  If $\tau:\Mtwo\to\Mtwo$ is additive, conjugate-linear, and fixes every Hermitian matrix pointwise, then
+\begin{equation}
+\boxed{\tau(X)=X^\dagger\quad\text{for every }X.}
+\label{eq:starunique}
+\end{equation}
+This is \nolinkurl{Carrier.star_unique_from_realForm}.
+
+\begin{boundary}[Mutual reconstruction is not origin]
+Equations \eqref{eq:selfadjoint}--\eqref{eq:starunique} show that the chosen involution determines its real fixed form and, conversely, that this real form determines the conjugate-linear involution fixing it.  This is a mutual reconstruction.  It does not derive both structures from data that contain neither.
+\end{boundary}
+
+\section{The general linear group is only the unit group}
+
+Task~6 records the definitional identification
+\begin{equation}
+\boxed{
+GL(2,\C)=M_2(\C)^\times,
+}
+\label{eq:units}
+\end{equation}
+formalized by \nolinkurl{Carrier.GL_eq_units} and \nolinkurl{Carrier.GL_mulEquiv_units}.  Hence $GL(2,\C)$ is no longer listed as an independent primitive once the ambient associative algebra is fixed.
+
+This is a bookkeeping improvement rather than a new algebraic theorem, but it matters for the dependency graph: candidate acting elements are simply the units of the already chosen algebra.
+
+\section{The intrinsic positive cone}
+
+Inside $\Asa$, Task~6 defines
+\[
+\PSD:=\{H\in\Asa:H\succeq0\},
+\qquad
+\PD:=\{H\in\Asa:H\succ0\},
+\]
+using Mathlib's intrinsic positive-semidefinite and positive-definite matrix predicates \cite{MathlibPosDef2026}.  In particular, positivity is defined through the Hermitian quadratic form, not through Minkowski coordinates.
+
+The identity satisfies
+\[
+I\in\PD.
+\]
+For arbitrary invertible $A$,
+\begin{equation}
+H\succeq0
+\iff
+AHA^\dagger\succeq0,
+\label{eq:psdcong}
+\end{equation}
+and analogously for positive definiteness.  The formal statements are
+\begin{center}
+\nolinkurl{Carrier.psd_congruence_iff},\qquad
+\nolinkurl{Carrier.posDef_congruence_iff}.
+\end{center}
+
+Under \eqref{eq:hcoords}, Lean proves the exact coordinate characterization
+\begin{equation}
+\boxed{
+H(T,X,Y,Z)\succeq0
+\iff
+T\ge0\ \land\ T^2-X^2-Y^2-Z^2\ge0,
+}
+\label{eq:psdfuture}
+\end{equation}
+and
+\begin{equation}
+\boxed{
+H(T,X,Y,Z)\succ0
+\iff
+T>0\ \land\ T^2-X^2-Y^2-Z^2>0.
+}
+\label{eq:pdfuture}
+\end{equation}
+These are \nolinkurl{Carrier.psd_iff_futureCone} and \nolinkurl{Carrier.posDef_iff_futureTimelike}.  Thus the positive matrix cone is exactly the future causal cone in the already established Hermitian/Minkowski coordinates.  This identification is standard in the Hermitian realization; the formal contribution here is its exact place in the dependency chain.
+
+\section{Ortochronicity as cone preservation rather than a matrix entry}
+
+Version~4 used the standard coordinate condition
+\[
+L_{00}>0
+\]
+inside the independently defined proper orthochronous Lorentz group.  Task~6 proves that, for Lorentz-form-preserving $L$, this condition is equivalent to preservation of the future cone:
+\begin{equation}
+\boxed{
+L_{00}>0
+\iff
+L(\mathcal C_+)\subseteq\mathcal C_+.
+}
+\label{eq:ortho}
+\end{equation}
+It also proves exact image equality
+\[
+L(\mathcal C_+)=\mathcal C_+.
+\]
+The Lean theorems are
+\begin{center}
+\nolinkurl{Carrier.orthochronous_iff_preserves_futureCone},\qquad
+\nolinkurl{Carrier.futureCone_image_eq}.
+\end{center}
+
+Therefore the time-orientation condition can be expressed intrinsically as preservation of the distinguished positive cone of the self-adjoint carrier.  The coordinate inequality is an equivalent representation, not an additional physical interpretation.
+
+\section{An intrinsic carrier automorphism group}
+
+Define $\DCA$ to consist of all real-linear automorphisms $F:\Asa\to\Asa$ satisfying
+\begin{align}
+\det(FH)&=\det H &&\text{for every }H,\label{eq:dca1}\\
+H\succeq0&\iff F(H)\succeq0 &&\text{for every }H,\label{eq:dca2}\\
+\det_{\R}F&=1.\label{eq:dca3}
+\end{align}
+This definition contains neither $SO^+(1,3)$ nor spinorial matrices.  Task~6 packages it as \nolinkurl{Carrier.DetConeAut} and proves
+\begin{equation}
+\boxed{
+\DCA\cong\SOplus.
+}
+\label{eq:dcaSO}
+\end{equation}
+More importantly for the dependency audit, the Task-5 effective congruence group is connected to this carrier-intrinsic group by the direct map
+\[
+[A]\longmapsto(H\mapsto AHA^\dagger),
+\]
+and Lean proves
+\begin{equation}
+\boxed{
+\Gdet/\Uscalar\cong\DCA.
+}
+\label{eq:gdca}
+\end{equation}
+The relevant formal objects are
+\begin{center}
+\nolinkurl{Carrier.congrToAut},\quad
+\nolinkurl{Carrier.congrToAut_ker},\quad
+\nolinkurl{Carrier.congrToAut_surjective},\quad
+\nolinkurl{Carrier.effectiveCongruence_mulEquiv_detConeAut}.
+\end{center}
+Combining \eqref{eq:dcaSO} and \eqref{eq:gdca} gives the intrinsic form of the already verified Lorentz identification:
+\begin{equation}
+\boxed{
+\Gdet/\Uscalar
+\cong
+\DCA
+\cong
+\SOplus.
+}
+\label{eq:intrinsicchain}
+\end{equation}
+
+\begin{remark}
+Equation \eqref{eq:intrinsicchain} is stronger than merely observing that a spinorial image preserves a quadratic form.  The middle group is defined only through real-linear automorphisms of the carrier preserving its determinant, positive cone, and orientation.
+\end{remark}
+
+\section{Why the right factor is the adjoint: a conditional uniqueness theorem}
+\label{sec:action}
+
+The main action-choice audit begins not with \eqref{eq:congruence}, but with a general invertible two-sided algebraic map
+\begin{equation}
+F_{A,R}(H):=AHR,
+\qquad A,R\in\GLtwo.
+\label{eq:twoSided}
+\end{equation}
+Assume first only that every self-adjoint $H$ is sent to a self-adjoint element.  Task~6 proves
+\begin{equation}
+\boxed{
+R=rA^\dagger
+\quad\text{for some }r\in\R^\times.
+}
+\label{eq:rA}
+\end{equation}
+The proof isolates
+\[
+C:=R(A^\dagger)^{-1}
+\]
+and shows that $C$ is self-adjoint and commutes with every Hermitian matrix.  Commutation with a Hermitian basis then forces $C$ to be scalar, and self-adjointness forces that scalar to be real.  The formal theorem is \nolinkurl{Action.twoSided_hermitian_forces_star_rightFactor}; the scalar commutant lemma is \nolinkurl{Action.scalar_of_commutes_hermitian}.
+
+If the family $F_A$ obeys the group action law, the residual scalar satisfies
+\begin{equation}
+\boxed{r(AB)=r(A)r(B),}
+\label{eq:character}
+\end{equation}
+so it is a real multiplicative character.  This is \nolinkurl{Action.twoSided_action_scalar_character}.
+
+Now impose determinant preservation on the Task-5 group $\Gdet$.  Since multiplying a $2\times2$ matrix by $r$ multiplies its determinant by $r^2$, Lean proves
+\begin{equation}
+\boxed{r(A)^2=1,}
+\label{eq:rpm}
+\end{equation}
+that is, $r(A)=\pm1$.  Finally, preservation of the positive cone excludes $r=-1$, because it reverses positive matrices.  Hence
+\begin{equation}
+\boxed{r(A)=1.}
+\label{eq:rone}
+\end{equation}
+Therefore
+\begin{equation}
+\boxed{R=A^\dagger}
+\label{eq:actionforced}
+\end{equation}
+under the full stated hypotheses.  The packaged result is
+\begin{center}
+\nolinkurl{Action.congruence_unique_among_twoSided_det_cone_actions}.
+\end{center}
+
+\begin{boundary}[Exact uniqueness domain]
+Equation \eqref{eq:actionforced} is a uniqueness theorem only within invertible two-sided algebraic actions of the form $H\mapsto AHR(A)$ satisfying the stated self-adjointness, determinant, and cone conditions.  It is not a theorem that every conceivable nonlinear, nonlocal, or non-two-sided action must be a $*$-congruence.
+\end{boundary}
+
+Task~6 also supplies explicit controls: ordinary left multiplication does not preserve Hermiticity in general; ordinary similarity $AHA^{-1}$ fails for nonunitary $A$; unitary similarity does preserve Hermiticity.  These are \nolinkurl{Action.left_mul_not_hermitian}, \nolinkurl{Action.similarity_not_hermitian}, and \nolinkurl{Action.similarity_hermitian_of_unitary}.
+
+\section{Jordan structure, Cayley--Hamilton, and determinant polarization}
+
+The self-adjoint carrier is not closed under ordinary multiplication, but it is closed under the symmetrized product
+\begin{equation}
+H\circ K:=\frac{HK+KH}{2}.
+\label{eq:jordan}
+\end{equation}
+Task~6 proves closure, commutativity, unit law, and the Jordan identity.  It does not construct a Mathlib \texttt{JordanAlgebra} instance; only the required identities are formalized.  The classical role of such symmetrized products in formally real algebras goes back to Jordan, von Neumann, and Wigner \cite{JordanNeumannWigner1934}.
+
+For $2\times2$ self-adjoint matrices Lean also proves the Cayley--Hamilton identity
+\begin{equation}
+\boxed{
+H^2-(\tr H)H+(\det H)I=0,
+}
+\label{eq:CH}
+\end{equation}
+and, with
+\[
+H^\#:=(\tr H)I-H,
+\]
+the adjugate identities
+\begin{equation}
+\boxed{
+HH^\#=H^\#H=(\det H)I.
+}
+\label{eq:sharp}
+\end{equation}
+The corresponding formal theorems include \nolinkurl{Carrier.cayleyHamilton_selfAdjoint}, \nolinkurl{Carrier.mul_sharp}, and \nolinkurl{Carrier.sharp_mul}.
+
+Polarizing the determinant gives
+\begin{equation}
+B(H,K):=\frac12\left(\det(H+K)-\det H-\det K\right),
+\label{eq:polarization}
+\end{equation}
+and under \eqref{eq:hcoords}, Lean proves
+\begin{equation}
+\boxed{
+B(H,K)=TT'-XX'-YY'-ZZ'.
+}
+\label{eq:minkbilin}
+\end{equation}
+Thus the Minkowski bilinear form is exactly the polarization of the determinant on the carrier.
+
+\section{Rigidity of the invariant bilinear form}
+
+Let $S$ be an arbitrary real bilinear form on the four-dimensional carrier, represented by a real $4\times4$ matrix.  Task~6 proves that if $S$ is invariant under every element of the independently characterized $SO^+(1,3)$ action, then
+\begin{equation}
+\boxed{
+S=cJ_{1,3}
+}
+\label{eq:rigidity}
+\end{equation}
+for some $c\in\R$.  Symmetry need not be assumed; it follows.  The proof uses explicit spatial rotations to eliminate cross terms and identify spatial coefficients, followed by an axial boost to fix the relative sign.  The formal theorem is
+\begin{center}
+\nolinkurl{Carrier.invariant_bilinear_unique_up_to_scale}.
+\end{center}
+
+\begin{boundary}[Rigidity is not a noncircular origin theorem]
+The effective group used in \eqref{eq:rigidity} was itself obtained from determinant preservation.  Therefore \eqref{eq:rigidity} proves consistency and uniqueness of the invariant bilinear form \emph{for the derived representation}; it does not explain the original decision to privilege the determinant without using that decision upstream.
+\end{boundary}
+
+\section{An abstract matrix-unit reconstruction}
+\label{sec:matrixunits}
+
+A second Task-6 chain asks how the concrete matrix carrier can be described without initially naming matrices.  Let $B$ be a unital associative complex $*$-algebra.  Suppose there are nonzero self-adjoint idempotents $p,q$ and a cross element $e$, with $f:=e^\dagger$, satisfying
+\begin{gather}
+p^2=p,\qquad q^2=q,\qquad pq=qp=0,\qquad p+q=1,\label{eq:pq}\\
+pe=e,\qquad eq=e,\qquad qe=0,\qquad ep=0,\label{eq:support}\\
+ef=p,\qquad fe=q.\label{eq:normcross}
+\end{gather}
+Task~6 derives the remaining adjoint support relations and proves the full matrix-unit multiplication table
+\begin{equation}
+\boxed{
+E_{ij}E_{k\ell}=\delta_{jk}E_{i\ell},
+\qquad
+E_{ij}^\dagger=E_{ji},
+}
+\label{eq:matrixunits}
+\end{equation}
+for
+\[
+E_{11}=p,\qquad E_{22}=q,\qquad E_{12}=e,\qquad E_{21}=f.
+\]
+These results are formalized in \nolinkurl{MatrixUnits.Data.matrixUnit_relations} and \nolinkurl{MatrixUnits.Data.star_E}.
+
+The four elements $p,e,f,q$ are proved complex-linearly independent without any dimension assumption.  Define
+\begin{equation}
+\Phi:
+M_2(\C)\longrightarrow B,
+\qquad
+\Phi
+\begin{pmatrix}a&b\\c&d\end{pmatrix}
+:=ap+be+cf+dq.
+\label{eq:Phi}
+\end{equation}
+Lean proves that $\Phi$ is an injective algebra homomorphism intertwining conjugate transpose with $*$.  Its range is exactly the subalgebra generated by $p,q,e,f$.  Therefore
+\begin{equation}
+\boxed{
+\adjoin\langle p,q,e,f\rangle
+\cong_{*\text{-alg}}
+M_2(\C).
+}
+\label{eq:generated}
+\end{equation}
+Under the explicit additional hypothesis that these elements generate all of $B$,
+\begin{equation}
+\boxed{B\cong M_2(\C).}
+\label{eq:wholeB}
+\end{equation}
+The formal objects are \nolinkurl{MatrixUnits.Data.generatedSubalg_algEquiv_matrix} and \nolinkurl{MatrixUnits.Data.algEquivOfGenerates}.
+
+\section{Why the matrix-unit reconstruction is not an assumption reduction}
+
+The converse direction is formalized as well: the standard matrix units in $M_2(\C)$ satisfy every hypothesis \eqref{eq:pq}--\eqref{eq:normcross}.  This is \nolinkurl{MatrixUnits.matrixData}.  Consequently the two descriptions
+\[
+M_2(\C)
+\qquad\text{and}\qquad
+(p,q,e,e^\dagger)\text{ satisfying the full matrix-unit data}
+\]
+are equivalent up to $*$-algebra equivalence once the appropriate generation condition is included.
+
+\begin{boundary}[Equivalent presentation]
+The matrix-unit data are a useful structural interface, but Task~6 does not prove that they require strictly less information than choosing $M_2(\C)$.  The correct status is \emph{equivalent reconstruction}, not foundational derivation.
+\end{boundary}
+
+This distinction is important because the abstract presentation identifies exactly which local relations an independent construction would have to produce before one may subsequently classify the resulting generated algebra as $M_2(\C)$.
+
+\section{Self-adjoint coordinates and the quadratic norm from matrix units}
+
+Within the generated algebra, Task~6 proves that self-adjoint elements are exactly those of the form
+\begin{equation}
+\boxed{
+H=a p+z e+\bar z e^\dagger+d q,
+\qquad a,d\in\R,\quad z\in\C.
+}
+\label{eq:selfadjointMU}
+\end{equation}
+This is \nolinkurl{MatrixUnits.Data.hermitian_coordinates}.  Thus the real degrees of freedom decompose as
+\[
+1+1+2=4.
+\]
+Transporting the determinant through \eqref{eq:Phi} gives
+\begin{equation}
+\boxed{
+N(H)=ad-|z|^2.
+}
+\label{eq:normMU}
+\end{equation}
+With
+\[
+a=T+Z,\qquad d=T-Z,\qquad z=X-iY,
+\]
+this becomes
+\begin{equation}
+\boxed{
+N(H)=T^2-X^2-Y^2-Z^2.
+}
+\label{eq:normMinkMU}
+\end{equation}
+The exact formal results are \nolinkurl{MatrixUnits.norm_eq_ad_sub_normSq} and \nolinkurl{MatrixUnits.norm_minkowski_coords}.
+
+Setting $z=0$ leaves the diagonal self-adjoint sector
+\[
+up+vq.
+\]
+Defining
+\[
+\varepsilon:=p-q
+\]
+then gives
+\begin{equation}
+\boxed{\varepsilon^2=1,\qquad N(up+vq)=uv.}
+\label{eq:splitrestriction}
+\end{equation}
+Therefore the earlier split $1+1$ carrier is exactly the $z=0$ self-adjoint diagonal restriction of the matrix-unit presentation.
+
+\section{What the cross-sector changes}
+
+Without $e$ and $e^\dagger$, the algebra generated by $p,q$ is commutative.  With the normalized cross-unit,
+\[
+pe=e,
+\qquad
+ep=0,
+\]
+so
+\begin{equation}
+pe\neq ep.
+\label{eq:noncomm}
+\end{equation}
+Thus noncommutativity is derived for the reconstructed matrix algebra.  It is not proved to be universally necessary for every possible realization of $3+1$ Lorentz geometry.
+
+The role of the complex off-diagonal coordinate is also made exact within the $2\times2$ self-adjoint matrix mechanism.  For real symmetric matrices
+\[
+S(T,X,Z)=
+\begin{pmatrix}
+T+Z&X\\X&T-Z
+\end{pmatrix},
+\]
+Task~6 proves
+\[
+\dim_{\R}\operatorname{Sym}_2(\R)=3,
+\qquad
+\det S=T^2-X^2-Z^2.
+\]
+For complex Hermitian matrices,
+\[
+\dim_{\R}\Herm=4,
+\qquad
+\det H=T^2-X^2-Y^2-Z^2.
+\]
+Hence the imaginary part of the complex off-diagonal coordinate supplies exactly one additional real direction in this mechanism.  This does not prove that complex numbers are the unique possible mathematical origin of a $(1,3)$ quadratic form.
+
+\section{Central complex structure inside the chosen algebra}
+
+Task~6 proves that the center of $M_2(\C)$ consists exactly of scalar matrices:
+\begin{equation}
+\boxed{
+Z(M_2(\C))=\{\lambda I:\lambda\in\C\}.
+}
+\label{eq:center}
+\end{equation}
+Among central elements, the square roots of $-I$ are precisely
+\begin{equation}
+\boxed{J=\pm iI.}
+\label{eq:centralJ}
+\end{equation}
+The Lean theorems are \nolinkurl{Carrier.center_eq_complexScalars} and \nolinkurl{Carrier.central_sq_eq_neg_one}.
+
+\begin{boundary}[No derivation of complex scalars]
+Equation \eqref{eq:centralJ} is a rigidity theorem \emph{inside an already complex matrix algebra}.  It does not derive the complex scalar field from a prior real theory.  It only shows that the central complex orientation of the chosen algebra is unique up to conjugation.
+\end{boundary}
+
+
+\section{Task 7 starting boundary: six surviving assumptions}
+
+Version~6 ended with six principal unresolved inputs:
+\begin{enumerate}[label=(R\arabic*)]
+\item complex scalars, or equivalently some central complex structure still to be justified;
+\item an associative unital ambient multiplication;
+\item a $*$-structure or equivalent compatible self-adjoint real-form datum;
+\item nontrivial complementary self-adjoint sectors;
+\item a nonzero normalized cross-sector channel together with the rank-two information implicit in matrix units;
+\item the distinguished determinant/quadratic norm.
+\end{enumerate}
+Task~7 attacks these items without using $SO^+(1,3)$ or a determinant-preserving group as an upstream selection rule.  The results separate into genuine reductions, equivalent reformulations, conditional reconstructions, and counterexamples.
+
+\begin{boundary}[Two notions of ``removed'']
+Version~7 distinguishes a \emph{mathematical dependency reduction} from a \emph{definition-level refactoring}.  A quantity is mathematically eliminable if Task~7 proves an expression for it using strictly earlier data.  It is definition-level intrinsic only when the Lean definition itself uses no older standard object.  This distinction is essential for the quadratic norm and, to a lesser extent, for the square-cone comparison proofs.
+\end{boundary}
+
+\section{Trace from the Jordan regular representation}
+
+Let $J=\Herm$ as a four-dimensional real vector space with the already verified Jordan product
+\begin{equation}
+H\circ K:=\frac12(HK+KH).
+\label{eq:v7jordan}
+\end{equation}
+For fixed $H$ define the real-linear Jordan regular operator
+\begin{equation}
+L_H:J\to J,\qquad K\mapsto H\circ K.
+\label{eq:jordanL}
+\end{equation}
+Task~7 formalizes this as \nolinkurl{Task7.jordanL}.  It computes its real-linear trace and proves
+\begin{equation}
+\boxed{
+\operatorname{Tr}_{\R}(L_H)=2\,\operatorname{tr}(H).
+}
+\label{eq:tracefromjordan}
+\end{equation}
+The principal theorem is \nolinkurl{Task7.trace_from_jordan}; the coordinate computation is \nolinkurl{Task7.trace_jordanL}.
+
+Equation~\eqref{eq:tracefromjordan} supports the intrinsic functional
+\begin{equation}
+\boxed{
+\trJ(H):=\frac12\operatorname{Tr}_{\R}(L_H).
+}
+\label{eq:trJcandidate}
+\end{equation}
+which depends only on the Jordan product and finite-dimensional real linear algebra.  Task~7 proves that this functional equals the real matrix trace on the Hermitian carrier.  It also proves an associative regular-representation formula
+\[
+\operatorname{Tr}_{\C}(X\mapsto HX)=2\operatorname{tr}H
+\]
+and the uniqueness result that a complex-linear cyclic functional normalized by $\tau(I)=2$ is the matrix trace.  The relevant theorems are \nolinkurl{Task7.regTraceL_eq}, \nolinkurl{Task7.trace_unique_up_to_scale}, and \nolinkurl{Task7.trace_unique_of_normalized}.
+
+The complex-linearity hypothesis in that uniqueness statement is necessary: \nolinkurl{Task7.conjTrace_counterexample} supplies a real-linear cyclic normalized functional that is not the complex matrix trace.
+
+\begin{remark}[Implementation status]
+Task~7 proves the recovery formula \eqref{eq:tracefromjordan}, but it does not yet install \eqref{eq:trJcandidate} as a new primary Lean definition used by all downstream objects.  Task~8 will perform that API inversion.
+\end{remark}
+
+\section{The quadratic norm becomes mathematically eliminable}
+
+For $2\times2$ matrices Task~7 proves the Cayley--Hamilton coefficient is unique once the linear coefficient is fixed to the trace:
+\begin{equation}
+\boxed{
+H^2-(\operatorname{tr}H)H+nI=0
+\quad\Longrightarrow\quad
+n=\det H.
+}
+\label{eq:Nunique}
+\end{equation}
+Existence and uniqueness are packaged as \nolinkurl{Task7.existsUnique_NJ}; \nolinkurl{Task7.trace_coefficient_not_unique_on_scalars} records that the pair consisting of the linear and scalar coefficients is not unique if the trace coefficient itself is allowed to vary.
+
+More importantly for the dependency question, Lean proves the determinant-free right-hand side
+\begin{equation}
+\boxed{
+\det H
+=
+\frac12\left((\operatorname{tr}H)^2-\operatorname{tr}(H\circ H)\right).
+}
+\label{eq:dettracejordan}
+\end{equation}
+This is \nolinkurl{Task7.det_eq_trace_formula_jordan}.  Combining \eqref{eq:tracefromjordan} and \eqref{eq:dettracejordan} shows mathematically that the rank-two quadratic norm is determined by the Jordan product, its unit/finite-dimensional carrier, and the trace of the Jordan regular representation.  No Lorentz group is used in this direction.
+
+Thus the natural intrinsic candidate is
+\begin{equation}
+\boxed{
+N_{\mathrm{intr}}(H)
+:=
+\frac12\left(\trJ(H)^2-\trJ(H\circ H)\right).
+}
+\label{eq:Nintr}
+\end{equation}
+The standard determinant should then occur only in the comparison theorem
+\[
+N_{\mathrm{intr}}(H)=\det H.
+\]
+
+\begin{boundary}[Task-7 definition-level caveat]
+The current Task-7 definition is still
+\[
+\texttt{Task7.NJr}(H):=((H:\Mtwo).\texttt{det}).\texttt{re}.
+\]
+Equation~\eqref{eq:dettracejordan} proves that this object is mathematically expressible without determinant, but the Lean API has not yet been refactored so that the determinant-free expression is the primary definition.  Version~7 therefore classifies the determinant as \emph{mathematically derived/eliminable}, while retaining a specific Task-8 obligation to make that fact true at the definition level.
+\end{boundary}
+
+\section{Polarization and the Lorentzian signature}
+
+Task~7 polarizes its quadratic norm by
+\begin{equation}
+\Bjin(H,K)
+:=
+\frac12\bigl(\Njin(H+K)-\Njin(H)-\Njin(K)\bigr).
+\label{eq:BJ}
+\end{equation}
+The artifact proves symmetry, real bilinearity, and nondegeneracy through \nolinkurl{Task7.BJ_symm}, \nolinkurl{Task7.BJbilin}, and \nolinkurl{Task7.BJ_nondegenerate}.  In the basis $I,\sigma_1,\sigma_2,\sigma_3$ it proves
+\begin{equation}
+\boxed{
+\left[\Bjin\right]=\diag(1,-1,-1,-1).
+}
+\label{eq:BJgram}
+\end{equation}
+This is \nolinkurl{Task7.BJ_gram}.  The coordinate comparison theorem \nolinkurl{Task7.BJ_eq_minkBilin} identifies the same form with the previously used Minkowski bilinear form.
+
+The logical direction is now stronger than in Version~6.  The signature is not selected before the form; it is computed from the polarized rank-two norm.  Nevertheless, because the primary Task-7 norm definition still references determinant, the fully definition-level intrinsic chain is deferred to Task~8.
+
+\section{The cone of Jordan squares and orientation}
+
+Task~7 introduces a genuinely new primary object:
+\begin{equation}
+\boxed{
+\Jsq
+:=
+\{H\in\Mtwo:\ H=H^\dagger\ \land\ \exists K=K^\dagger,\ H=K\circ K\}.
+}
+\label{eq:squarecone}
+\end{equation}
+The Lean definition \nolinkurl{Task7.SquareCone} contains no Lorentz group and no PSD predicate.  Since $K\circ K=K^2$ on the Hermitian carrier, every square is positive semidefinite.  Conversely, Task~7 constructs an explicit Hermitian square root in coordinates and proves
+\begin{equation}
+\boxed{
+\Jsq=\{H:H\succeq0\}.
+}
+\label{eq:squareconePSD}
+\end{equation}
+The central theorems are \nolinkurl{Task7.exists_sqrt_of_psd_coords} and \nolinkurl{Task7.squareCone_eq_psd}.
+
+For Hermitian $H$, Task~7 also proves
+\begin{equation}
+\boxed{
+H\succeq0
+\iff
+\operatorname{tr}(H)\ge0\ \land\ \Njin(H)\ge0.
+}
+\label{eq:psdtraceN}
+\end{equation}
+This is \nolinkurl{Task7.psd_iff_trace_and_norm_nonneg}.
+
+Most importantly, the quadratic norm itself is even:
+\begin{equation}
+\Njin(-H)=\Njin(H),
+\label{eq:Neven}
+\end{equation}
+while the square cone is pointed and distinguishes the unit:
+\begin{equation}
+\boxed{
+I\in\Jsq,
+\qquad
+-I\notin\Jsq,
+\qquad
+\Jsq\cap(-\Jsq)=\{0\}.
+}
+\label{eq:coneorientation}
+\end{equation}
+These results are \nolinkurl{Task7.NJr_neg}, \nolinkurl{Task7.one_mem_squareCone}, \nolinkurl{Task7.neg_one_not_mem_squareCone}, and \nolinkurl{Task7.squareCone_pointed}.
+
+Therefore the exact conclusion is:
+\begin{equation}
+\boxed{
+\text{quadratic norm alone does not orient, whereas the unital square-cone datum does.}
+}
+\label{eq:orientationclaim}
+\end{equation}
+Calling the selected component ``future'' is a later standard identification.  The internal statement is only that Jordan squares select the cone containing the algebraic unit.
+
+\begin{boundary}[Proof-level dependence still present]
+The definition \eqref{eq:squarecone} is intrinsic, but parts of the Task-7 proof of \eqref{eq:squareconePSD} and pointedness reuse Task-6 PSD/future-cone coordinate theorems.  This is not Lorentz-group circularity, because PSD is used as a comparison/proof device after \(\Jsq\) is defined.  Task~8 will nevertheless test how far these proofs can be reorganized so that the intrinsic square-cone API is upstream throughout.
+\end{boundary}
+
+\section{Weaker sector and cross-channel data}
+
+Task~6 reconstructed matrix units from a nearly complete normalized table.  Task~7 removes several of those relations as independent assumptions.
+
+Let $B$ be a complex $*$-algebra and suppose
+\begin{equation}
+p^2=p,
+\qquad
+p^\dagger=p,
+\qquad
+p+q=1.
+\label{eq:sectorweak}
+\end{equation}
+Then Lean proves
+\begin{equation}
+\boxed{
+q^2=q,
+\qquad
+q^\dagger=q,
+\qquad
+pq=qp=0.
+}
+\label{eq:sectorautomatic}
+\end{equation}
+The relevant results are \nolinkurl{Task7.Sectors.q_idem_of_complementary}, \nolinkurl{Task7.Sectors.star_q_of_complementary}, and \nolinkurl{Task7.Sectors.orthogonal_of_complementary}.
+
+Now assume only the two cross-support equations
+\begin{equation}
+pe=e,
+\qquad
+eq=e.
+\label{eq:crossweak}
+\end{equation}
+Then
+\begin{equation}
+\boxed{qe=0,\qquad ep=0}
+\label{eq:crossderived}
+\end{equation}
+and all corresponding relations for $f=e^\dagger$ follow from the star.  These are \nolinkurl{Task7.Sectors.cross_support} and \nolinkurl{Task7.Sectors.cross_support_star}.
+
+Further,
+\[
+ee^\dagger\in pBp,
+\qquad
+e^\dagger e\in qBq,
+\]
+and $ee^\dagger$ is self-adjoint.  If corner hypotheses allow
+\begin{equation}
+ee^\dagger=\alpha p,
+\qquad
+e^\dagger e=\beta q,
+\label{eq:alphabeta}
+\end{equation}
+then, provided $e\ne0$, Lean proves
+\begin{equation}
+\boxed{\alpha=\beta}
+\label{eq:alphaeqbeta}
+\end{equation}
+and, when $p\ne0$ and $ee^\dagger=\alpha p$, that $\alpha$ is real.  See \nolinkurl{Task7.Sectors.alpha_eq_beta} and \nolinkurl{Task7.Sectors.alpha_isReal}.
+
+If the common coefficient is represented by $\alpha\in\R$ with
+\begin{equation}
+\alpha>0,
+\label{eq:alphapos}
+\end{equation}
+then the rescaling
+\begin{equation}
+\widetilde e=\alpha^{-1/2}e
+\label{eq:enormalized}
+\end{equation}
+canonically yields
+\[
+\widetilde e\widetilde e^\dagger=p,
+\qquad
+\widetilde e^\dagger\widetilde e=q.
+\]
+This is \nolinkurl{Task7.Sectors.normalize_cross}.
+
+\subsection{Exact reconstruction theorem, without prose inflation}
+The actual theorem \nolinkurl{Task7.Sectors.matrixUnits_of_corners} assumes, in addition to \eqref{eq:sectorweak}--\eqref{eq:crossweak} and nontriviality, an explicit one-dimensional condition on the $qBq$ corner and an explicit positive relation
+\[
+ee^\dagger=\alpha p,
+\qquad \alpha>0.
+\]
+It then constructs full normalized matrix-unit data.  The theorem \nolinkurl{Task7.Sectors.algEquiv_matrix_of_corners} additionally assumes that the resulting four matrix units generate $B$ and concludes
+\[
+B\simeq_{\C\text{-alg}}M_2(\C).
+\]
+Version~7 therefore does \emph{not} state that ``one-dimensional corners alone'' reconstruct the matrix algebra.  Rank/minimal-corner information, nonzero cross-channel data, a positive normalization coefficient, and generation remain explicit hypotheses.
+
+\section{Counterexamples localize the missing information}
+
+Task~7 supplies three complementary counterexamples.
+
+\subsection{A nonzero cross channel with zero normalization}
+A hand-built four-dimensional complex $*$-algebra has complementary self-adjoint sectors and a nonzero $e$ satisfying the support equations, but
+\begin{equation}
+\boxed{ee^\dagger=0.}
+\label{eq:alpha0}
+\end{equation}
+Consequently no scalar rescaling normalizes $e$.  This is \nolinkurl{Task7.Counterexample.Deg.no_normalization}.
+
+\subsection{An algebraic involution with negative normalization}
+On $M_2(\C)$ Task~7 considers
+\begin{equation}
+X^\star=GX^\dagger G,
+\qquad
+G=\diag(1,-1).
+\label{eq:signstar}
+\end{equation}
+It is involutive, additive, conjugate-linear, and anti-multiplicative, yet for the standard cross unit
+\begin{equation}
+\boxed{e e^\star=-p.}
+\label{eq:alphaminus}
+\end{equation}
+Again no rescaling produces the positive matrix-unit normalization.  The decisive theorem is \nolinkurl{Task7.Counterexample.SignStar.no_normalization}.
+
+Thus
+\begin{equation}
+\boxed{
+\text{algebraic }*\text{-axioms do not imply positivity of the involution.}
+}
+\label{eq:starpositive}
+\end{equation}
+
+\subsection{Higher-rank corners}
+Inside $M_3(\C)$ Task~7 chooses a rank-two projection $p$ and a cross element $e$ for which
+\begin{equation}
+\boxed{ee^\dagger\ne c p\quad\text{for every }c\in\C.}
+\label{eq:rankcounter}
+\end{equation}
+This is \nolinkurl{Task7.Counterexample.Rank3.e_mul_star_e_not_scalar}.  Hence a minimal/rank-one corner condition carries genuine information; it cannot be dropped merely by associativity and the support relations.
+
+These examples sharpen the surviving obstruction: after Task~7, the cross-channel problem is no longer the full matrix-unit table.  It is concentrated in nondegeneracy, corner rank/minimality, and especially the positive sign of the $*$-norm.
+
+\section{Complex scalar structure is reformulated, not derived}
+
+Task~7 next forgets complex scalars conceptually and considers a real algebra carrying a central element $J$ such that
+\begin{equation}
+J^2=-1.
+\label{eq:centralJreal}
+\end{equation}
+It constructs the complex scalar action
+\begin{equation}
+(a+ib)\cdot X:=aX+bJX.
+\label{eq:cxaction}
+\end{equation}
+Conversely, every complex algebra viewed as a real algebra has the central element $J=i1$ with $J^2=-1$.  The constructions are \nolinkurl{Task7.ComplexStructure.cxAlgebra} and \nolinkurl{Task7.ComplexStructure.complex_gives_central_J}.
+
+Therefore
+\begin{equation}
+\boxed{
+\text{complex scalar structure}
+\quad\Longleftrightarrow\quad
+\text{central real-algebra complex structure }J^2=-1
+}
+\label{eq:cxreform}
+\end{equation}
+is an equivalent reformulation, not an assumption reduction.  Inside the real algebra underlying $M_2(\C)$, central square roots of $-1$ are proved to be exactly $\pm iI$ by \nolinkurl{Task7.ComplexStructure.central_sqrt_neg_one_unique}; this is rigidity after the real algebra is fixed, not an origin theorem.
+
+\section{Noncentral complex operators and the split/quaternionic branch test}
+
+The weakened sector/cross structure produces natural operators with different squares.  For the standard normalized matrix units Task~7 proves
+\begin{equation}
+(p-q)^2=I,
+\qquad
+(e+e^\dagger)^2=I,
+\qquad
+\boxed{(e-e^\dagger)^2=-I.}
+\label{eq:sectorops}
+\end{equation}
+The last operator is nevertheless noncentral:
+\begin{equation}
+\boxed{e-e^\dagger\notin Z(M_2(\C)).}
+\label{eq:noncentralJ}
+\end{equation}
+Thus an operator complex structure is not the same datum as a central scalar complex structure.  The relevant theorems are \nolinkurl{Task7.ComplexStructure.cross_difference_sq} and \nolinkurl{Task7.ComplexStructure.sector_complex_structure_not_central}.
+
+Task~7 also formalizes a target-independent algebraic branch test.  If
+\[
+J_1^2=J_2^2=-I,
+\]
+then
+\begin{align}
+J_1J_2=J_2J_1
+&\Longrightarrow
+(J_1J_2)^2=+I,
+\label{eq:commbranch}\\
+J_1J_2=-J_2J_1
+&\Longrightarrow
+(J_1J_2)^2=-I.
+\label{eq:anticommbranch}
+\end{align}
+These are \nolinkurl{Task7.ComplexStructure.commuting_branch} and \nolinkurl{Task7.ComplexStructure.anticommuting_branch}.  An explicit anticommuting pair is packaged into the quaternionic relations by \nolinkurl{Task7.ComplexStructure.quaternion_relations}.
+
+\begin{boundary}[Classification only after the relation is known]
+Equations \eqref{eq:commbranch}--\eqref{eq:anticommbranch} are algebraic infrastructure.  They do not select a split-complex or quaternionic branch and carry no physical interpretation in this paper.  The commutation relation must be independently proved before either standard classification is applied.
+\end{boundary}
+
+\section{Real forms determine conjugation, but not automatically a star}
+
+Let $A$ be a complex algebra and let $V\subset A$ be a real subspace such that every element decomposes uniquely as
+\begin{equation}
+A=V\oplus iV.
+\label{eq:realform}
+\end{equation}
+Task~7 defines
+\begin{equation}
+\sigma(H+iK)=H-iK
+\label{eq:sigmarealform}
+\end{equation}
+and proves that it fixes $V$, is additive, conjugates multiplication by $i$, is involutive, and is unique among maps with these properties.  The principal statements are \nolinkurl{Task7.StarRecon.RealForm.sigma_spec}, \nolinkurl{Task7.StarRecon.RealForm.sigma_involutive}, and \nolinkurl{Task7.StarRecon.RealForm.sigma_unique}.
+
+Anti-multiplicativity is additional information.  A sufficient theorem \nolinkurl{Task7.StarRecon.RealForm.sigma_antimul_of_jordan_closed} assumes that for $H,K\in V$ the symmetric part $HK+KH$ lies in $2V$ and the antisymmetric part $HK-KH$ lies in $2iV$; then
+\[
+\sigma(HK)=\sigma(K)\sigma(H).
+\]
+The file also proves the direct consequence \nolinkurl{Task7.StarRecon.RealForm.jordan_closed_of_sigma_antimul}: if $\sigma$ is anti-multiplicative then, on $V$, $\sigma(HK)=KH$.
+
+\begin{boundary}[Packaging gap]
+The prose report describes these facts as an exact ``if and only if'' closure criterion.  In the present Task-7 source, the converse is not packaged as a theorem deriving both stated closure conditions from anti-multiplicativity.  Version~7 therefore records the sufficient condition and the proved converse equality only.  Task~8 is assigned the obligation to package the full equivalence if it is valid under the stated hypotheses.
+\end{boundary}
+
+The counterexample \nolinkurl{Task7.StarRecon.conjEntries_not_antimul} shows why the antisymmetric condition matters: the real form $M_2(\R)\subset M_2(\C)$ is multiplicatively closed, but entrywise conjugation is an automorphism rather than the desired anti-automorphism.
+
+\section{Jordan data do not uniquely determine associative multiplication}
+
+Task~7 proves positively that the Hermitian part generates $M_2(\C)$ as a real associative algebra:
+\begin{equation}
+\boxed{
+\operatorname{Alg}_{\R}\{H:H^\dagger=H\}=M_2(\C).
+}
+\label{eq:hermgenerates}
+\end{equation}
+This is \nolinkurl{Task7.adjoin_hermitian_eq_top}.  It shows that the standard associative envelope is not larger than the algebra generated by the self-adjoint carrier once the standard multiplication is available.
+
+However, on the same real vector space define the opposite multiplication
+\begin{equation}
+X\star Y:=YX.
+\label{eq:opproduct}
+\end{equation}
+It is associative and unital, differs from ordinary multiplication, but has exactly the same symmetrization:
+\begin{equation}
+\frac12(X\star Y+Y\star X)
+=
+\frac12(XY+YX).
+\label{eq:sameJordan}
+\end{equation}
+The formal results are \nolinkurl{Task7.mulOp_assoc}, \nolinkurl{Task7.jordan_mulOp}, \nolinkurl{Task7.mulOp_ne_mul}, and \nolinkurl{Task7.jordan_not_determining_mul}.
+
+The valid conclusion is therefore
+\begin{equation}
+\boxed{
+\text{the Jordan product does not uniquely determine the associative product.}
+}
+\label{eq:assocnotderived}
+\end{equation}
+At least the standard and opposite products are compatible with the same Jordan structure.
+
+\begin{boundary}[No ``unique up to opposite'' theorem]
+Task~7 does \emph{not} classify all associative multiplications compatible with the given Jordan product.  The source proves a counterexample to uniqueness, not the stronger statement that every compatible associative envelope is either $A$ or $A^{\mathrm{op}}$.  Version~7 therefore rejects the shorthand ``canonical up to opposite'' as unproved.
+\end{boundary}
+
+\section{Version-7 formal conclusion}
+
+The integrated Task-7 theorem \nolinkurl{Task7.reconstruction_chain} assembles the positive chain, while \nolinkurl{Task7.negative_ledger} and \nolinkurl{Task7.reformulation_ledger} keep the surviving obstructions explicit.
+
+\begin{theorem}[Version-7 formal conclusion]
+The cumulative Task-7 artifact establishes the following, with the qualifications stated above.
+\begin{enumerate}[label=(\roman*)]
+\item The real trace of the Jordan regular representation recovers twice the matrix trace on the Hermitian carrier.
+\item The rank-two determinant is mathematically determined by trace and Jordan multiplication through \eqref{eq:dettracejordan}; hence the distinguished quadratic norm is no longer an independent mathematical input once those prior data are accepted.
+\item Polarization gives a symmetric nondegenerate real bilinear form with Gram matrix $\diag(1,-1,-1,-1)$.
+\item The cone of Jordan squares is exactly the PSD cone, is pointed, contains $I$, excludes $-I$, and therefore selects an orientation not contained in the even quadratic norm alone.
+\item Complementarity derives sector orthogonality, and minimal cross-support assumptions derive the remaining support equations.
+\item Under appropriate corner hypotheses, the two cross-norm coefficients are equal and real; positive coefficient permits canonical normalization.
+\item Explicit examples prove that zero normalization, negative normalization under an indefinite involution, and nonscalar higher-rank corners are possible.  Positivity and rank/minimal-corner information therefore remain genuine.
+\item Complex scalar structure is equivalent to a central real-algebra square root $J^2=-1$ and is not derived from the sector data; the natural sector operator $e-e^\dagger$ squares to $-I$ but is noncentral.
+\item Two square-minus-one operators yield a split/product operator on commuting and another square-minus-one operator on anticommuting; no branch is selected by the theorem.
+\item A real-form decomposition determines a unique conjugation, but anti-multiplicativity requires additional product compatibility.
+\item The Jordan product does not uniquely determine associative multiplication; the opposite product is an explicit distinct compatible multiplication.  No completeness classification of all compatible products is proved.
+\end{enumerate}
+\end{theorem}
+
+\section{Updated assumption and proof-boundary ledger}
+\label{sec:v7ledger}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth}}
+\toprule
+Structure or claim & Version-7 status & Exact reason / caveat \\
+\midrule
+\endfirsthead
+\toprule
+Structure or claim & Version-7 status & Exact reason / caveat \\
+\midrule
+\endhead
+Real scalar field $\R$ & \texttt{PRIMITIVE} & No reduction attempted.\\
+Jordan carrier/product/unit & inherited / \texttt{DERIVED} from chosen $*$-matrix carrier & They are sufficient for the new intrinsic formulas; a wholly prior origin of the Jordan carrier is not claimed.\\
+Jordan trace $\trJ$ & \shortstack[l]{\texttt{CANONICAL\_FROM}\\\texttt{JORDAN\_DATA}} mathematically & $\operatorname{Tr}_{\R}(L_H)=2\operatorname{tr}H$; Task~8 must install the left side as primary definition.\\
+Quadratic norm / determinant & \texttt{DERIVED} mathematically & Formula \eqref{eq:dettracejordan}; current \texttt{NJr} Lean definition still uses \texttt{Matrix.det}.\\
+Polarized bilinear form & \texttt{DERIVED} & \nolinkurl{Task7.BJ}; symmetry, bilinearity, nondegeneracy proved.\\
+Signature $(1,3)$ & \texttt{DERIVED} & \nolinkurl{Task7.BJ_gram}; signature is computed, not selected.\\
+Square cone $\Jsq$ & \shortstack[l]{\texttt{CANONICAL\_FROM}\\\texttt{JORDAN\_DATA}} & Defined as Hermitian Jordan squares, without PSD/Lorentz in the definition.\\
+$\Jsq=\mathrm{PSD}$ & \texttt{DERIVED} / standard identification & \nolinkurl{Task7.squareCone_eq_psd}; reverse proof reuses Task-6 PSD coordinate facts.\\
+Cone orientation & \texttt{DERIVED} from unit + squares & $I\in\Jsq$, $-I\notin\Jsq$, pointedness; norm alone is even.\\
+Intrinsic Task-6 $\DCA$ & inherited \texttt{DERIVED} but definition not yet Jordan-only & Still defined using determinant and PSD; Task~8 must replace it by a primary norm/square-cone group.\\
+Complex scalar structure & \shortstack[l]{\texttt{EQUIVALENT}\\\texttt{REFORMULATION}} & Equivalent to central $J^2=-1$; existence not derived.\\
+Central $J^2=-1$ & \shortstack[l]{\texttt{EQUIVALENT}\\\texttt{REFORMULATION}\\+ internal rigidity $\pm$} & Unique up to $\pm$ in the fixed real algebra underlying $M_2(\C)$; not obtained from sectors.\\
+Noncentral $J_{\mathrm{op}}^2=-I$ & \texttt{DERIVED} & $e-e^\dagger$ is explicit and noncentral.\\
+Associative multiplication & \texttt{NOT\_DERIVED} & Standard and opposite products induce the same Jordan product.  No ``only these two'' theorem.\\
+Star from a real form & \shortstack[l]{\texttt{CONDITIONALLY}\\\texttt{UNIQUE}} & Conjugation is unique; anti-multiplicativity requires extra compatibility.\\
+Full star/closure iff & \texttt{OPEN / PACKAGING} & Sufficient theorem and converse equality exist; full two-condition iff is not yet packaged.\\
+Complementary sectors $p,q$ & \texttt{PRIMITIVE} existence & Orthogonality and $q$-idempotence/self-adjointness are now derived.\\
+Cross element $e$ & \texttt{PRIMITIVE} existence & Two support equations suffice for the rest.\\
+Corner rank/minimality & \shortstack[l]{\texttt{COUNTEREXAMPLE}\\\texttt{SHOWS\_NECESSARY}} & Rank-3 counterexample makes $ee^\dagger$ nonscalar in $pBp$.\\
+Cross coefficient $\alpha>0$ & \shortstack[l]{\texttt{COUNTEREXAMPLE}\\\texttt{SHOWS\_NECESSARY}} under current hypotheses & Explicit $\alpha=0$ and $\alpha=-1$ examples.\\
+Normalized matrix units & \shortstack[l]{\texttt{CONDITIONALLY}\\\texttt{DERIVED}} & Derived by positive rescaling once corner and positivity hypotheses hold.\\
+$M_2(\C)$ from weakened interface & \texttt{DERIVED UNDER GENERATION} / still equivalent presentation & \nolinkurl{Task7.Sectors.algEquiv_matrix_of_corners}; does not derive the remaining interface data.\\
+$SO^+(1,3)$ identification & inherited \texttt{DERIVED} & Task~7 attaches the Task-6 group theorem only after the lower algebraic results.\\
+Physical interpretation & Outside scope & No ontology assigned to the algebraic carrier, square cone, or group elements.\\
+\bottomrule
+\end{longtable}
+
+\section{What actually changed from Version 6}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.17\textwidth} X X}
+\toprule
+Version-6 boundary & Task-7 result & Status change \\
+\midrule
+Trace implicit/standard & Jordan regular trace recovers it & standard quantity $\to$ mathematically canonical from Jordan data \\
+Determinant selected & trace/Jordan formula & primitive $\to$ mathematically derived; API refactor still open \\
+PSD/future cone & Jordan-square cone equals PSD and is oriented & matrix order input $\to$ Jordan-square construction + standard identification \\
+Sector orthogonality & follows from complementarity & assumed $\to$ derived \\
+Full cross support & follows from $pe=e=eq$ and star & assumed $\to$ derived \\
+Two normalizations & common real coefficient; normalize if $\alpha>0$ & strong assumption $\to$ positivity/rank residue \\
+Complex scalars & central $J^2=-1$ equivalence & primitive $\to$ equivalent reformulation only \\
+Associative envelope & opposite-product counterexample & open $\to$ non-uniqueness theorem \\
+Star from real form & canonical conjugation, anti-product compatibility separated & primitive block $\to$ conditionally unique / relocated \\
+Branch test & commuting/anticommuting square-minus-one theorems & algebraic classification infrastructure formalized; no branch selected \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Task-7 theorem map}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.54\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth}}
+\toprule
+Lean theorem / definition & Mathematical role \\
+\midrule
+\endfirsthead
+\toprule
+Lean theorem / definition & Mathematical role \\
+\midrule
+\endhead
+\nolinkurl{Task7.jordanL} & Real Jordan regular representation $K\mapsto H\circ K$.\\
+\nolinkurl{Task7.trace_from_jordan} & Jordan regular trace equals twice the matrix trace.\\
+\nolinkurl{Task7.trace_unique_of_normalized} & Complex-linear cyclic normalized trace is unique.\\
+\nolinkurl{Task7.conjTrace_counterexample} & Real-linearity alone does not give trace uniqueness.\\
+\nolinkurl{Task7.existsUnique_NJ} & Unique Cayley--Hamilton scalar coefficient once trace is fixed.\\
+\nolinkurl{Task7.det_eq_trace_formula_jordan} & Determinant equals the trace/Jordan quadratic expression.\\
+\nolinkurl{Task7.NJr} & Current real norm implementation; still determinant-based.\\
+\nolinkurl{Task7.BJ}, \nolinkurl{Task7.BJbilin} & Polarized real bilinear form.\\
+\nolinkurl{Task7.BJ_nondegenerate}, \nolinkurl{Task7.BJ_gram} & Nondegeneracy and Gram matrix $\diag(1,-1,-1,-1)$.\\
+\nolinkurl{Task7.SquareCone} & Primary cone of Hermitian Jordan squares.\\
+\nolinkurl{Task7.squareCone_eq_psd} & Square cone equals PSD.\\
+\nolinkurl{Task7.psd_iff_trace_and_norm_nonneg} & Positivity criterion by trace and norm.\\
+\nolinkurl{Task7.orientation_canonical_from_jordan} & Unit/square cone selects one orientation; norm remains even.\\
+\nolinkurl{Task7.Sectors.orthogonal_of_complementary} & Sector orthogonality derived from complementarity.\\
+\nolinkurl{Task7.Sectors.cross_support}, \nolinkurl{Task7.Sectors.cross_support_star} & Remaining support relations derived.\\
+\nolinkurl{Task7.Sectors.alpha_eq_beta}, \nolinkurl{Task7.Sectors.alpha_isReal} & Cross coefficients equal and real under stated hypotheses.\\
+\nolinkurl{Task7.Sectors.normalize_cross} & Canonical positive rescaling.\\
+\nolinkurl{Task7.Sectors.matrixUnits_of_corners} & Exact weakened matrix-unit reconstruction theorem.\\
+\nolinkurl{Task7.Sectors.algEquiv_matrix_of_corners} & Full $B\simeq M_2(\C)$ under generation.\\
+\nolinkurl{Task7.Counterexample.Deg.no_normalization} & $e\ne0$ but $ee^\dagger=0$ obstruction.\\
+\nolinkurl{Task7.Counterexample.SignStar.no_normalization} & Indefinite star gives negative normalization.\\
+\nolinkurl{Task7.Counterexample.Rank3.e_mul_star_e_not_scalar} & Higher-rank corner obstruction.\\
+\nolinkurl{Task7.ComplexStructure.cxAlgebra} & Central square root of $-1$ defines complex scalars.\\
+\nolinkurl{Task7.ComplexStructure.central_sqrt_neg_one_unique} & Central square roots in $M_2(\C)$ are $\pm iI$.\\
+\nolinkurl{Task7.ComplexStructure.cross_difference_sq} & Natural cross operator squares to $-I$.\\
+\nolinkurl{Task7.ComplexStructure.sector_complex_structure_not_central} & That operator is not a scalar complex structure.\\
+\nolinkurl{Task7.ComplexStructure.commuting_branch} & Product of commuting complex structures squares to $+I$.\\
+\nolinkurl{Task7.ComplexStructure.anticommuting_branch} & Product of anticommuting complex structures squares to $-I$.\\
+\nolinkurl{Task7.ComplexStructure.quaternion_relations} & Explicit quaternionic relations.\\
+\nolinkurl{Task7.StarRecon.RealForm.sigma_unique} & Real form determines its conjugation.\\
+\nolinkurl{Task7.StarRecon.RealForm.sigma_antimul_of_jordan_closed} & Symmetric/antisymmetric closure suffices for anti-multiplicativity.\\
+\nolinkurl{Task7.StarRecon.conjEntries_not_antimul} & Multiplicatively closed real form need not yield a star anti-automorphism.\\
+\nolinkurl{Task7.adjoin_hermitian_eq_top} & Hermitian part generates the standard real associative envelope.\\
+\nolinkurl{Task7.jordan_not_determining_mul} & Opposite product proves associative non-uniqueness.\\
+\nolinkurl{Task7.reconstruction_chain} & Integrated positive chain, ending with inherited Task-6 Lorentz identification.\\
+\nolinkurl{Task7.negative_ledger} & Integrated counterexample/obstruction statement.\\
+\nolinkurl{Task7.reformulation_ledger} & Integrated equivalence/reformulation statement.\\
+\bottomrule
+\end{longtable}
+
+\section{Remaining primitive or open information after Task 7}
+
+The formal audit now localizes the remaining information more sharply than Version~6:
+\begin{enumerate}[label=(P\arabic*)]
+\item \textbf{The real scalar field and a finite-dimensional real carrier.}  No attempt is made here to derive $\R$.
+\item \textbf{The Jordan carrier/product/unit, or data from which they arise.}  Version~7 demonstrates what follows from them; it does not derive the carrier from nothing.
+\item \textbf{Associative multiplication.}  It is not determined by the Jordan product under the proved hypotheses; at least the opposite-product ambiguity remains.
+\item \textbf{A star-compatible real-form structure.}  The conjugation from a real form is canonical, but anti-multiplicativity is extra compatibility.
+\item \textbf{A nontrivial self-adjoint sector.}  Complementarity derives orthogonality but not existence.
+\item \textbf{A nonzero cross channel and rank/minimal-corner information.}  Higher rank is explicitly not forced away.
+\item \textbf{Positivity/definiteness of the involution or an equivalent sign-selecting condition.}  Algebraic star axioms alone allow $\alpha\le0$.
+\item \textbf{A central complex structure $J^2=-1$, if one starts from a purely real algebra.}  Operator square roots of $-I$ need not be central.
+\end{enumerate}
+
+Two statements are intentionally not promoted beyond the proofs:
+\begin{itemize}
+\item the compatible associative multiplication is \emph{not} proved unique up to opposite;
+\item the Task-7 real-form/star conditions are \emph{not yet} packaged as the full advertised iff theorem.
+\end{itemize}
+
+\begin{boundary}[Meaning of ``intrinsic'' in Version 7]
+An object is called intrinsic only relative to data already fixed earlier in the same chain.  In particular, the square cone is intrinsically defined from the concrete Hermitian Jordan carrier, while Version~7 does not claim an origin of that carrier, of the real field, or of a central scalar complex structure.
+\end{boundary}
+
+\section{Next proof obligations: Task 8}
+\label{sec:task8}
+
+Task~8 is designed primarily as a \emph{definition-level non-circularity audit}.  Task~7 found the required formulas; Task~8 must make them the primary API and attach standard structures only afterward.  None of the following obligations is claimed as a Task-7 theorem.
+
+\subsection{N8.1: install the Jordan trace as the primary trace}
+Define directly
+\begin{equation}
+\trJ(H):=\frac12\operatorname{Tr}_{\R}(L_H)
+\label{eq:N81}
+\end{equation}
+without \texttt{Matrix.trace} in the definition, and only afterward prove comparison with the standard matrix trace.
+
+\subsection{N8.2: replace \texttt{NJr} by a determinant-free primary norm}
+Define
+\begin{equation}
+N_{\mathrm{intr}}(H)
+:=\frac12\left(\trJ(H)^2-\trJ(H\circ H)\right)
+\label{eq:N82}
+\end{equation}
+with no \texttt{Matrix.det} dependency.  Reprove Cayley--Hamilton and polarization for this object, then establish $N_{\mathrm{intr}}=\det$ only as a standard comparison theorem.
+
+\subsection{N8.3: make the square cone primary throughout the order API}
+Use
+\[
+\mathcal C_J=\{H:\exists K,\ H=K\circ K\}
+\]
+as the primary cone.  Prove its cone properties, pointedness, unit orientation, and the intrinsic criterion
+\[
+H\in\mathcal C_J
+\iff
+\trJ(H)\ge0\land N_{\mathrm{intr}}(H)\ge0
+\]
+before identifying it with matrix PSD and the standard future cone.
+
+\subsection{N8.4: define the intrinsic norm--cone automorphism group}
+Define a new group of real-linear carrier equivalences preserving $N_{\mathrm{intr}}$ and $\mathcal C_J$, with an orientation condition only if cone/norm preservation does not already force it.  The definition must mention neither determinant, PSD, $L_{00}$, nor $SO^+(1,3)$.
+
+A preliminary test is mandatory: determine whether the relevant Lorentz transformations preserve the Jordan product itself.  If they do not, the new group must be a norm--cone automorphism group of the Jordan \emph{carrier}, not a Jordan-algebra automorphism group.
+
+\subsection{N8.5: prove direct comparison with the Task-6 automorphism group}
+Construct an explicit equivalence
+\begin{equation}
+\operatorname{JordanConeAut}
+\cong
+\DCA
+\label{eq:N85}
+\end{equation}
+using only comparison theorems for intrinsic norm and cone.  Only after this equivalence is proved may one append
+\begin{equation}
+\operatorname{JordanConeAut}
+\cong
+\SOplus.
+\label{eq:N85b}
+\end{equation}
+A direct quotient comparison
+\[
+\Gdet/\Uscalar\cong\operatorname{JordanConeAut}
+\]
+is preferred over merely composing two already known abstract isomorphisms.
+
+\subsection{N8.6: audit all remaining associative dependence}
+For $\trJ$, $N_{\mathrm{intr}}$, the polarization, square cone, intrinsic automorphism group, and the signature theorem, distinguish whether associative multiplication is needed in the \emph{definition}, only in the \emph{proof for the concrete model}, or not at all.  The intended outcome is an intrinsic Jordan-level construction whose comparison proofs may still use the ambient matrix algebra.
+
+\subsection{N8.7: close Task-7 overstatements and packaging gaps}
+Task~8 must either prove a genuine classification of compatible associative products or retain only the established non-uniqueness theorem; ``unique up to opposite'' is forbidden without proof.  It must also package, if valid, the exact iff between star anti-multiplicativity and the two real-form closure conditions, and restate the corner reconstruction with precisely the hypotheses appearing in Lean.
+
+\subsection{N8.8: isolate the positivity obstruction}
+Find the weakest practical condition under which
+\[
+ee^\dagger=\alpha p,
+\qquad e\ne0
+\]
+forces $\alpha>0$.  Test whether conditions such as
+\[
+x^\dagger x=0\Longrightarrow x=0
+\]
+or square-cone compatibility suffice.  Reuse the $\alpha=0$ and $\alpha=-1$ counterexamples to show exactly what weaker hypotheses fail.  If positivity is only repackaged rather than derived, label it accordingly.
+
+\subsection{N8.9: keep central scalar complex structure separate from operator complex structures}
+For every naturally produced $J^2=-I$, test centrality explicitly.  Investigate commutants, centers of generated subalgebras, or relations among independently arising complex structures without imposing commutation or anticommutation as a target condition.  A central $J$ may be called derived only if its existence follows from strictly prior real data.
+
+\begin{obligation}[Task-8 success criterion]
+Task~8 succeeds if the construction layer can be written, on the Lean definition level, as
+\[
+(J,\circ,1)
+\longrightarrow
+\trJ
+\longrightarrow
+N_{\mathrm{intr}}
+\longrightarrow
+B_{\mathrm{intr}},
+\qquad
+(J,\circ,1)\longrightarrow\mathcal C_J,
+\]
+followed by an intrinsically defined norm--cone automorphism group, with standard determinant, PSD, and $SO^+(1,3)$ entering only in later comparison theorems.  Failure of any arrow is also a valid result if the missing datum is identified by a theorem or counterexample.
+\end{obligation}
+
+\section{Conclusion}
+
+Version~7 marks the first substantial assumption reduction below the already verified Hermitian Lorentz realization.  The trace is recoverable from the Jordan regular representation; the rank-two determinant is mathematically expressible from that trace and the Jordan square; its polarization has signature $(1,3)$; and the cone of Jordan squares selects the oriented component containing the unit.  Thus the norm, bilinear form, and cone need no longer be treated as three unrelated standard structures.
+
+The sector analysis produces an equally important negative lesson.  Many matrix-unit relations are automatic, but rank/minimal-corner information and positivity are not.  Explicit zero-, negative-, and higher-rank counterexamples localize the missing information rather than hiding it in an unsuccessful proof attempt.  The complex-scalar question is likewise separated from the existence of noncentral square-minus-one operators, and the Jordan carrier is proved insufficient to determine a unique associative multiplication.
+
+The strongest defensible mathematical dependency picture after Task~7 is therefore approximately
+\[
+\boxed{
+(J,\circ,1)
+\Longrightarrow
+\trJ
+\Longrightarrow
+N_{\mathrm{intr}}
+\Longrightarrow
+B_{\mathrm{intr}}\text{ of signature }(1,3),
+}
+\]
+with, independently,
+\[
+\boxed{
+(J,\circ,1)
+\Longrightarrow
+\mathcal C_J\text{ as the oriented square cone},
+}
+\]
+while associative multiplication, positive star data, rank-two cross-sector information, and a central scalar complex structure remain upstream obstructions.
+
+At the current formal implementation level, the first box is not yet completely reflected in the definitions because \texttt{NJr} still calls \texttt{Matrix.det}, and the final automorphism group still uses the Task-6 determinant/PSD API.  Task~8 therefore has a sharply delimited role: not to force another standard target, but to make the already proved bottom-up dependency chain true at the definition level and then compare the independently constructed result with the standard Lorentz structure.
+
+\section*{Acknowledgements}
+The editor thanks Thomas Klimpel (``Jakito'') for discussions that sharpened the distinction between resolving a mathematical difficulty and relocating it into an earlier assumption.  That distinction remains central here: Version~7 counts only strict logical reduction as assumption removal, treats central complex structure as an equivalent reformulation rather than an origin theorem, and retains explicit counterexamples wherever algebraic structure alone does not determine positivity or rank.
+
+\printbibliography
+
+\end{document}

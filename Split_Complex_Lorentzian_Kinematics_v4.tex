@@ -1,0 +1,952 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=26mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\addbibresource{references.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\newtheorem{obligation}{Next proof obligation}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Herm}{\operatorname{Herm}_2(\C)}
+\newcommand{\Mtwo}{M_2(\C)}
+\newcommand{\SLtwo}{SL(2,\C)}
+\newcommand{\GLtwo}{GL(2,\C)}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\SOone}{SO_0(1,1)}
+\newcommand{\PSLtwo}{PSL(2,\C)}
+\newcommand{\dagg}{\dagger}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\kerop}{\operatorname{ker}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Ucircle}{U(1)}
+
+\title{\textbf{From a Split \texorpdfstring{$1+1$}{1+1} Sector to the Full Hermitian \texorpdfstring{$3+1$}{3+1} Lorentz Representation}\\[0.45em]
+\large Exact diagonal restriction, double-cover theorem, proof boundaries, and formal Lean verification\\[0.35em]
+\normalsize Version 4}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{28 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note studies a conditional and deliberately narrow question.  Starting from the chosen real vector space of Hermitian $2\times2$ complex matrices and the chosen congruence action of $SL(2,\C)$,
+\[
+ H\longmapsto AHA^\dagger,
+\]
+does the resulting structure realize exactly the proper orthochronous $3+1$ Lorentz group, and does the previously verified split-complex $1+1$ construction occur as an exact restriction rather than as a merely analogous formula?
+
+The answer is affirmative for the stated carrier and action.  The real-linear coordinate map
+\[
+(T,X,Y,Z)\longmapsto
+H(T,X,Y,Z)=
+\begin{pmatrix}
+T+Z & X-iY\\
+X+iY & T-Z
+\end{pmatrix}
+\]
+is an equivalence $\R^4\simeq_{\R}\Herm$, and
+\[
+\det H(T,X,Y,Z)=T^2-X^2-Y^2-Z^2.
+\]
+The congruence action preserves Hermiticity and determinant.  Transport through the coordinate equivalence gives a real four-dimensional representation $\Lambda$.  Independently, $\SOplus$ is defined by
+\[
+L^T J_{1,3}L=J_{1,3},\qquad \det L=1,\qquad L_{00}>0.
+\]
+The representation is proved to land in this independently defined group, to have kernel exactly $\{\pm I\}$, and to be surjective.  Hence Lean constructs the genuine group isomorphism
+\[
+\boxed{\SLtwo/\{\pm I\}\;\cong\;\SOplus.}
+\]
+The earlier $1+1$ split carrier embeds as the diagonal Hermitian sector; its split generator maps to $\sigma_3$, its norm maps to the determinant, and its positive norm-one action is exactly the restriction of the diagonal $SL(2,\C)$ congruence action.
+
+The proof boundary is explicit.  The note does not derive the choice of $M_2(\C)$, the Hermitian subspace, the congruence action, $SL(2,\C)$, the occurrence of complex numbers, or the dimension $3+1$.  Noncommutativity and the complex off-diagonal coordinate are established as exact features of this realization, not as universal necessities for every possible realization of Lorentz kinematics.  The next formal step is to remove $SL(2,\C)$ from the primitive acting-group choice by starting from $GL(2,\C)$ and characterizing all determinant-preserving Hermitian congruences and their exact scalar kernel.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz group; Hermitian matrices; $SL(2,\C)$; split-complex algebra; Pauli basis; spin representation; double cover; formal verification; Lean~4.
+
+\section{Question, method, and status}
+
+The question is conditional:
+\begin{quote}
+Given the chosen Hermitian $2\times2$ complex-matrix carrier and the congruence action of $SL(2,\C)$, what group acts effectively on the induced real four-dimensional quadratic space, and how does the previously verified $1+1$ split construction sit inside it?
+\end{quote}
+
+This is a \emph{heredity question}---what follows from specified structure---not a foundational selection theorem for that structure.  The methodological principle used throughout is a conservation of difficulty: an assumption is not counted as derived merely because it has been rewritten in equivalent notation.  Conversely, a structure is counted as derived when it is obtained from logically prior data without defining the target into the construction.
+
+The central formal artifact is the Aristotle Lean project cited as \cite{AristotleTask4_2026}.  Its report states a successful full build with Lean~4.28.0 and mathlib revision
+\nolinkurl{8f9d9cff6bd728b17a24e163c9402775d9e6a365}.  The supplied source contains no \texttt{sorry}, \texttt{admit}, or project-specific \texttt{axiom} declarations.  The central \texttt{\#print axioms} outputs reported by the artifact are exactly \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The theorem names used below refer to that artifact.  A separate local rebuild is a reproducibility check, not an additional mathematical hypothesis.
+
+\section{Mathematical position}
+
+Minkowski's spacetime formulation identifies Lorentz transformations with transformations preserving an indefinite quadratic structure \cite{Minkowski1909}; rigorous modern treatments include Naber \cite{Naber2012}.  The $2$-spinor/Hermitian-matrix realization of Lorentzian four-vectors and the relation of $SL(2,\C)$ to the Lorentz group are standard parts of spinor geometry; see Penrose and Rindler \cite{PenroseRindler1984}.  The Pauli matrices provide the usual Hermitian basis of $2\times2$ matrices; their historical origin is Pauli's work \cite{Pauli1927}.
+
+The preceding Version~3 concerned the split/hyperbolic $1+1$ sector.  Split-complex descriptions of $1+1$ Lorentz kinematics are established mathematics \cite{Fjelstad1986,Sobczyk1995}.  The point of the present note is not to claim novelty for the classical Hermitian realization.  It is to state, prove, and formally audit the exact extension relation
+\[
+\text{split }1+1\quad\hookrightarrow\quad\text{Hermitian }3+1
+\]
+and to keep the boundary between chosen and derived structure explicit.
+
+\section{Chosen structures}
+\label{sec:chosen}
+
+The following are chosen in the present formalization:
+\begin{enumerate}[label=(C\arabic*)]
+\item the ambient associative algebra
+\[
+\Mtwo=\operatorname{Matrix}(\operatorname{Fin}2)(\operatorname{Fin}2)\C;
+\]
+\item complex conjugation and conjugate transpose $A\mapsto A^\dagger$;
+\item the Hermitian real subspace
+\[
+\Herm:=\{H\in\Mtwo:H^\dagger=H\};
+\]
+\item the determinant-one matrix group $\SLtwo$;
+\item the congruence action
+\[
+\rho_A(H):=AHA^\dagger.
+\]
+\end{enumerate}
+
+Mathlib supplies the basic matrix notions used by the formalization, including \nolinkurl{Matrix.IsHermitian} and \nolinkurl{Matrix.SpecialLinearGroup} \cite{MathlibHermitian2026,MathlibSL2026}.
+
+\begin{boundary}[Carrier boundary]
+No theorem in this note proves that $\Mtwo$, $\Herm$, $\SLtwo$, or the congruence action is uniquely selected by weaker principles.  All conclusions below are conditional on the chosen structures in \cref{sec:chosen}.
+\end{boundary}
+
+\section{The Hermitian carrier is real four-dimensional}
+
+For $T,X,Y,Z\in\R$, define
+\begin{equation}
+H(T,X,Y,Z):=
+\begin{pmatrix}
+T+Z & X-iY\\
+X+iY & T-Z
+\end{pmatrix}.
+\label{eq:hmat}
+\end{equation}
+Direct conjugate transposition gives
+\[
+H(T,X,Y,Z)^\dagger=H(T,X,Y,Z).
+\]
+Conversely, if
+\[
+H=\begin{pmatrix}a&z\\w&d\end{pmatrix}
+\]
+is Hermitian, then $a,d\in\R$ and $w=\bar z$.  Thus
+\[
+T=\frac{a+d}{2},\qquad Z=\frac{a-d}{2},\qquad
+X=\operatorname{Re}z,\qquad Y=-\operatorname{Im}z
+\]
+recover unique real coordinates.
+
+\begin{theorem}[Hermitian coordinate equivalence]
+The map in \eqref{eq:hmat} is a real-linear equivalence
+\[
+\boxed{\R^4\simeq_{\R}\Herm.}
+\]
+\end{theorem}
+
+This is formalized by \nolinkurl{Herm2.hermCoordEquiv}; uniqueness is also stated as \nolinkurl{Herm2.existsUnique_coords}.
+
+\section{The determinant is the Minkowski quadratic form}
+\label{sec:det}
+
+For \eqref{eq:hmat},
+\begin{align}
+\det H
+&=(T+Z)(T-Z)-(X-iY)(X+iY)\\
+&=T^2-Z^2-(X^2+Y^2)\\
+&=\boxed{T^2-X^2-Y^2-Z^2}.
+\label{eq:detmink}
+\end{align}
+Define
+\[
+Q_4(T,X,Y,Z):=T^2-X^2-Y^2-Z^2.
+\]
+Then
+\[
+\boxed{\det H(v)=Q_4(v).}
+\]
+This is formalized by \nolinkurl{Herm2.det_hMat} and \nolinkurl{Herm2.det_coords}.  The determinant of a Hermitian $2\times2$ matrix is additionally proved to be real by \nolinkurl{Herm2.det_isReal_of_isHermitian}.
+
+\begin{boundary}[Direction of implication]
+The proved direction is
+\[
+\text{chosen Hermitian coordinate carrier}\Longrightarrow\det H=Q_4.
+\]
+The paper does not prove that an abstract quadratic form of signature $(1,3)$ uniquely determines the chosen matrix carrier.
+\end{boundary}
+
+\section{Exact embedding of the previous split sector}
+\label{sec:split-embed}
+
+Define the diagonal projectors
+\[
+P_+=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad
+P_-=\begin{pmatrix}0&0\\0&1\end{pmatrix}.
+\]
+They satisfy
+\[
+P_+^2=P_+,\qquad P_-^2=P_-,\qquad
+P_+P_-=P_-P_+=0,\qquad P_++P_-=I.
+\]
+For
+\[
+D(u,v):=uP_++vP_-=\begin{pmatrix}u&0\\0&v\end{pmatrix},
+\]
+we have
+\[
+\det D(u,v)=uv.
+\]
+Under
+\[
+u=T+Z,\qquad v=T-Z,
+\]
+\[
+D(T+Z,T-Z)=H(T,0,0,Z)
+\]
+and therefore
+\[
+uv=T^2-Z^2.
+\]
+
+The diagonal map
+\[
+\R\times\R\longrightarrow\Mtwo,\qquad (u,v)\longmapsto D(u,v)
+\]
+is an injective unital algebra homomorphism.  In the abstract v3 sector algebra, the two idempotents map to $P_+$ and $P_-$, and the split generator
+\[
+\varepsilon=p-q
+\]
+maps exactly to
+\[
+\sigma_3=P_+-P_-=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\]
+The split norm is carried to the determinant:
+\[
+\boxed{\det(\operatorname{sectorEmb}(x))=N(x).}
+\]
+These statements are formalized by \nolinkurl{Herm2.diagEmb}, \nolinkurl{SpinLorentz.sectorEmb}, \nolinkurl{SpinLorentz.sectorEmb_epsilon}, and \nolinkurl{SpinLorentz.det_sectorEmb}.
+
+\section{The off-diagonal completion}
+
+Every $H\in\Herm$ can be written uniquely as
+\begin{equation}
+H=
+\begin{pmatrix}u&z\\\bar z&v\end{pmatrix},
+\qquad u,v\in\R,\ z\in\C.
+\label{eq:uvz}
+\end{equation}
+Hence
+\begin{equation}
+\boxed{\det H=uv-|z|^2.}
+\label{eq:uvzdet}
+\end{equation}
+With
+\[
+u=T+Z,\qquad v=T-Z,\qquad z=X-iY,
+\]
+\eqref{eq:uvzdet} becomes \eqref{eq:detmink}.
+
+Thus this chosen realization extends the two diagonal real coordinates by one complex off-diagonal coordinate, which contributes exactly two real coordinates.  This is formalized by \nolinkurl{Herm2.offDiagEquiv}, \nolinkurl{Herm2.offDiag_injective}, \nolinkurl{Herm2.herm_decomposition}, and \nolinkurl{Herm2.det_diag_add_offDiag}.
+
+\begin{boundary}[No universal uniqueness claim]
+The theorem is:
+\begin{quote}
+In the chosen Hermitian $2\times2$ realization, the two additional real coordinates are exactly the real and imaginary parts of one complex off-diagonal coordinate.
+\end{quote}
+It is not proved that every possible realization of $3+1$ Lorentz kinematics must introduce its additional coordinates in this way.
+\end{boundary}
+
+\section{Pauli basis and the algebraic enlargement}
+
+Let
+\[
+\sigma_0=I,\qquad
+\sigma_1=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+\sigma_2=\begin{pmatrix}0&-i\\i&0\end{pmatrix},\qquad
+\sigma_3=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\]
+Then
+\[
+H(T,X,Y,Z)=T\sigma_0+X\sigma_1+Y\sigma_2+Z\sigma_3.
+\]
+The four matrices form a real basis of $\Herm$, and for $i,j\in\{1,2,3\}$,
+\begin{equation}
+\boxed{\sigma_i\sigma_j+\sigma_j\sigma_i=2\delta_{ij}I.}
+\label{eq:pauli-anti}
+\end{equation}
+These results are formalized by \nolinkurl{Herm2.pauliBasis}, \nolinkurl{Herm2.hMat_eq_pauli}, and \nolinkurl{Herm2.pauli_anticommute}.
+
+The ambient algebra is noncommutative.  For
+\[
+E_{12}=\begin{pmatrix}0&1\\0&0\end{pmatrix}
+\]
+one has
+\[
+P_+E_{12}=E_{12},\qquad E_{12}P_+=0,
+\]
+so
+\[
+\boxed{P_+E_{12}\neq E_{12}P_+.}
+\]
+By contrast, the diagonal subalgebra is commutative.
+
+\begin{boundary}[Noncommutativity boundary]
+What is proved is that the selected extension inside $M_2(\C)$ is noncommutative and that its cross-sector elements witness this fact.  No theorem here classifies all possible $3+1$ Lorentz realizations or proves that every such realization must use a noncommutative ambient algebra.
+\end{boundary}
+
+\section{Why the action changes from left multiplication to congruence}
+
+The Hermitian carrier is not an associative subalgebra of $\Mtwo$: the product of two Hermitian matrices need not be Hermitian.  Aristotle formalizes an explicit obstruction as \nolinkurl{Herm2.mul_not_hermitian}.
+
+For arbitrary matrices $A,H$ with $H^\dagger=H$,
+\[
+(AHA^\dagger)^\dagger=A H^\dagger A^\dagger=AHA^\dagger.
+\]
+Thus congruence preserves the Hermitian carrier.  For $A\in\SLtwo$,
+\begin{align}
+\det(AHA^\dagger)
+&=\det A\,\det H\,\det(A^\dagger)\\
+&=1\cdot\det H\cdot\overline{1}\\
+&=\det H.
+\end{align}
+The formal theorems are \nolinkurl{SpinLorentz.congruence_preserves_hermitian} and \nolinkurl{SpinLorentz.congruence_preserves_det}.
+
+\begin{boundary}[Action boundary]
+The congruence action is chosen in Task~4.  Task~4 proves what follows from it; it does not derive congruence as the unique action satisfying weaker requirements.  This is one of the remaining assumption boundaries.
+\end{boundary}
+
+\section{The induced real four-dimensional representation}
+
+Transport the congruence action through the real-linear equivalence
+\[
+\R^4\simeq_{\R}\Herm.
+\]
+For $A\in\SLtwo$, define
+\[
+\Lambda(A):\R^4\longrightarrow\R^4
+\]
+by
+\[
+H(\Lambda(A)v)=A H(v) A^\dagger.
+\]
+Then
+\[
+\Lambda(AB)=\Lambda(A)\Lambda(B),\qquad
+\Lambda(I)=I,
+\]
+so $\Lambda$ is a group representation.  By determinant preservation and \eqref{eq:detmink},
+\begin{equation}
+\boxed{Q_4(\Lambda(A)v)=Q_4(v).}
+\label{eq:qpres}
+\end{equation}
+These statements are formalized by \nolinkurl{SpinLorentz.rep}, \nolinkurl{SpinLorentz.repHom}, and \nolinkurl{SpinLorentz.rep_preserves_minkowski}.
+
+\section{The Lorentz target is defined independently}
+\label{sec:independent-lorentz}
+
+Let
+\[
+J_{1,3}:=\diag(1,-1,-1,-1).
+\]
+For $L\in M_4(\R)$ define
+\[
+\operatorname{IsLorentz}(L):\Longleftrightarrow L^T J_{1,3}L=J_{1,3}
+\]
+and
+\begin{equation}
+\operatorname{IsSO13Plus}(L):\Longleftrightarrow
+L^T J_{1,3}L=J_{1,3}\ \wedge\ \det L=1\ \wedge\ L_{00}>0.
+\label{eq:so13def}
+\end{equation}
+The group
+\[
+\SOplus
+\]
+is then constructed as the subgroup of $GL(4,\R)$ satisfying \eqref{eq:so13def}.  Neither spinors, $SL(2,\C)$, nor a parametrization by boosts or rotations occurs in this definition.
+
+The relevant formal definitions are \nolinkurl{Mink4.IsLorentz}, \nolinkurl{Mink4.IsSO13Plus}, and \nolinkurl{Mink4.SO13Plus}.  Closure under multiplication and inversion is proved separately.
+
+\section{The representation lands in the independent Lorentz group}
+
+Task~4 proves for every $A\in\SLtwo$:
+\begin{equation}
+\Lambda(A)^T J_{1,3}\Lambda(A)=J_{1,3},
+\label{eq:lorentzcondition}
+\end{equation}
+\begin{equation}
+\det_{\R}\Lambda(A)=1,
+\label{eq:repdet}
+\end{equation}
+and
+\begin{equation}
+\Lambda(A)_{00}>0.
+\label{eq:ortho}
+\end{equation}
+Thus
+\begin{equation}
+\boxed{\Lambda(A)\in\SOplus.}
+\label{eq:land}
+\end{equation}
+The formal theorems are \nolinkurl{SpinLorentz.rep_isLorentz}, \nolinkurl{SpinLorentz.rep_det}, \nolinkurl{SpinLorentz.rep_orthochronous}, and \nolinkurl{SpinLorentz.rep_isSO13Plus}.
+
+The determinant-one result \eqref{eq:repdet} is not assumed from the target group.  In the supplied formalization it is proved algebraically: the determinant of the real representation is treated multiplicatively, and $SL(2,\C)$ is reduced to elementary matrix factors whose images have determinant one.  No topological connectedness argument is required.
+
+For \eqref{eq:ortho}, the time coordinate of $AIA^\dagger=AA^\dagger$ is positive for invertible $A$; formally this yields the strict positivity needed for the chosen orthochronous condition.
+
+\section{Kernel: exactly two spin representatives}
+
+Because
+\[
+(-A)H(-A)^\dagger=AHA^\dagger,
+\]
+\[
+\Lambda(-A)=\Lambda(A),
+\]
+so $\{\pm I\}$ lies in the kernel.
+
+The converse is proved directly.  Assume
+\[
+\Lambda(A)=I.
+\]
+Then
+\[
+A\sigma_\mu A^\dagger=\sigma_\mu
+\qquad(\mu=0,1,2,3).
+\]
+The $\mu=0$ relation gives
+\[
+AA^\dagger=I,
+\]
+so $A^\dagger=A^{-1}$.  Therefore $A$ commutes with each Pauli matrix.  Commutation with $\sigma_3$ forces the off-diagonal entries of $A$ to vanish; commutation with $\sigma_1$ forces the diagonal entries to agree.  Hence
+\[
+A=\lambda I.
+\]
+Finally
+\[
+\det A=\lambda^2=1
+\]
+gives
+\[
+\lambda=\pm1.
+\]
+Thus
+\begin{equation}
+\boxed{\ker\Lambda=\{I,-I\}.}
+\label{eq:kernel}
+\end{equation}
+This is formalized by \nolinkurl{SpinLorentz.rep_kernel} and \nolinkurl{SpinLorentz.repSO_ker}.
+
+\section{Surjectivity onto independently defined \texorpdfstring{$SO^+(1,3)$}{SO+(1,3)}}
+\label{sec:surj}
+
+The surjectivity proof is the most substantial group-identification step.  Let
+\[
+L\in\SOplus
+\]
+and let
+\[
+w:=Le_0
+\]
+be its first column.  From the independent Lorentz conditions,
+\[
+Q_4(w)=1,
+\qquad
+w_0>0.
+\]
+
+\subsection*{Step 1: explicit lift of the future unit timelike vector}
+
+Define
+\begin{equation}
+B(w):=\frac{H(w)+I}{\sqrt{2w_0+2}}.
+\label{eq:boostto}
+\end{equation}
+Task~4 proves the Cayley--Hamilton identity
+\[
+(H(w)+I)^2=(2w_0+2)H(w),
+\]
+uses $Q_4(w)=1$ and $w_0>0$ to show
+\[
+\det B(w)=1,
+\]
+and hence obtains
+\[
+B(w)\in\SLtwo.
+\]
+Moreover,
+\[
+B(w)B(w)^\dagger=H(w),
+\]
+which implies
+\begin{equation}
+\Lambda(B(w))e_0=w.
+\label{eq:boostfirstcol}
+\end{equation}
+The Lean construction is \nolinkurl{SpinLorentz.boostToSL}; the coordinate result is \nolinkurl{SpinLorentz.rep_boostTo_col_zero}.
+
+\subsection*{Step 2: reduce to a spatial rotation}
+
+Set
+\[
+L':=\Lambda(B(w))^{-1}L.
+\]
+Then
+\[
+L'e_0=e_0.
+\]
+Task~4 proves that an element of the independently defined $\SOplus$ fixing $e_0$ has block form
+\[
+L'=\begin{pmatrix}1&0\\0&R\end{pmatrix}
+\]
+with
+\[
+R\in SO(3).
+\]
+
+\subsection*{Step 3: Euler decomposition and explicit lifts}
+
+The spatial rotation is decomposed as
+\[
+R=R_z(\alpha)R_y(\beta)R_z(\gamma).
+\]
+Task~4 proves this Euler decomposition and gives explicit lifts
+\[
+\widetilde R_z(\theta),\ \widetilde R_y(\theta)\in\SLtwo
+\]
+whose induced four-dimensional actions are the corresponding spatial rotations.  Therefore, with
+\[
+A_R:=\widetilde R_z(\alpha)\widetilde R_y(\beta)\widetilde R_z(\gamma)
+\]
+and
+\[
+A:=B(w)A_R,
+\]
+one obtains
+\[
+\boxed{\Lambda(A)=L.}
+\]
+Hence
+\begin{equation}
+\boxed{\Lambda:\SLtwo\longrightarrow\SOplus\text{ is surjective}.}
+\label{eq:surjective}
+\end{equation}
+The central formal theorem is \nolinkurl{SpinLorentz.rep_surjective}; the group-level statement is \nolinkurl{SpinLorentz.repSO_surjective}.
+
+\begin{boundary}[No surjectivity by definition]
+The target $\SOplus$ used in \eqref{eq:surjective} is the independent group of \cref{sec:independent-lorentz}; it is not defined as $\im\Lambda$.  Thus surjectivity is a theorem, not a restatement of a range definition.
+\end{boundary}
+
+\section{The double-cover theorem}
+
+Let
+\[
+N:=\{I,-I\}\le\SLtwo.
+\]
+Task~4 defines this subgroup independently and then proves
+\[
+N=\ker\Lambda.
+\]
+By \eqref{eq:surjective}, the first isomorphism theorem yields a genuine group equivalence
+\begin{equation}
+\boxed{
+\SLtwo/N\;\simeq_{\mathrm{grp}}\;\SOplus.
+}
+\label{eq:quotientiso}
+\end{equation}
+Writing
+\[
+\PSLtwo:=\SLtwo/\{\pm I\},
+\]
+\eqref{eq:quotientiso} is
+\begin{equation}
+\boxed{\PSLtwo\cong\SOplus.}
+\label{eq:pslso}
+\end{equation}
+This is formalized as the Lean \texttt{MulEquiv}
+\nolinkurl{SpinLorentz.psl2C_mulEquiv_SO13Plus}; the packaged theorem is \nolinkurl{SpinLorentz.spin_lorentz_double_cover}.
+
+This is the classical spin double cover described in standard spinor treatments \cite{PenroseRindler1984,Naber2012}.  In the present paper, however, the statement is used only as a group-theoretic theorem about the selected matrices and quadratic form.
+
+\section{The previous \texorpdfstring{$1+1$}{1+1} result is an exact restriction}
+\label{sec:v3restriction}
+
+Define
+\[
+A_\eta:=
+\begin{pmatrix}
+e^{\eta/2}&0\\
+0&e^{-\eta/2}
+\end{pmatrix}\in\SLtwo.
+\]
+For a diagonal Hermitian element
+\[
+D(u,v)=\begin{pmatrix}u&0\\0&v\end{pmatrix},
+\]
+\begin{equation}
+A_\eta D(u,v)A_\eta^\dagger
+=
+\begin{pmatrix}
+e^\eta u&0\\0&e^{-\eta}v
+\end{pmatrix}.
+\label{eq:diagboost}
+\end{equation}
+Thus
+\[
+u\mapsto e^\eta u,
+\qquad
+v\mapsto e^{-\eta}v.
+\]
+With
+\[
+u=T+Z,\qquad v=T-Z,
+\]
+\eqref{eq:diagboost} gives
+\[
+T'=\cosh\eta\,T+\sinh\eta\,Z,
+\qquad
+Z'=\sinh\eta\,T+\cosh\eta\,Z,
+\]
+while
+\[
+X'=X,
+\qquad
+Y'=Y.
+\]
+
+The strongest restriction theorem is more than this coordinate computation.  Let $U_1^+$ denote the positive norm-one group of the abstract v3 split carrier.  For every
+\[
+u\in U_1^+
+\]
+Task~4 proves that there exists
+\[
+A\in\SLtwo
+\]
+such that simultaneously
+\begin{enumerate}[label=(\roman*)]
+\item the congruence action of $A$ on the diagonal embedded carrier is exactly multiplication by $u$ in the abstract split carrier;
+\item the induced real four-dimensional transformation restricted to the longitudinal $(T,Z)$ plane is exactly the independently verified v3 element of $\SOone$ corresponding to $u$.
+\end{enumerate}
+This is \nolinkurl{SpinLorentz.v3_diagonal_restriction}.
+
+Therefore the precise statement is
+\begin{equation}
+\boxed{\text{v3 }(1+1)\ \hookrightarrow\ \text{v4 }(3+1)}
+\label{eq:exactrestriction}
+\end{equation}
+where the arrow denotes the proved exact diagonal/longitudinal restriction described above.  It is not merely a similarity between formulas.
+
+\section{Why the two-linear-factor mechanism stops at \texorpdfstring{$1+1$}{1+1}}
+
+The v3 norm factorizes as
+\[
+T^2-Z^2=(T+Z)(T-Z).
+\]
+A quadratic form that is a product of two real linear forms
+\[
+q(x)=\ell_1(x)\ell_2(x)
+\]
+has associated symmetric matrix
+\[
+\frac12(ab^T+ba^T)
+\]
+when $\ell_1(x)=a^Tx$ and $\ell_2(x)=b^Tx$, and therefore has rank at most $2$.  The $3+1$ Minkowski form
+\[
+T^2-X^2-Y^2-Z^2
+\]
+has rank $4$.  Hence it cannot be represented by the same product-of-two-real-linear-forms mechanism.
+
+Task~4 formalizes this distinction as \nolinkurl{Herm2.Qform_factors_1_1} and \nolinkurl{Herm2.Qform_not_product_of_linear_forms}.
+
+\begin{boundary}[Scope of the obstruction]
+This rank argument excludes the direct v3 two-linear-factor mechanism in four real dimensions.  It does not exclude other split, Clifford, matrix, or spinorial constructions.  In particular, the present Hermitian determinant construction is precisely such a different mechanism.
+\end{boundary}
+
+\section{What has actually been proved}
+
+The formal result can be summarized without interpretation as the following dependency chain:
+\[
+\boxed{
+\begin{gathered}
+\Herm\simeq_{\R}\R^4,\\
+\det H=Q_4,\\
+\SLtwo\curvearrowright\Herm\text{ by }H\mapsto AHA^\dagger,\\
+\Lambda(\SLtwo)\subseteq\SOplus,\\
+\ker\Lambda=\{\pm I\},\\
+\Lambda\text{ surjective},\\
+\SLtwo/\{\pm I\}\cong\SOplus,\\
+\text{v3 }\SOone\text{ sector is the exact diagonal restriction.}
+\end{gathered}
+}
+\]
+
+\begin{theorem}[Task-4 formal conclusion]
+For the chosen Hermitian $2\times2$ complex-matrix carrier and the chosen $SL(2,\C)$ congruence action, the induced real four-dimensional representation is a surjective group homomorphism onto the independently defined proper orthochronous Lorentz group, with kernel exactly $\{\pm I\}$.  Consequently,
+\[
+\boxed{SL(2,\C)/\{\pm I\}\cong SO^+(1,3).}
+\]
+Moreover, the previously verified split $1+1$ construction is recovered as an exact diagonal/longitudinal restriction.
+\end{theorem}
+
+\section{Proof-boundary ledger}
+\label{sec:ledger}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}}
+\toprule
+Statement or structure & Status & Exact boundary \\
+\midrule
+\endfirsthead
+\toprule
+Statement or structure & Status & Exact boundary \\
+\midrule
+\endhead
+$M_2(\C)$ ambient algebra & Chosen & No selection theorem is claimed. \\
+Hermitian real subspace $\Herm$ & Chosen & Its four-dimensional coordinate structure is derived after selection. \\
+Congruence $H\mapsto AHA^\dagger$ & Chosen & Preservation theorems are derived; uniqueness of this action is not. \\
+$SL(2,\C)$ as acting group & Chosen in v4 & Its consequences are fully derived.  Removing this choice is the next proof step. \\
+$\R^4\simeq_{\R}\Herm$ & Proved & Explicit forward/inverse maps and uniqueness. \\
+$\det H=T^2-X^2-Y^2-Z^2$ & Proved & Determinant identity for the selected Hermitian coordinates. \\
+Complex off-diagonal coordinate gives $X,Y$ & Proved in this realization & Not claimed universal across all possible carriers. \\
+Ambient noncommutativity & Proved in this realization & Not claimed necessary for every possible realization. \\
+Hermiticity preserved by congruence & Proved & Ordinary left multiplication is explicitly shown insufficient in general. \\
+Determinant preserved for $A\in SL(2,\C)$ & Proved & General $GL(2,\C)$ determinant-preserving group is not yet formalized in Task~4. \\
+Independent $SO^+(1,3)$ target & Proved definition/group & Defined by $L^TJL=J$, $\det L=1$, $L_{00}>0$, not as the image. \\
+$\Lambda(A)\in SO^+(1,3)$ & Proved & Lorentz condition, real determinant $+1$, and orthochronous condition are separate theorems. \\
+$\ker\Lambda=\{\pm I\}$ & Proved & Direct Pauli-basis argument. \\
+Surjectivity onto $SO^+(1,3)$ & Proved & Explicit boost-to-first-column plus residual $SO(3)$ rotation and lifted Euler decomposition. \\
+$SL(2,\C)/\{\pm I\}\cong SO^+(1,3)$ & Proved & Genuine Lean \texttt{MulEquiv}. \\
+v3 $1+1$ sector is exact restriction & Proved & Abstract split action and group identification agree with the diagonal $3+1$ action. \\
+Why $3+1$ dimensions occur & Not proved & Dimension is part of the selected coordinate carrier. \\
+Why complex numbers occur & Not proved & $\C$ is part of the selected matrix carrier. \\
+Physical realization & Not claimed & No particles, clocks, waves, spin dynamics, or ontology enter any proof. \\
+\bottomrule
+\end{longtable}
+
+\section{Formal theorem map}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}}
+\toprule
+Mathematical statement & Lean theorem / definition \\
+\midrule
+\endfirsthead
+\toprule
+Mathematical statement & Lean theorem / definition \\
+\midrule
+\endhead
+$\R^4\simeq_{\R}\Herm$ & \nolinkurl{Herm2.hermCoordEquiv} \\
+$\det H=Q_4$ & \nolinkurl{Herm2.det_coords} \\
+Pauli real basis & \nolinkurl{Herm2.pauliBasis} \\
+Pauli anticommutation & \nolinkurl{Herm2.pauli_anticommute} \\
+Diagonal split embedding & \nolinkurl{Herm2.diagEmb}, \nolinkurl{SpinLorentz.sectorEmb} \\
+$\varepsilon\mapsto\sigma_3$ & \nolinkurl{SpinLorentz.sectorEmb_epsilon} \\
+Split norm $\mapsto$ determinant & \nolinkurl{SpinLorentz.det_sectorEmb} \\
+Congruence preserves Hermiticity & \nolinkurl{SpinLorentz.congruence_preserves_hermitian} \\
+Congruence preserves determinant & \nolinkurl{SpinLorentz.congruence_preserves_det} \\
+Real four-dimensional representation & \nolinkurl{SpinLorentz.rep}, \nolinkurl{SpinLorentz.repHom} \\
+Minkowski preservation & \nolinkurl{SpinLorentz.rep_preserves_minkowski} \\
+Independent Lorentz predicate & \nolinkurl{Mink4.IsSO13Plus} \\
+Representation lands in $SO^+(1,3)$ & \nolinkurl{SpinLorentz.rep_isSO13Plus}, \nolinkurl{SpinLorentz.repSO} \\
+Kernel $\{\pm I\}$ & \nolinkurl{SpinLorentz.rep_kernel}, \nolinkurl{SpinLorentz.repSO_ker} \\
+Surjectivity & \nolinkurl{SpinLorentz.rep_surjective}, \nolinkurl{SpinLorentz.repSO_surjective} \\
+Quotient group equivalence & \nolinkurl{SpinLorentz.psl2C_mulEquiv_SO13Plus} \\
+Exact v3 restriction & \nolinkurl{SpinLorentz.v3_diagonal_restriction} \\
+No two-linear-factor representation of $Q_4$ & \nolinkurl{Herm2.Qform_not_product_of_linear_forms} \\
+Packaged final theorem & \nolinkurl{SpinLorentz.spin_lorentz_double_cover} \\
+\bottomrule
+\end{longtable}
+
+\section{Next proof step: remove \texorpdfstring{$SL(2,\C)$}{SL(2,C)} from the primitive acting-group choice}
+\label{sec:next}
+
+Task~4 chooses $SL(2,\C)$.  The next assumption-minimization step is to begin instead with all invertible matrices
+\[
+A\in\GLtwo
+\]
+acting by the same chosen congruence
+\[
+H\mapsto AHA^\dagger.
+\]
+For general $A$, ordinary determinant identities give the expected relation
+\begin{equation}
+\det(AHA^\dagger)
+=\det A\,\overline{\det A}\,\det H
+=|\det A|^2\det H.
+\label{eq:general-det-law}
+\end{equation}
+Equation \eqref{eq:general-det-law} motivates the next formal program but is not part of the Task~4 final theorem hierarchy.
+
+\subsection{N1: define the preserving group by its action property}
+
+Define intrinsically
+\begin{equation}
+G_{\det}:=
+\left\{A\in\GLtwo:
+\det(AHA^\dagger)=\det H\text{ for every }H\in\Herm
+\right\}.
+\label{eq:gdet}
+\end{equation}
+The first target is to prove, not define,
+\begin{equation}
+\boxed{
+A\in G_{\det}\iff |\det A|=1.
+}
+\label{eq:gdetchar}
+\end{equation}
+The forward implication can already be reduced algebraically to evaluating the preservation condition at $H=I$; the full Lean proof remains a next obligation.
+
+\subsection{N2: determine the exact kernel of the full preserving action}
+
+For $|\lambda|=1$,
+\[
+(\lambda I)H(\lambda I)^\dagger
+=\lambda\bar\lambda H
+=H.
+\]
+Thus the scalar unit circle
+\[
+\Ucircle_{\mathrm{scalar}}
+:=\{\lambda I:|\lambda|=1\}
+\]
+lies in the kernel.  The next exact theorem is
+\begin{equation}
+\boxed{
+\ker\rho_{G_{\det}}=\Ucircle_{\mathrm{scalar}}.
+}
+\label{eq:fullkernel-target}
+\end{equation}
+The nontrivial direction must show that every matrix acting trivially on all Hermitian matrices is a scalar unit matrix.
+
+\subsection{N3: derive \texorpdfstring{$SL(2,\C)$}{SL(2,C)} representatives rather than choose them}
+
+If \eqref{eq:gdetchar} holds, then for $A\in G_{\det}$ one has $|\det A|=1$.  Seek $\lambda\in\Ucircle$ satisfying
+\[
+\lambda^2=(\det A)^{-1}.
+\]
+Then
+\[
+B:=\lambda A
+\]
+has
+\[
+\det B=1
+\]
+and
+\[
+BHB^\dagger=AHA^\dagger.
+\]
+The required formal obligations are:
+\begin{enumerate}[label=(N3.\arabic*)]
+\item every unit complex number has a unit complex square root;
+\item every class in $G_{\det}/\Ucircle_{\mathrm{scalar}}$ has an $SL(2,\C)$ representative;
+\item that representative is unique exactly up to multiplication by $\pm I$.
+\end{enumerate}
+If proved, this would reclassify $\det A=1$ from a primitive acting-group restriction to a representative normalization.
+
+\subsection{N4: identify the intrinsic effective group}
+
+Using \eqref{eq:fullkernel-target}, the preserving action should descend to
+\[
+G_{\det}/\Ucircle_{\mathrm{scalar}}.
+\]
+The main target is
+\begin{equation}
+\boxed{
+G_{\det}/\Ucircle_{\mathrm{scalar}}
+\cong
+\SOplus.
+}
+\label{eq:gdetquotient-target}
+\end{equation}
+Combined with Task~4, one then expects a structural equivalence
+\begin{equation}
+\boxed{
+G_{\det}/\Ucircle_{\mathrm{scalar}}
+\cong
+\SLtwo/\{\pm I\}.
+}
+\label{eq:quotientcompare-target}
+\end{equation}
+These are \emph{next proof targets}.  They must not be cited as Task~4 theorems until separately formalized and built.
+
+\subsection{N5: preserve the exact \texorpdfstring{$1+1$}{1+1} restriction through the larger quotient}
+
+For the diagonal lift $A_\eta$ and any $\lambda\in\Ucircle$,
+\[
+(\lambda A_\eta)D(u,v)(\lambda A_\eta)^\dagger
+=A_\eta D(u,v)A_\eta^\dagger.
+\]
+The next formal statement should therefore show that the v3 restriction depends only on the class of $A_\eta$ in
+\[
+G_{\det}/\Ucircle_{\mathrm{scalar}}.
+\]
+This closes the compatibility between assumption minimization at the $3+1$ level and the already verified $1+1$ substructure.
+
+\begin{boundary}[Status of the next program]
+Sections N1--N5 are not part of the Task~4 proof closure.  They are stated as the next formal obligations.  Their expected algebraic reductions are included only to make the remaining difficulty explicit.
+\end{boundary}
+
+\section{Beyond the next group audit}
+
+Even if all obligations in \cref{sec:next} are proved, the following choices would still remain primitive:
+\[
+\Mtwo,\qquad \Herm,\qquad H\mapsto AHA^\dagger.
+\]
+A later assumption audit could ask whether some or all of these are characterized by weaker algebraic requirements.  No such characterization is claimed here.  In particular, the present results do not derive why the carrier is complex, why the real dimension is four, or why a Hermitian congruence action should be selected.
+
+\section{Conclusion}
+
+The formal status after Task~4 is exact:
+\begin{enumerate}[label=(\roman*)]
+\item the selected Hermitian carrier is real-linearly four-dimensional;
+\item its determinant is exactly the quadratic form of signature $(1,3)$;
+\item $SL(2,\C)$ congruence induces a real four-dimensional representation preserving that form;
+\item the target $SO^+(1,3)$ is defined independently;
+\item the induced representation lands in that group, has kernel exactly $\{\pm I\}$, and is surjective;
+\item therefore
+\[
+SL(2,\C)/\{\pm I\}\cong SO^+(1,3);
+\]
+\item the previously verified split $1+1$ construction is an exact diagonal/longitudinal restriction of this representation.
+\end{enumerate}
+
+No stronger conclusion is needed.  In particular, the paper does not convert a conditional representation theorem into a foundational explanation.  The next mathematically precise reduction is to replace the chosen group $SL(2,\C)$ by the intrinsically defined determinant-preserving subgroup of $GL(2,\C)$, determine its scalar kernel, and compare the resulting quotient with the already verified Lorentz group.
+
+\section*{Acknowledgements}
+The editor thanks Thomas Klimpel (``Jakito'') for valuable discussions that helped sharpen the methodological distinction between genuinely resolving a difficulty and merely relocating it into earlier assumptions.
+
+\printbibliography
+
+\end{document}

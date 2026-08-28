@@ -1,0 +1,672 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=25mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\AtBeginBibliography{\small\sloppy}
+\addbibresource{references.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\newtheorem{obligation}{Next obligation}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sspin}{\mathcal S}
+\newcommand{\Cone}{\mathcal C_{\mathcal S}}
+\newcommand{\NS}{N_{\mathcal S}}
+\newcommand{\BS}{B_{\mathcal S}}
+\newcommand{\GL}{G_L}
+\newcommand{\GP}{G_P}
+\newcommand{\Hshell}{\mathcal H}
+\newcommand{\gB}{\mathfrak g_B}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\Poincare}{\operatorname{ISO}^{+}(1,3)}
+\newcommand{\Clthree}{\mathrm{Cl}_{3,0}(\R)}
+\newcommand{\wedgeS}{\Lambda^2\Sspin}
+
+\title{\textbf{Intrinsic Branching from a Derived Lorentz Structure}\\[0.45em]
+\large Affine symmetry, causal order, hyperbolic shell, bivector Lie algebra, and a Hodge complex structure\\[0.35em]
+\normalsize Version 10}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{28 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Version~9 ended a dependency reduction at an intrinsic Lorentz carrier constructed from the standard positive Euclidean datum $V=\R^3$; the present paper takes that result as its \emph{only prior paper-level input} \cite{SeeckV9_2026}.  The question is no longer how Lorentz structure arises, but what branches can be constructed downstream from it without introducing a new continuous mathematical primitive or a physical dynamical principle.
+
+The inherited carrier is the real spin factor
+\[
+\Sspin=\R\oplus V
+\]
+with quadratic norm $\NS$, polarization $\BS$, pointed future cone $\Cone$, and intrinsic proper norm-and-cone automorphism group $\GL$, identified in Version~9 only afterwards with $\SOplus$.  From these objects, the Task-10 Lean development constructs five branches.  First, the additive group of $\Sspin$ and the action of $\GL$ form a semidirect product
+\[
+\GP=(\Sspin,+)\rtimes\GL,
+\]
+subsequently identified with the proper orthochronous Poincar\'e group.  Second, the cone defines a causal partial order by $x\preceq y$ iff $y-x\in\Cone$, together with an intrinsic positive/null/negative norm classification.  Third, the unit future shell
+\[
+\Hshell=\{x:\NS(x)=1,\ x\in\Cone\}
+\]
+is proved to be a homogeneous $\GL$-space with rotation stabilizer and negative-definite algebraic tangent form; the original reciprocal rapidity action reappears as a theorem inside this shell.  Fourth, the exterior square $\wedgeS$ maps bijectively to the intrinsic algebra of $\BS$-skew endomorphisms
+\[
+\gB=\{A:\BS(Ax,y)+\BS(x,Ay)=0\},
+\]
+which is closed under commutators and is only afterwards compared with $\mathfrak{so}(1,3)$.  Fifth, after one discrete orientation choice, a Hodge operator on $\wedgeS$ is constructed and proved to satisfy
+\[
+\boxed{\star^2=-I.}
+\]
+Thus a second square-$-1$ structure appears downstream of the Lorentz carrier.
+
+The paper also corrects several report-level overstatements exposed by theorem-level inspection.  The development does \emph{not} prove that these branches exhaust the maximal zero-new-input closure; it proves only the requested branches.  Standard topology and smooth structure on the already available finite-dimensional real carrier should not be classified as new continuous primitives merely because they were not formalized in Task~10; they remain derivation obligations.  The relation denoted \texttt{CLt} is chronological/timelike rather than the strict part of the full causal order.  The current shell-transitivity proof contains a small proof-level passage through the Hermitian comparison layer to establish the determinant of a spatial reflection, although a direct real proof is available in principle.  Finally, $\wedgeS\cong\gB$ is presently a linear equivalence into a Lie algebra; a bracket transported back to $\wedgeS$ is still required before calling the exterior square itself a formally packaged Lorentz Lie algebra.
+
+The resulting picture is therefore a branching theorem with explicit boundaries, not a maximality theorem.  Its strongest new structural question is whether the Hodge complex structure and the Clifford pseudoscalar complex structure obtained in Version~9 are canonically intertwined, and whether their respective sign ambiguities are the same orientation freedom or only formally similar $\mathbb Z_2$ choices.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz structure; Poincar\'e group; causal order; hyperbolic space; bivectors; Lorentz Lie algebra; Hodge operator; complex structure; formal verification; Lean 4.
+
+\section{Scope: Version 9 is the sole predecessor}
+
+The present paper does not continue the historical split-complex narrative.  It begins at the endpoint established in Version~9 \cite{SeeckV9_2026}.  All earlier stages are intentionally hidden behind that interface.
+
+The inherited data are
+\begin{equation}
+V=\R^3,
+\qquad
+\langle\cdot,\cdot\rangle_V>0,
+\label{eq:v9base}
+\end{equation}
+\begin{equation}
+\Sspin=\R\oplus V,
+\label{eq:spin}
+\end{equation}
+\begin{equation}
+\NS(a,u)=a^2-\langle u,u\rangle_V,
+\qquad
+\BS((a,u),(b,v))=ab-\langle u,v\rangle_V,
+\label{eq:normform}
+\end{equation}
+plus the square/future cone $\Cone$ and the intrinsic proper norm-and-cone automorphism group
+\begin{equation}
+\GL
+=
+\left\{
+F\in\operatorname{GL}_{\R}(\Sspin):
+\NS(Fx)=\NS(x),\ F^{-1}(\Cone)=\Cone,
+\ \det_{\R}F=1
+\right\}.
+\label{eq:GL}
+\end{equation}
+Version~9 identifies \eqref{eq:GL} only after its intrinsic construction with $\SOplus$.
+
+The same predecessor also supplies the real Clifford branch $\Clthree$ and a central pseudoscalar $\omega$ satisfying
+\begin{equation}
+\omega^2=-1.
+\label{eq:omega}
+\end{equation}
+The Clifford object is not needed to define the first four Task-10 branches.  It returns only in the final comparison question concerning the newly derived Hodge complex structure.
+
+\begin{boundary}[No restart from standard spacetime]
+No Minkowski matrix, standard Poincar\'e group, standard hyperbolic space, matrix Lorentz Lie algebra, or pre-existing Hodge star is allowed to define an intrinsic Task-10 object.  Standard objects may appear only in comparison theorems after the intrinsic object exists.
+\end{boundary}
+
+The formal source for this paper is the supplied cumulative Task-10 Lean artifact \cite{AristotleTask10_2026}.  The report states that the complete project builds successfully with Lean~4.28.0 and the pinned mathlib revision, with no \texttt{sorry}, \texttt{admit}, project-specific \texttt{axiom}, \texttt{unsafe}, \texttt{native\_decide}, or \texttt{implemented\_by} in the new modules.  The central theorems are reported to depend only on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.  The source and dependency audits were inspected editorially; no independent local Lean rebuild is claimed here.
+
+\section{The branch graph}
+
+Task~10 changes the role of Lorentz structure.  In Version~9 it was an endpoint; here it becomes a branching node:
+\begin{equation}
+\boxed{
+(\Sspin,\NS,\BS,\Cone,\GL)
+}
+\label{eq:branchroot}
+\end{equation}
+with the downstream graph
+\begin{equation}
+\begin{array}{rcl}
+(\Sspin,+)+\GL
+&\longrightarrow&
+\text{affine/Poincar\'e branch},\\[0.4em]
+(\Sspin,+)+\Cone
+&\longrightarrow&
+\text{causal-order branch},\\[0.4em]
+\NS+\Cone+\GL
+&\longrightarrow&
+\text{unit-shell/hyperbolic branch},\\[0.4em]
+(\Sspin,\BS)
+&\longrightarrow&
+\wedgeS\longrightarrow\gB,\\[0.4em]
+\wedgeS+\BS+\text{orientation}
+&\longrightarrow&
+\star,\\[-0.1em]
+&&\star^2=-I.
+\end{array}
+\label{eq:dag}
+\end{equation}
+
+The point of \eqref{eq:dag} is not that these are all structures available downstream.  It is that each displayed arrow was explicitly requested and formally tested for hidden new input.
+
+\section{Branch I: affine symmetry and the Poincar\'e group}
+
+\subsection{Translations are already present}
+
+The carrier $\Sspin$ is already a real vector space.  Its additive group therefore supplies the translation group without introducing a second carrier:
+\begin{equation}
+T=(\Sspin,+).
+\label{eq:T}
+\end{equation}
+Every $L\in\GL$ is real-linear and hence an additive automorphism of $T$.  The formal homomorphism is \texttt{glorAct}.
+
+The semidirect product is then the canonical group construction
+\begin{equation}
+\boxed{
+\GP=T\rtimes\GL.
+}
+\label{eq:GP}
+\end{equation}
+Its affine action is
+\begin{equation}
+(a,L)\cdot x=a+Lx.
+\label{eq:pact}
+\end{equation}
+The Lean theorems \texttt{pact\_one} and \texttt{pact\_mul} prove the action law; \texttt{pact\_faithful} proves faithfulness.
+
+\subsection{Origin dependence is representational, not structural}
+
+The implementation realizes the affine event carrier using $\Sspin$ itself as a torsor over its additive group.  This presentation contains a coordinate origin, but the group structure does not distinguish it.  The theorem \texttt{pact\_conj\_translate} proves
+\begin{equation}
+\operatorname{pact}(\tau_a g\tau_a^{-1},x)
+=
+a+\operatorname{pact}(g,x-a),
+\label{eq:origin}
+\end{equation}
+which is exactly covariance under a change of base point.
+
+Only after \eqref{eq:GP}--\eqref{eq:origin} are established is the group compared with
+\begin{equation}
+\R^{1,3}\rtimes SO^+(1,3).
+\label{eq:poincarecompare}
+\end{equation}
+Thus the Poincar\'e group is a downstream standard identification, not a new continuous primitive.
+
+\section{Branch II: causal order from the square cone}
+
+Define the relation
+\begin{equation}
+x\preceq y
+\quad\Longleftrightarrow\quad
+y-x\in\Cone.
+\label{eq:causal}
+\end{equation}
+No causal terminology is needed in the definition.  Reflexivity follows from $0\in\Cone$, transitivity from closure of the cone under addition, and antisymmetry from pointedness:
+\begin{equation}
+\Cone\cap(-\Cone)=\{0\}.
+\label{eq:pointed}
+\end{equation}
+The corresponding Lean package is \texttt{causalPartialOrder}.
+
+The relation is invariant under $\GL$ and under the full affine group $\GP$.  Independently, the sign of the inherited quadratic norm classifies a displacement $d=y-x$ into
+\begin{equation}
+\NS(d)>0,
+\qquad
+\NS(d)=0,
+\qquad
+\NS(d)<0.
+\label{eq:trichotomy}
+\end{equation}
+The labels timelike, null and spacelike are standard names attached only after this intrinsic trichotomy exists.
+
+\subsection{Chronological relation}
+
+Task~10 also defines
+\begin{equation}
+x\ll y
+\quad\Longleftrightarrow\quad
+y-x\in\operatorname{IntFuture},
+\label{eq:chrono}
+\end{equation}
+where $\operatorname{IntFuture}$ is the positive-norm interior future sector inherited from the cone construction.  It is irreflexive and transitive, and
+\begin{equation}
+x\ll y
+\quad\Longleftrightarrow\quad
+x\preceq y\ \wedge\ \NS(y-x)>0.
+\label{eq:chronochar}
+\end{equation}
+This permits algebraic Alexandrov intervals
+\begin{equation}
+I(x,y)=\{z:x\ll z\ll y\}
+\label{eq:alex}
+\end{equation}
+without introducing topology.
+
+\begin{boundary}[Terminology correction]
+The Lean identifier \texttt{CLt} should not be described as ``the strict part of the causal partial order''.  The strict order associated with $\preceq$ also includes future-null separations.  Equation~\eqref{eq:chrono} is instead the chronological, or strictly timelike, relation $\ll$.
+\end{boundary}
+
+\section{Branch III: the unit future shell and rapidity closure}
+
+The unit future shell is defined solely from the inherited norm and cone:
+\begin{equation}
+\Hshell
+=
+\{x\in\Sspin:\NS(x)=1,\ x\in\Cone\}.
+\label{eq:shell}
+\end{equation}
+The group $\GL$ preserves \eqref{eq:shell}.  Task~10 constructs an explicit intrinsic boost associated with a shell point and proves transitivity:
+\begin{equation}
+\forall x,y\in\Hshell\ \exists L\in\GL:\quad Lx=y.
+\label{eq:transitive}
+\end{equation}
+Equivalently,
+\begin{equation}
+\Hshell=\GL\cdot1_{\Sspin}.
+\label{eq:orbit}
+\end{equation}
+The stabilizer of $1_{\Sspin}$ is proved to be the intrinsically defined spatial rotation subgroup of $V$.
+
+For $x\in\Hshell$, the algebraic tangent candidate is the $\BS$-orthogonal complement
+\begin{equation}
+T_x^{\mathrm{alg}}\Hshell
+=\{y\in\Sspin:\BS(x,y)=0\}.
+\label{eq:algtangent}
+\end{equation}
+Task~10 proves
+\begin{equation}
+y\neq0,\quad \BS(x,y)=0
+\quad\Longrightarrow\quad
+-\NS(y)>0.
+\label{eq:tangentpositive}
+\end{equation}
+Hence $-\BS$ is positive definite on the algebraic tangent space.
+
+\subsection{Rapidity returns as a theorem}
+
+For a fixed spatial unit direction, define
+\begin{equation}
+r(\eta)
+=
+(\cosh\eta,(\sinh\eta,0,0)).
+\label{eq:rapiditypoint}
+\end{equation}
+Task~10 proves
+\begin{equation}
+\BS(r(\eta_1),r(\eta_2))
+=
+\cosh(\eta_1-\eta_2),
+\label{eq:rapidityinvariant}
+\end{equation}
+\begin{equation}
+\operatorname{boost}_{r(\eta_1)}(r(\eta_2))
+=
+r(\eta_1+\eta_2),
+\label{eq:rapidadd}
+\end{equation}
+and, on the associated two-plane with null combinations $u=y_0+y_1$ and $v=y_0-y_1$,
+\begin{equation}
+u\longmapsto e^{\eta}u,
+\qquad
+v\longmapsto e^{-\eta}v.
+\label{eq:nullscale}
+\end{equation}
+The reciprocal scaling is therefore a restriction theorem inside the larger shell geometry, not an input to it.
+
+\begin{boundary}[What is and is not yet $H^3$]
+Task~10 proves the shell as an algebraic homogeneous space and proves tangent positivity.  It does not yet package \eqref{eq:shell} as a smooth Riemannian manifold, prove the induced hyperbolic metric, geodesics, or constant sectional curvature.  Calling it ``the $H^3$ set/hyperboloid model'' is a comparison statement, not a completed Riemannian formalization \cite{Naber2012}.
+\end{boundary}
+
+\section{Branch IV: bivectors and the intrinsic Lorentz Lie algebra}
+
+From the real carrier alone, form the exterior square
+\begin{equation}
+\wedgeS=\Lambda^2\Sspin.
+\label{eq:wedge}
+\end{equation}
+Task~10 proves
+\begin{equation}
+\dim_{\R}\Sspin=4,
+\qquad
+\dim_{\R}\wedgeS=6.
+\label{eq:dimensions}
+\end{equation}
+
+For decomposable bivectors define
+\begin{equation}
+K_{u,v}(x)
+=
+\BS(v,x)u-\BS(u,x)v.
+\label{eq:K}
+\end{equation}
+Then
+\begin{equation}
+\BS(K_{u,v}x,y)+\BS(x,K_{u,v}y)=0.
+\label{eq:Kskew}
+\end{equation}
+This motivates the intrinsic skew-endomorphism space
+\begin{equation}
+\gB
+=
+\left\{
+A\in\operatorname{End}_{\R}(\Sspin):
+\BS(Ax,y)+\BS(x,Ay)=0\ \forall x,y
+\right\}.
+\label{eq:gB}
+\end{equation}
+The commutator
+\begin{equation}
+[A,B]=AB-BA
+\label{eq:commutator}
+\end{equation}
+closes on $\gB$, so $\gB$ is an intrinsic Lie algebra.
+
+The alternating map \eqref{eq:K} extends uniquely to a linear map
+\begin{equation}
+\Phi:\wedgeS\longrightarrow\gB,
+\label{eq:Phi}
+\end{equation}
+and Task~10 proves both injectivity and surjectivity:
+\begin{equation}
+\boxed{
+\Phi:\wedgeS\simeq_{\R}\gB.
+}
+\label{eq:phiequiv}
+\end{equation}
+Only afterwards is $\gB$ compared with the standard matrix algebra $\mathfrak{so}(1,3)$.
+
+\begin{boundary}[Lie-algebra packaging correction]
+Equation~\eqref{eq:phiequiv} is presently a linear equivalence.  The Lie bracket is explicitly packaged on $\gB$, not on $\wedgeS$.  Therefore the strongest formal statement is that $\wedgeS$ is canonically linearly equivalent to the intrinsic Lorentz Lie algebra $\gB$.  To call $\wedgeS$ itself a packaged Lorentz Lie algebra, define
+\[
+[\alpha,\beta]_{\wedge}
+=
+\Phi^{-1}([\Phi\alpha,\Phi\beta])
+\]
+and prove that \eqref{eq:phiequiv} is a Lie-algebra equivalence.
+\end{boundary}
+
+\section{Branch V: Hodge structure and a second square root of minus one}
+
+A volume form is chosen with orientation normalized by the concrete Version-9 frame.  Relative to this volume form and the inherited bilinear form $\BS$, Task~10 constructs
+\begin{equation}
+\star:\wedgeS\longrightarrow\wedgeS.
+\label{eq:hodge}
+\end{equation}
+Its defining identity is implemented through the induced bivector pairing and the volume form, and uniqueness is proved relative to $(\BS,\operatorname{vol})$.
+
+The central theorem is
+\begin{equation}
+\boxed{
+\star^2=-I_{\wedgeS}.
+}
+\label{eq:star2}
+\end{equation}
+Thus $\wedgeS$ carries a derived complex structure
+\begin{equation}
+J_{\mathrm H}:=\star,
+\qquad
+J_{\mathrm H}^2=-I.
+\label{eq:JH}
+\end{equation}
+Reversing the orientation replaces
+\begin{equation}
+\star\longmapsto-\star.
+\label{eq:starorientation}
+\end{equation}
+
+This mirrors the Version-9 Clifford result
+\begin{equation}
+\omega\longmapsto-\omega,
+\qquad
+\omega^2=-1,
+\label{eq:omegasign}
+\end{equation}
+but no theorem currently identifies the two sign choices.
+
+\begin{boundary}[Orientation status]
+In the concrete Lean model the standard coordinate frame is available and \texttt{volS} chooses its positive orientation.  In a coordinate-free reformulation, the Hodge operator is canonical only after an orientation sign is selected.  The theorem \texttt{hodgeStar\_unique} proves that no additional continuous datum is hidden once $(\BS,\operatorname{vol})$ is fixed.
+\end{boundary}
+
+\section{Formal theorem inventory}
+
+The principal Task-10 statements can be summarized as follows.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.18\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth}}
+\toprule
+\textbf{Branch} & \textbf{Mathematical statement} & \textbf{Representative Lean theorem(s)}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Branch} & \textbf{Mathematical statement} & \textbf{Representative Lean theorem(s)}\\
+\midrule
+\endhead
+Affine & $\GP=(\Sspin,+)\rtimes\GL$ acts faithfully; origin changes are conjugate translations & \texttt{pact\_one}, \texttt{pact\_mul}, \texttt{pact\_faithful}, \texttt{pact\_conj\_translate}\\
+Causal & $x\preceq y\iff y-x\in\Cone$ is a partial order, invariant under $\GL$ and $\GP$ & \texttt{CLe\_refl}, \texttt{CLe\_trans}, \texttt{CLe\_antisymm}, \texttt{CLe\_poincare}\\
+Chronological & $x\ll y$ is transitive and equals causal future plus positive norm & \texttt{CLt\_trans}, \texttt{clt\_iff\_cle\_and\_pos}\\
+Shell & $\GL$ preserves and acts transitively on $\Hshell$; $\Hshell=\GL\cdot1$ & \texttt{GLor\_shell}, \texttt{shell\_transitive}, \texttt{shell\_eq\_orbit}\\
+Tangent & $-\BS$ is positive on the nonzero $\BS$-orthogonal complement of shell points & \texttt{tangent\_neg\_definite}\\
+Rapidity & invariant, additive shell boosts, reciprocal null scaling & \texttt{BS\_rapidityPoint}, \texttt{boost\_rapidityPoint}, \texttt{boost\_null\_coords}\\
+Bivector & $\dim\wedgeS=6$ and $\Phi:\wedgeS\simeq_{\R}\gB$ & \texttt{finrank\_extPow2}, \texttt{Phi\_injective}, \texttt{Phi\_surjective}, \texttt{bivectorEquivSkew}\\
+Lie & $\gB$ is closed under commutator and compares bracket-preservingly with $\mathfrak{so}(1,3)$ & \texttt{gB\_bracket\_mem}, \texttt{gBLie\_bracket}, \texttt{gBEquivSo13\_bracket}\\
+Hodge & $\star$ is unique relative to $(\BS,\operatorname{vol})$ and $\star^2=-I$ & \texttt{hodgeStar\_char}, \texttt{hodgeStar\_unique}, \texttt{hodgeStar\_star}\\
+Orientation & reversing volume orientation gives $-\star$ & \texttt{hodgeStar\_opposite\_\allowbreak{}orientation}\\
+\bottomrule
+\end{longtable}
+
+\section{Proof-boundary corrections to the Task-10 report}
+
+The formal development is stronger than several conservative choices in the original task, but the accompanying report becomes less precise at exactly the points where the search space broadens.  The source theorems remain the authority.  Five corrections are therefore necessary.
+
+\subsection{Correction 1: ``maximal closure'' is not proved}
+
+The report states that the five constructed branches are \emph{exactly} the maximal zero-new-continuous-input closure.  No exhaustivity theorem establishes this.  Task~10 tests a specified family of branches; it does not quantify over all functorial constructions from \eqref{eq:branchroot}.  Tensor algebras, full exterior algebras, symmetric powers, projectivized null structures, additional homogeneous spaces and conformal constructions are obvious examples of untested downstream objects.
+
+The correct statement is:
+\begin{equation}
+\boxed{
+\text{Task 10 establishes the requested zero-new-continuous-input branches.}
+}
+\label{eq:notmaximal}
+\end{equation}
+No global maximality claim is currently justified.
+
+\subsection{Correction 2: topology and smoothness are not automatically new primitives}
+
+The report classifies topology and differentiable/manifold structure as \texttt{NEW\_INPUT\_REQUIRED}.  That is too strong for the concrete carrier already inherited from Version~9:
+\begin{equation}
+\Sspin=\R\oplus\R^3\cong\R^4.
+\label{eq:R4}
+\end{equation}
+A finite-dimensional real vector space carries its standard topology, and the concrete standard model has the usual smooth structure.  What is missing is a formal derivation/instance chain, not necessarily a new continuous primitive \cite{Warner1983}.
+
+Accordingly the appropriate present status is
+\begin{equation}
+\boxed{
+\texttt{NOT\_YET\_FORMALIZED / DERIVATION\_OBLIGATION}.}
+\label{eq:smoothstatus}
+\end{equation}
+The same applies provisionally to the smooth submanifold structure of \eqref{eq:shell}, its induced Riemannian metric, geodesics and constant negative curvature.  These must be proved; they must not be declared unavailable merely because Task~10 stopped before them.
+
+\subsection{Correction 3: one shell proof leaks through the comparison layer}
+
+The intrinsic shell and boost definitions are clean.  However, the current proof that a particular spatial reflection has determinant $-1$ proceeds through the Hermitian comparison layer.  Concretely, \texttt{spatialRefl\_det} uses \texttt{spinHermConj\_spatialRefl}, which in turn reaches an inherited Hermitian reflection determinant theorem.
+
+This is a proof-level dependency leak, not a definition-level circularity.  The desired statement is elementary in the real spin-factor coordinates: the reflection has diagonal action with one spatial sign flipped, hence real determinant $-1$.  The proof should be replaced by a direct real determinant computation so that shell transitivity has a fully intrinsic proof chain.
+
+\subsection{Correction 4: the bivector statement needs one more packaging step}
+
+As emphasized above, the present formal result is \eqref{eq:phiequiv} together with a Lie bracket on $\gB$.  The bracket must still be transported to $\wedgeS$ before the phrase ``$\Lambda^2\Sspin$ is the Lorentz Lie algebra'' becomes literally true at the formal structure level.
+
+\subsection{Correction 5: broad search requires theorem-level status, not report-level inference}
+
+The widening from a single dependency chain to several branches creates more opportunities for a report to conflate three distinct statuses:
+\begin{enumerate}[label=(\roman*)]
+\item formally proved;
+\item mathematically canonical but not yet formalized;
+\item genuinely requiring new input.
+\end{enumerate}
+Task~10 contains examples of all three.  Future broad searches should therefore maintain a theorem ledger at branch granularity and require an explicit counterexample or impossibility theorem before promoting ``not formalized here'' to ``new primitive required''.
+
+This is an editorial methodology correction, not a criticism of the proved Lean theorems.
+
+\section{Open structural relation: Clifford pseudoscalar versus Hodge star}
+
+Version~9 supplies a central Clifford element
+\begin{equation}
+\omega\in Z(\Clthree),
+\qquad
+\omega^2=-1,
+\label{eq:omegacentral}
+\end{equation}
+canonical up to sign/conjugation.  Task~10 independently supplies
+\begin{equation}
+\star\in\operatorname{End}_{\R}(\wedgeS),
+\qquad
+\star^2=-I,
+\label{eq:starindependent}
+\end{equation}
+canonical up to orientation sign.
+
+The formal similarities are immediate:
+\begin{equation}
+\omega\leftrightarrow-\omega,
+\qquad
+\star\leftrightarrow-\star.
+\label{eq:Z2s}
+\end{equation}
+But similarity is not identification.  No Task-10 theorem currently constructs a canonical intertwiner
+\begin{equation}
+\mathcal I:
+\text{Clifford/spinorial realization}
+\longrightarrow
+\operatorname{End}(\wedgeS)
+\label{eq:intertwiner}
+\end{equation}
+with
+\begin{equation}
+\mathcal I(\omega)=\pm\star.
+\label{eq:intertwinegoal}
+\end{equation}
+Nor has $\GL$-equivariance of $\star$ been proved.
+
+These are now the most immediate high-value closure questions because they test whether two independently derived complex structures are manifestations of one orientation-dependent object or genuinely different structures.
+
+\section{Next verification points}
+
+The following order minimizes new search breadth and first removes known proof-boundary imprecision.
+
+\begin{obligation}[Direct real shell determinant]
+Replace the comparison-layer proof of \texttt{spatialRefl\_det} by a proof entirely inside the real spin-factor model.  Re-run a theorem-level dependency audit on \texttt{exists\_GLor\_map\_one}, \texttt{shell\_transitive}, and \texttt{shell\_eq\_orbit}.
+\end{obligation}
+
+\begin{obligation}[Lie bracket on the exterior square]
+Transport the commutator bracket through $\Phi$:
+\[
+[\alpha,\beta]_{\wedge}
+=\Phi^{-1}([\Phi\alpha,\Phi\beta]),
+\]
+package $\wedgeS$ as a Lie algebra, and prove $\Phi$ is a Lie-algebra equivalence.  Only then state $\wedgeS\cong\mathfrak{so}(1,3)$ as a Lie-algebra theorem rather than a linear-equivalence shorthand.
+\end{obligation}
+
+\begin{obligation}[$\GL$-equivariance of Hodge star]
+For $L\in\GL$, prove the natural action on $\wedgeS$ commutes with $\star$ whenever $L$ preserves the chosen orientation:
+\[
+\Lambda^2L\circ\star
+=
+\star\circ\Lambda^2L.
+\]
+Determine the exact sign for orientation-reversing wide-group elements.
+\end{obligation}
+
+\begin{obligation}[Clifford--Hodge intertwiner]
+Construct the canonical representation relating the Version-9 Clifford branch to bivectors and test whether Clifford pseudoscalar multiplication induces Hodge duality.  The desired result must distinguish the possibilities
+\[
+\omega\mapsto\star,
+\qquad
+\omega\mapsto-\star,
+\qquad
+\text{or no canonical identification}.
+\]
+The relation between the two $\mathbb Z_2$ ambiguities must be proved, not inferred from matching signs.
+\end{obligation}
+
+\begin{obligation}[Smooth hyperbolic closure]
+Consume the canonical topology and smooth structure available on the concrete finite-dimensional real carrier, formalize \eqref{eq:shell} as a smooth submanifold, construct its induced positive Riemannian metric from $-\BS$, and determine whether geodesic distance and constant curvature $-1$ follow with no new continuous primitive.
+\end{obligation}
+
+\begin{obligation}[Coordinate-free transport]
+Version~9 and Task~10 remain implemented on the standard model $V=\R^3$.  Formalize transport to an arbitrary three-dimensional positive-definite real inner-product space.  This is important before any claim of basis-independent universality is made.
+\end{obligation}
+
+\begin{obligation}[Only then broaden the branch search]
+After the preceding closures, test further functorial branches such as the projectivized null cone and conformal structure.  Do not call the result maximal unless an explicit class of admissible constructions is defined and an exhaustivity theorem is proved relative to that class.
+\end{obligation}
+
+\section{Dependency ledger after Task 10}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.28\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.42\textwidth}}
+\toprule
+\textbf{Structure} & \textbf{Status} & \textbf{Reason}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Structure} & \textbf{Status} & \textbf{Reason}\\
+\midrule
+\endhead
+$\GP=(\Sspin,+)\rtimes\GL$ & Derived/canonical construction & consumes only inherited addition and $\GL$\\
+Poincar\'e naming & Standard identification & comparison performed only after $\GP$ exists\\
+$\preceq$ & Derived & determined by $\Cone$ and subtraction\\
+$\ll$ & Derived & determined by inherited interior-future sector; chronological, not strict causal order\\
+$\Hshell$ & Derived & unit future shell from $\NS$ and $\Cone$\\
+Homogeneous-space structure & Derived & $\GL$-transitivity and stabilizer theorem, subject to the noted proof-level determinant cleanup\\
+Smooth $H^3$ structure & Derivation obligation & not formalized; no impossibility/new-primitive theorem established\\
+$\wedgeS$ & Canonical construction & exterior power of inherited real carrier\\
+$\gB$ & Derived & $\BS$-skew endomorphisms; commutator-closed\\
+$\wedgeS\simeq\gB$ & Derived linear equivalence & bijective $\Phi$ proved\\
+Lie algebra directly on $\wedgeS$ & Derivation obligation & bracket transport not yet packaged\\
+$\star$ & Derived after discrete orientation & unique relative to $(\BS,\operatorname{vol})$\\
+$\star^2=-I$ & Derived & formal theorem\\
+$\GL$-equivariance of $\star$ & Open & not proved in Task~10\\
+$\omega\leftrightarrow\star$ & Open & no canonical intertwiner yet\\
+Global maximality of branch closure & Not established & no exhaustivity theorem over admissible downstream constructions\\
+\bottomrule
+\end{longtable}
+
+\section{Conclusion}
+
+Version~9 reduced the Lorentz construction to a real three-dimensional Euclidean input and showed that the Lorentz carrier and a Clifford complex structure can be reconstructed downstream \cite{SeeckV9_2026}.  Task~10 demonstrates that the resulting Lorentz node is not terminal.  Without a new continuous primitive, the formal development reaches an affine/Poincar\'e group, a causal partial order, a homogeneous unit future shell with rapidity closure, a six-dimensional bivector realization of the intrinsic Lorentz skew algebra, and---after one discrete orientation choice---a Hodge operator satisfying $\star^2=-I$.
+
+The strongest conclusion is therefore not a maximality claim but a branching statement:
+\begin{equation}
+\boxed{
+\text{the derived Lorentz structure already contains several independent downstream closures.}
+}
+\label{eq:conclusion}
+\end{equation}
+At the same time, the broader search exposes why proof-boundary discipline must become stricter rather than looser as the number of branches grows.  ``Not yet formalized'', ``canonical from existing data'', and ``genuinely new primitive'' are different statuses and must remain separate.
+
+The immediate next mathematical target is particularly sharp.  Version~9 produced a Clifford square root of $-1$; Task~10 independently produced a Hodge square root of $-1$.  Whether these are canonically intertwined, and whether their two sign ambiguities are one and the same orientation freedom, is now a concrete theorem obligation rather than a structural analogy.
+
+\printbibliography
+\end{document}

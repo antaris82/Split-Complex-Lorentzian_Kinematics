@@ -1,0 +1,963 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=26mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\addbibresource{references.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\newtheorem{obligation}{Next proof obligation}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Herm}{\operatorname{Herm}_2(\C)}
+\newcommand{\Mtwo}{M_2(\C)}
+\newcommand{\SLtwo}{SL(2,\C)}
+\newcommand{\GLtwo}{GL(2,\C)}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\SOone}{SO_0(1,1)}
+\newcommand{\Gdet}{G_{\det}}
+\newcommand{\Uscalar}{U(1)_{\mathrm{scalar}}}
+\newcommand{\Asa}{\mathcal A_{\mathrm{sa}}}
+\newcommand{\PSD}{\mathcal P}
+\newcommand{\PD}{\mathcal P^{\circ}}
+\newcommand{\DCA}{\operatorname{Aut}^{+}_{\det,\PSD}(\Asa)}
+\newcommand{\dagg}{\dagger}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\adjoin}{\operatorname{Alg}}
+
+\title{\textbf{Canonical Hermitian Carrier, Positive Cone, and Conditional Congruence Rigidity}\\[0.45em]
+\large From effective Lorentz transformations to matrix-unit reconstruction, with exact proof boundaries\\[0.35em]
+\normalsize Version 6}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{28 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Version~5 identified the full determinant-preserving congruence group of the Hermitian $2\times2$ complex-matrix carrier and proved
+\[
+\Gdet/\Uscalar
+\cong
+\SLtwo/\{\pm I\}
+\cong
+\SOplus.
+\]
+The present version audits the structures that had still been treated as independent choices.  Once the complex matrix $*$-algebra $(\Mtwo,\dagger)$ is fixed, Lean proves that the Hermitian carrier is the canonical self-adjoint fixed-point real form, that every matrix decomposes uniquely as $H+iK$ with $H,K$ self-adjoint, that $\GLtwo$ is merely the unit group of the ambient algebra, and that the positive-semidefinite cone is intrinsic.  Under the already verified coordinate equivalence
+\[
+H(T,X,Y,Z)=
+\begin{pmatrix}
+T+Z & X-iY\\
+X+iY & T-Z
+\end{pmatrix},
+\]
+the intrinsic cone is exactly
+\[
+H\succeq0
+\iff
+T\ge0\ \land\ T^2-X^2-Y^2-Z^2\ge0,
+\]
+so the previous coordinate condition $L_{00}>0$ for a Lorentz transformation is proved equivalent to preservation of the future cone.
+
+The action choice is also sharpened.  For an invertible two-sided algebraic action $H\mapsto AHR$, preservation of self-adjointness forces
+\[
+R=rA^\dagger,\qquad r\in\R^\times.
+\]
+The group law makes $r$ a multiplicative real character; determinant preservation reduces it to $r=\pm1$, and preservation of the positive cone forces $r=1$.  Thus, \emph{within this explicitly delimited class}, the $*$-congruence action $H\mapsto AHA^\dagger$ is forced.  Independently, all real-linear carrier automorphisms preserving determinant, the positive cone, and real orientation form an intrinsic group $\DCA$, and Lean constructs direct group equivalences
+\[
+\boxed{
+\Gdet/\Uscalar
+\cong
+\DCA
+\cong
+\SOplus.
+}
+\]
+
+A second chain reconstructs $\Mtwo$ from two complementary nonzero self-adjoint idempotents and one normalized complex cross-unit.  These data generate a $*$-algebra isomorphic to $\Mtwo$, whose self-adjoint elements have the unique form
+\[
+a p+z e+\bar z e^\dagger+d q,
+\qquad a,d\in\R,\ z\in\C,
+\]
+with quadratic norm
+\[
+\boxed{ad-|z|^2.}
+\]
+At $z=0$ this restricts exactly to the previously verified split $1+1$ carrier with norm $uv$.  The converse matrix-unit witness is also formalized; hence this reconstruction is an \emph{equivalent presentation}, not a reduction to strictly weaker assumptions.
+
+The remaining proof boundary is explicit.  Task~6 does not derive complex scalars, an associative unital ambient algebra, the $*$-structure/self-adjoint real-form data, the existence of the two sectors and normalized cross-sector, or the decision to privilege the determinant/quadratic norm.  The next proof program must attack those surviving primitives without using the Lorentz group as a circular selection principle.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz group; Hermitian matrices; positive cone; congruence action; matrix units; Jordan product; determinant; split-complex algebra; formal verification; Lean~4.
+
+\section{Question, method, and formal status}
+
+The question in this version is not whether the standard Hermitian realization of Lorentz kinematics exists; that is classical mathematics \cite{PenroseRindler1984,Naber2012}.  The question is narrower and methodological:
+\begin{quote}
+After the effective Lorentz group has already been derived from determinant-preserving Hermitian congruences, which of the remaining carrier and action structures are genuinely independent, which are canonical consequences of earlier data, which are only equivalent reformulations, and which can be characterized uniquely under explicit hypotheses?
+\end{quote}
+
+The governing rule is conservation of difficulty.  A theorem is counted as an assumption reduction only when an item previously treated as independent is logically obtained from strictly prior data.  An equivalent presentation is labelled as such.  A uniqueness result is stated only with the class over which uniqueness has actually been proved.
+
+The new formal artifact is Aristotle Task~6 \cite{AristotleTask6_2026}.  Its report states that the project builds with Lean~4.28.0 and mathlib revision
+\nolinkurl{8f9d9cff6bd728b17a24e163c9402775d9e6a365}.  No \texttt{sorry}, \texttt{admit}, or project-specific \texttt{axiom} declaration occurs.  The reported \texttt{\#print axioms} output for all major final Task-6 theorems is uniformly
+\[
+\texttt{propext},\qquad
+\texttt{Classical.choice},\qquad
+\texttt{Quot.sound}.
+\]
+The source statements and critical proof paths were inspected for this paper.  A separate local kernel rebuild is a reproducibility check and is not used as a mathematical premise here.
+
+\section{Verified foundation inherited from Versions 3--5}
+
+The prior chain is retained unchanged.  In $1+1$ dimensions the chosen two-sector algebra yields an intrinsic positive norm-one group and Lean proves
+\begin{equation}
+U_1^+\cong\SOone.
+\label{eq:v3}
+\end{equation}
+The $3+1$ Hermitian coordinate representation is
+\begin{equation}
+H(T,X,Y,Z)=
+\begin{pmatrix}
+T+Z & X-iY\\
+X+iY & T-Z
+\end{pmatrix},
+\label{eq:hcoords}
+\end{equation}
+with
+\begin{equation}
+\det H(T,X,Y,Z)=T^2-X^2-Y^2-Z^2.
+\label{eq:detmink}
+\end{equation}
+Version~4 proved, against an independently defined proper orthochronous Lorentz group,
+\begin{equation}
+\SLtwo/\{\pm I\}\cong\SOplus,
+\label{eq:v4}
+\end{equation}
+and proved that \eqref{eq:v3} is the exact diagonal/longitudinal restriction of this representation.
+
+Version~5 removed $SL(2,\C)$ from the primitive acting-group layer.  Starting from $\GLtwo$ and the chosen congruence action
+\begin{equation}
+\rho_A(H)=AHA^\dagger,
+\label{eq:congruence}
+\end{equation}
+it defined
+\[
+\Gdet:=\{A\in\GLtwo:\det(AHA^\dagger)=\det H\text{ for every }H\in\Herm\}
+\]
+and proved
+\begin{equation}
+\Gdet=\{A\in\GLtwo:|\det A|=1\},
+\qquad
+\ker\rho=\Uscalar,
+\label{eq:v5group}
+\end{equation}
+with
+\begin{equation}
+\boxed{
+\Gdet/\Uscalar
+\cong
+\SLtwo/\{\pm I\}
+\cong
+\SOplus.
+}
+\label{eq:v5chain}
+\end{equation}
+Thus $SL(2,\C)$ is a determinant-one representative normalization, not the full determinant-preserving group.
+
+\section{The new primitive boundary at the start of Task 6}
+
+After Version~5, a coarse list of apparently independent data was still
+\begin{enumerate}[label=(P\arabic*)]
+\item the complex matrix algebra $\Mtwo$;
+\item conjugate transpose $\dagger$;
+\item the Hermitian real carrier $\Herm$;
+\item the group $\GLtwo$ of invertible matrices;
+\item the positive/future orientation condition;
+\item the particular two-sided action $H\mapsto AHA^\dagger$;
+\item the determinant/quadratic norm.
+\end{enumerate}
+Task~6 does not eliminate all of these.  It establishes that several are canonical consequences of earlier entries and that the action is conditionally forced under a precisely specified class.
+
+\begin{boundary}[Task-6 starting boundary]
+The ambient complex $*$-algebra $(\Mtwo,\dagger)$ remains chosen at the start of the main chain.  Task~6 is therefore not a derivation of complex numbers, of matrix multiplication, or of the involution from no prior structure.
+\end{boundary}
+
+\section{The Hermitian carrier is the canonical fixed-point real form}
+
+Let
+\[
+\mathcal A:=\Mtwo
+\]
+with its chosen conjugate-linear involution.  Define intrinsically
+\begin{equation}
+\Asa:=\{H\in\mathcal A:H^\dagger=H\}.
+\label{eq:selfadjoint}
+\end{equation}
+Lean proves that this set is exactly the previously used Hermitian carrier.  The formal statements are
+\begin{center}
+\nolinkurl{Carrier.selfAdjoint_eq_Herm},\qquad
+\nolinkurl{Carrier.selfAdjoint_set_eq_Herm}.
+\end{center}
+Hence, once $(\Mtwo,\dagger)$ is fixed, $\Herm$ is no longer an independent carrier choice.
+
+More strongly, for every $X\in\Mtwo$ define
+\begin{equation}
+H_X:=\frac{X+X^\dagger}{2},
+\qquad
+K_X:=\frac{X-X^\dagger}{2i}.
+\label{eq:decomp}
+\end{equation}
+Then
+\[
+H_X^\dagger=H_X,
+\qquad
+K_X^\dagger=K_X,
+\]
+and
+\begin{equation}
+\boxed{X=H_X+iK_X.}
+\label{eq:hik}
+\end{equation}
+Task~6 proves uniqueness and packages the result as a real-linear equivalence
+\begin{equation}
+\boxed{
+\Mtwo\simeq_{\R}\Herm\times\Herm.
+}
+\label{eq:decompequiv}
+\end{equation}
+The corresponding Lean theorems are
+\begin{center}
+\nolinkurl{Carrier.hermitian_decomposition},\quad
+\nolinkurl{Carrier.hermitian_decomposition_unique},\quad
+\nolinkurl{Carrier.decompEquiv}.
+\end{center}
+
+The converse direction is also rigid in a delimited sense.  If $\tau:\Mtwo\to\Mtwo$ is additive, conjugate-linear, and fixes every Hermitian matrix pointwise, then
+\begin{equation}
+\boxed{\tau(X)=X^\dagger\quad\text{for every }X.}
+\label{eq:starunique}
+\end{equation}
+This is \nolinkurl{Carrier.star_unique_from_realForm}.
+
+\begin{boundary}[Mutual reconstruction is not origin]
+Equations \eqref{eq:selfadjoint}--\eqref{eq:starunique} show that the chosen involution determines its real fixed form and, conversely, that this real form determines the conjugate-linear involution fixing it.  This is a mutual reconstruction.  It does not derive both structures from data that contain neither.
+\end{boundary}
+
+\section{The general linear group is only the unit group}
+
+Task~6 records the definitional identification
+\begin{equation}
+\boxed{
+GL(2,\C)=M_2(\C)^\times,
+}
+\label{eq:units}
+\end{equation}
+formalized by \nolinkurl{Carrier.GL_eq_units} and \nolinkurl{Carrier.GL_mulEquiv_units}.  Hence $GL(2,\C)$ is no longer listed as an independent primitive once the ambient associative algebra is fixed.
+
+This is a bookkeeping improvement rather than a new algebraic theorem, but it matters for the dependency graph: candidate acting elements are simply the units of the already chosen algebra.
+
+\section{The intrinsic positive cone}
+
+Inside $\Asa$, Task~6 defines
+\[
+\PSD:=\{H\in\Asa:H\succeq0\},
+\qquad
+\PD:=\{H\in\Asa:H\succ0\},
+\]
+using Mathlib's intrinsic positive-semidefinite and positive-definite matrix predicates \cite{MathlibPosDef2026}.  In particular, positivity is defined through the Hermitian quadratic form, not through Minkowski coordinates.
+
+The identity satisfies
+\[
+I\in\PD.
+\]
+For arbitrary invertible $A$,
+\begin{equation}
+H\succeq0
+\iff
+AHA^\dagger\succeq0,
+\label{eq:psdcong}
+\end{equation}
+and analogously for positive definiteness.  The formal statements are
+\begin{center}
+\nolinkurl{Carrier.psd_congruence_iff},\qquad
+\nolinkurl{Carrier.posDef_congruence_iff}.
+\end{center}
+
+Under \eqref{eq:hcoords}, Lean proves the exact coordinate characterization
+\begin{equation}
+\boxed{
+H(T,X,Y,Z)\succeq0
+\iff
+T\ge0\ \land\ T^2-X^2-Y^2-Z^2\ge0,
+}
+\label{eq:psdfuture}
+\end{equation}
+and
+\begin{equation}
+\boxed{
+H(T,X,Y,Z)\succ0
+\iff
+T>0\ \land\ T^2-X^2-Y^2-Z^2>0.
+}
+\label{eq:pdfuture}
+\end{equation}
+These are \nolinkurl{Carrier.psd_iff_futureCone} and \nolinkurl{Carrier.posDef_iff_futureTimelike}.  Thus the positive matrix cone is exactly the future causal cone in the already established Hermitian/Minkowski coordinates.  This identification is standard in the Hermitian realization; the formal contribution here is its exact place in the dependency chain.
+
+\section{Ortochronicity as cone preservation rather than a matrix entry}
+
+Version~4 used the standard coordinate condition
+\[
+L_{00}>0
+\]
+inside the independently defined proper orthochronous Lorentz group.  Task~6 proves that, for Lorentz-form-preserving $L$, this condition is equivalent to preservation of the future cone:
+\begin{equation}
+\boxed{
+L_{00}>0
+\iff
+L(\mathcal C_+)\subseteq\mathcal C_+.
+}
+\label{eq:ortho}
+\end{equation}
+It also proves exact image equality
+\[
+L(\mathcal C_+)=\mathcal C_+.
+\]
+The Lean theorems are
+\begin{center}
+\nolinkurl{Carrier.orthochronous_iff_preserves_futureCone},\qquad
+\nolinkurl{Carrier.futureCone_image_eq}.
+\end{center}
+
+Therefore the time-orientation condition can be expressed intrinsically as preservation of the distinguished positive cone of the self-adjoint carrier.  The coordinate inequality is an equivalent representation, not an additional physical interpretation.
+
+\section{An intrinsic carrier automorphism group}
+
+Define $\DCA$ to consist of all real-linear automorphisms $F:\Asa\to\Asa$ satisfying
+\begin{align}
+\det(FH)&=\det H &&\text{for every }H,\label{eq:dca1}\\
+H\succeq0&\iff F(H)\succeq0 &&\text{for every }H,\label{eq:dca2}\\
+\det_{\R}F&=1.\label{eq:dca3}
+\end{align}
+This definition contains neither $SO^+(1,3)$ nor spinorial matrices.  Task~6 packages it as \nolinkurl{Carrier.DetConeAut} and proves
+\begin{equation}
+\boxed{
+\DCA\cong\SOplus.
+}
+\label{eq:dcaSO}
+\end{equation}
+More importantly for the dependency audit, the Task-5 effective congruence group is connected to this carrier-intrinsic group by the direct map
+\[
+[A]\longmapsto(H\mapsto AHA^\dagger),
+\]
+and Lean proves
+\begin{equation}
+\boxed{
+\Gdet/\Uscalar\cong\DCA.
+}
+\label{eq:gdca}
+\end{equation}
+The relevant formal objects are
+\begin{center}
+\nolinkurl{Carrier.congrToAut},\quad
+\nolinkurl{Carrier.congrToAut_ker},\quad
+\nolinkurl{Carrier.congrToAut_surjective},\quad
+\nolinkurl{Carrier.effectiveCongruence_mulEquiv_detConeAut}.
+\end{center}
+Combining \eqref{eq:dcaSO} and \eqref{eq:gdca} gives the intrinsic form of the already verified Lorentz identification:
+\begin{equation}
+\boxed{
+\Gdet/\Uscalar
+\cong
+\DCA
+\cong
+\SOplus.
+}
+\label{eq:intrinsicchain}
+\end{equation}
+
+\begin{remark}
+Equation \eqref{eq:intrinsicchain} is stronger than merely observing that a spinorial image preserves a quadratic form.  The middle group is defined only through real-linear automorphisms of the carrier preserving its determinant, positive cone, and orientation.
+\end{remark}
+
+\section{Why the right factor is the adjoint: a conditional uniqueness theorem}
+\label{sec:action}
+
+The main action-choice audit begins not with \eqref{eq:congruence}, but with a general invertible two-sided algebraic map
+\begin{equation}
+F_{A,R}(H):=AHR,
+\qquad A,R\in\GLtwo.
+\label{eq:twoSided}
+\end{equation}
+Assume first only that every self-adjoint $H$ is sent to a self-adjoint element.  Task~6 proves
+\begin{equation}
+\boxed{
+R=rA^\dagger
+\quad\text{for some }r\in\R^\times.
+}
+\label{eq:rA}
+\end{equation}
+The proof isolates
+\[
+C:=R(A^\dagger)^{-1}
+\]
+and shows that $C$ is self-adjoint and commutes with every Hermitian matrix.  Commutation with a Hermitian basis then forces $C$ to be scalar, and self-adjointness forces that scalar to be real.  The formal theorem is \nolinkurl{Action.twoSided_hermitian_forces_star_rightFactor}; the scalar commutant lemma is \nolinkurl{Action.scalar_of_commutes_hermitian}.
+
+If the family $F_A$ obeys the group action law, the residual scalar satisfies
+\begin{equation}
+\boxed{r(AB)=r(A)r(B),}
+\label{eq:character}
+\end{equation}
+so it is a real multiplicative character.  This is \nolinkurl{Action.twoSided_action_scalar_character}.
+
+Now impose determinant preservation on the Task-5 group $\Gdet$.  Since multiplying a $2\times2$ matrix by $r$ multiplies its determinant by $r^2$, Lean proves
+\begin{equation}
+\boxed{r(A)^2=1,}
+\label{eq:rpm}
+\end{equation}
+that is, $r(A)=\pm1$.  Finally, preservation of the positive cone excludes $r=-1$, because it reverses positive matrices.  Hence
+\begin{equation}
+\boxed{r(A)=1.}
+\label{eq:rone}
+\end{equation}
+Therefore
+\begin{equation}
+\boxed{R=A^\dagger}
+\label{eq:actionforced}
+\end{equation}
+under the full stated hypotheses.  The packaged result is
+\begin{center}
+\nolinkurl{Action.congruence_unique_among_twoSided_det_cone_actions}.
+\end{center}
+
+\begin{boundary}[Exact uniqueness domain]
+Equation \eqref{eq:actionforced} is a uniqueness theorem only within invertible two-sided algebraic actions of the form $H\mapsto AHR(A)$ satisfying the stated self-adjointness, determinant, and cone conditions.  It is not a theorem that every conceivable nonlinear, nonlocal, or non-two-sided action must be a $*$-congruence.
+\end{boundary}
+
+Task~6 also supplies explicit controls: ordinary left multiplication does not preserve Hermiticity in general; ordinary similarity $AHA^{-1}$ fails for nonunitary $A$; unitary similarity does preserve Hermiticity.  These are \nolinkurl{Action.left_mul_not_hermitian}, \nolinkurl{Action.similarity_not_hermitian}, and \nolinkurl{Action.similarity_hermitian_of_unitary}.
+
+\section{Jordan structure, Cayley--Hamilton, and determinant polarization}
+
+The self-adjoint carrier is not closed under ordinary multiplication, but it is closed under the symmetrized product
+\begin{equation}
+H\circ K:=\frac{HK+KH}{2}.
+\label{eq:jordan}
+\end{equation}
+Task~6 proves closure, commutativity, unit law, and the Jordan identity.  It does not construct a Mathlib \texttt{JordanAlgebra} instance; only the required identities are formalized.  The classical role of such symmetrized products in formally real algebras goes back to Jordan, von Neumann, and Wigner \cite{JordanNeumannWigner1934}.
+
+For $2\times2$ self-adjoint matrices Lean also proves the Cayley--Hamilton identity
+\begin{equation}
+\boxed{
+H^2-(\tr H)H+(\det H)I=0,
+}
+\label{eq:CH}
+\end{equation}
+and, with
+\[
+H^\#:=(\tr H)I-H,
+\]
+the adjugate identities
+\begin{equation}
+\boxed{
+HH^\#=H^\#H=(\det H)I.
+}
+\label{eq:sharp}
+\end{equation}
+The corresponding formal theorems include \nolinkurl{Carrier.cayleyHamilton_selfAdjoint}, \nolinkurl{Carrier.mul_sharp}, and \nolinkurl{Carrier.sharp_mul}.
+
+Polarizing the determinant gives
+\begin{equation}
+B(H,K):=\frac12\left(\det(H+K)-\det H-\det K\right),
+\label{eq:polarization}
+\end{equation}
+and under \eqref{eq:hcoords}, Lean proves
+\begin{equation}
+\boxed{
+B(H,K)=TT'-XX'-YY'-ZZ'.
+}
+\label{eq:minkbilin}
+\end{equation}
+Thus the Minkowski bilinear form is exactly the polarization of the determinant on the carrier.
+
+\section{Rigidity of the invariant bilinear form}
+
+Let $S$ be an arbitrary real bilinear form on the four-dimensional carrier, represented by a real $4\times4$ matrix.  Task~6 proves that if $S$ is invariant under every element of the independently characterized $SO^+(1,3)$ action, then
+\begin{equation}
+\boxed{
+S=cJ_{1,3}
+}
+\label{eq:rigidity}
+\end{equation}
+for some $c\in\R$.  Symmetry need not be assumed; it follows.  The proof uses explicit spatial rotations to eliminate cross terms and identify spatial coefficients, followed by an axial boost to fix the relative sign.  The formal theorem is
+\begin{center}
+\nolinkurl{Carrier.invariant_bilinear_unique_up_to_scale}.
+\end{center}
+
+\begin{boundary}[Rigidity is not a noncircular origin theorem]
+The effective group used in \eqref{eq:rigidity} was itself obtained from determinant preservation.  Therefore \eqref{eq:rigidity} proves consistency and uniqueness of the invariant bilinear form \emph{for the derived representation}; it does not explain the original decision to privilege the determinant without using that decision upstream.
+\end{boundary}
+
+\section{An abstract matrix-unit reconstruction}
+\label{sec:matrixunits}
+
+A second Task-6 chain asks how the concrete matrix carrier can be described without initially naming matrices.  Let $B$ be a unital associative complex $*$-algebra.  Suppose there are nonzero self-adjoint idempotents $p,q$ and a cross element $e$, with $f:=e^\dagger$, satisfying
+\begin{gather}
+p^2=p,\qquad q^2=q,\qquad pq=qp=0,\qquad p+q=1,\label{eq:pq}\\
+pe=e,\qquad eq=e,\qquad qe=0,\qquad ep=0,\label{eq:support}\\
+ef=p,\qquad fe=q.\label{eq:normcross}
+\end{gather}
+Task~6 derives the remaining adjoint support relations and proves the full matrix-unit multiplication table
+\begin{equation}
+\boxed{
+E_{ij}E_{k\ell}=\delta_{jk}E_{i\ell},
+\qquad
+E_{ij}^\dagger=E_{ji},
+}
+\label{eq:matrixunits}
+\end{equation}
+for
+\[
+E_{11}=p,\qquad E_{22}=q,\qquad E_{12}=e,\qquad E_{21}=f.
+\]
+These results are formalized in \nolinkurl{MatrixUnits.Data.matrixUnit_relations} and \nolinkurl{MatrixUnits.Data.star_E}.
+
+The four elements $p,e,f,q$ are proved complex-linearly independent without any dimension assumption.  Define
+\begin{equation}
+\Phi:
+M_2(\C)\longrightarrow B,
+\qquad
+\Phi
+\begin{pmatrix}a&b\\c&d\end{pmatrix}
+:=ap+be+cf+dq.
+\label{eq:Phi}
+\end{equation}
+Lean proves that $\Phi$ is an injective algebra homomorphism intertwining conjugate transpose with $*$.  Its range is exactly the subalgebra generated by $p,q,e,f$.  Therefore
+\begin{equation}
+\boxed{
+\adjoin\langle p,q,e,f\rangle
+\cong_{*\text{-alg}}
+M_2(\C).
+}
+\label{eq:generated}
+\end{equation}
+Under the explicit additional hypothesis that these elements generate all of $B$,
+\begin{equation}
+\boxed{B\cong M_2(\C).}
+\label{eq:wholeB}
+\end{equation}
+The formal objects are \nolinkurl{MatrixUnits.Data.generatedSubalg_algEquiv_matrix} and \nolinkurl{MatrixUnits.Data.algEquivOfGenerates}.
+
+\section{Why the matrix-unit reconstruction is not an assumption reduction}
+
+The converse direction is formalized as well: the standard matrix units in $M_2(\C)$ satisfy every hypothesis \eqref{eq:pq}--\eqref{eq:normcross}.  This is \nolinkurl{MatrixUnits.matrixData}.  Consequently the two descriptions
+\[
+M_2(\C)
+\qquad\text{and}\qquad
+(p,q,e,e^\dagger)\text{ satisfying the full matrix-unit data}
+\]
+are equivalent up to $*$-algebra equivalence once the appropriate generation condition is included.
+
+\begin{boundary}[Equivalent presentation]
+The matrix-unit data are a useful structural interface, but Task~6 does not prove that they require strictly less information than choosing $M_2(\C)$.  The correct status is \emph{equivalent reconstruction}, not foundational derivation.
+\end{boundary}
+
+This distinction is important because the abstract presentation identifies exactly which local relations an independent construction would have to produce before one may subsequently classify the resulting generated algebra as $M_2(\C)$.
+
+\section{Self-adjoint coordinates and the quadratic norm from matrix units}
+
+Within the generated algebra, Task~6 proves that self-adjoint elements are exactly those of the form
+\begin{equation}
+\boxed{
+H=a p+z e+\bar z e^\dagger+d q,
+\qquad a,d\in\R,\quad z\in\C.
+}
+\label{eq:selfadjointMU}
+\end{equation}
+This is \nolinkurl{MatrixUnits.Data.hermitian_coordinates}.  Thus the real degrees of freedom decompose as
+\[
+1+1+2=4.
+\]
+Transporting the determinant through \eqref{eq:Phi} gives
+\begin{equation}
+\boxed{
+N(H)=ad-|z|^2.
+}
+\label{eq:normMU}
+\end{equation}
+With
+\[
+a=T+Z,\qquad d=T-Z,\qquad z=X-iY,
+\]
+this becomes
+\begin{equation}
+\boxed{
+N(H)=T^2-X^2-Y^2-Z^2.
+}
+\label{eq:normMinkMU}
+\end{equation}
+The exact formal results are \nolinkurl{MatrixUnits.norm_eq_ad_sub_normSq} and \nolinkurl{MatrixUnits.norm_minkowski_coords}.
+
+Setting $z=0$ leaves the diagonal self-adjoint sector
+\[
+up+vq.
+\]
+Defining
+\[
+\varepsilon:=p-q
+\]
+then gives
+\begin{equation}
+\boxed{\varepsilon^2=1,\qquad N(up+vq)=uv.}
+\label{eq:splitrestriction}
+\end{equation}
+Therefore the earlier split $1+1$ carrier is exactly the $z=0$ self-adjoint diagonal restriction of the matrix-unit presentation.
+
+\section{What the cross-sector changes}
+
+Without $e$ and $e^\dagger$, the algebra generated by $p,q$ is commutative.  With the normalized cross-unit,
+\[
+pe=e,
+\qquad
+ep=0,
+\]
+so
+\begin{equation}
+pe\neq ep.
+\label{eq:noncomm}
+\end{equation}
+Thus noncommutativity is derived for the reconstructed matrix algebra.  It is not proved to be universally necessary for every possible realization of $3+1$ Lorentz geometry.
+
+The role of the complex off-diagonal coordinate is also made exact within the $2\times2$ self-adjoint matrix mechanism.  For real symmetric matrices
+\[
+S(T,X,Z)=
+\begin{pmatrix}
+T+Z&X\\X&T-Z
+\end{pmatrix},
+\]
+Task~6 proves
+\[
+\dim_{\R}\operatorname{Sym}_2(\R)=3,
+\qquad
+\det S=T^2-X^2-Z^2.
+\]
+For complex Hermitian matrices,
+\[
+\dim_{\R}\Herm=4,
+\qquad
+\det H=T^2-X^2-Y^2-Z^2.
+\]
+Hence the imaginary part of the complex off-diagonal coordinate supplies exactly one additional real direction in this mechanism.  This does not prove that complex numbers are the unique possible mathematical origin of a $(1,3)$ quadratic form.
+
+\section{Central complex structure inside the chosen algebra}
+
+Task~6 proves that the center of $M_2(\C)$ consists exactly of scalar matrices:
+\begin{equation}
+\boxed{
+Z(M_2(\C))=\{\lambda I:\lambda\in\C\}.
+}
+\label{eq:center}
+\end{equation}
+Among central elements, the square roots of $-I$ are precisely
+\begin{equation}
+\boxed{J=\pm iI.}
+\label{eq:centralJ}
+\end{equation}
+The Lean theorems are \nolinkurl{Carrier.center_eq_complexScalars} and \nolinkurl{Carrier.central_sq_eq_neg_one}.
+
+\begin{boundary}[No derivation of complex scalars]
+Equation \eqref{eq:centralJ} is a rigidity theorem \emph{inside an already complex matrix algebra}.  It does not derive the complex scalar field from a prior real theory.  It only shows that the central complex orientation of the chosen algebra is unique up to conjugation.
+\end{boundary}
+
+\section{Version-6 formal conclusion}
+
+The integrated theorem \nolinkurl{Task6.dependency_theorem} deliberately keeps two chains separate so that the matrix-unit equivalence is not mistaken for a premise of the canonical-carrier/action chain.
+
+\begin{theorem}[Version-6 formal conclusion]
+The Task-6 artifact proves the following.
+\begin{enumerate}[label=(\roman*)]
+\item Once $(M_2(\C),\dagger)$ is fixed, $\Herm$ is its canonical self-adjoint fixed-point real form, and every complex matrix decomposes uniquely as $H+iK$ with $H,K\in\Herm$.
+\item $GL(2,\C)$ is the unit group of the ambient matrix algebra.
+\item The positive-semidefinite cone is intrinsic and, under the verified coordinate equivalence, equals the future causal cone; positive definiteness equals the future timelike cone.
+\item For Lorentz-form-preserving maps, $L_{00}>0$ is equivalent to preservation of that future cone.
+\item The intrinsic orientation-preserving determinant-and-cone automorphism group satisfies
+\[
+\Gdet/\Uscalar\cong\DCA\cong\SOplus.
+\]
+\item Within invertible two-sided actions $H\mapsto AHR(A)$, preservation of self-adjointness, determinant, and the positive cone forces
+\[
+R(A)=A^\dagger.
+\]
+\item The determinant polarizes to the Minkowski bilinear form, and every bilinear form invariant under the derived $SO^+(1,3)$ representation is a real scalar multiple of it.
+\item Two complementary nonzero self-adjoint idempotents plus one normalized complex cross-unit generate a $*$-algebra isomorphic to $M_2(\C)$.
+\item This matrix-unit presentation is equivalent to, not strictly weaker than, the concrete matrix carrier.
+\item Its self-adjoint part has the unique form \eqref{eq:selfadjointMU} and norm \eqref{eq:normMU}; the $z=0$ restriction is exactly the prior split $1+1$ carrier.
+\end{enumerate}
+\end{theorem}
+
+\section{Assumption and proof-boundary ledger}
+\label{sec:ledger}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.29\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth}}
+\toprule
+Structure or claim & Status in Version 6 & Exact reason \\
+\midrule
+\endfirsthead
+\toprule
+Structure or claim & Status in Version 6 & Exact reason \\
+\midrule
+\endhead
+$\Herm$ & \shortstack[l]{\texttt{CANONICAL\_FROM}\\\texttt{PREVIOUS\_DATA}} & Fixed-point real form of $\dagger$; \nolinkurl{Carrier.selfAdjoint_eq_Herm}.\\
+$M_2(\C)=\Herm\oplus i\Herm$ over $\R$ & \texttt{DERIVED} & Unique Hermitian/anti-Hermitian decomposition.\\
+$GL(2,\C)$ & \shortstack[l]{\texttt{CANONICAL\_FROM}\\\texttt{PREVIOUS\_DATA}} & Unit group $M_2(\C)^\times$.\\
+$\dagger$ & \texttt{PRIMITIVE}; mutually reconstructible from real form & Unique conjugate-linear map fixing the Hermitian real form, but neither side is derived from no prior datum.\\
+Positive cone $\PSD$ & \shortstack[l]{\texttt{CANONICAL\_FROM}\\\texttt{PREVIOUS\_DATA}} & Intrinsic matrix order once the $*$-algebra is fixed.\\
+$\PSD=$ future cone & \texttt{DERIVED} & \nolinkurl{Carrier.psd_iff_futureCone}.\\
+$L_{00}>0$ & \shortstack[l]{\texttt{EQUIVALENT}\\\texttt{REFORMULATION}} & Equivalent to future-cone preservation for Lorentz maps.\\
+$H\mapsto AHA^\dagger$ & \shortstack[l]{\texttt{CONDITIONALLY}\\\texttt{UNIQUE}} & Forced within invertible two-sided actions by self-adjointness, determinant, and cone preservation.\\
+Universal uniqueness of congruence & \texttt{NOT\_DERIVED} & No statement beyond the explicitly delimited action class.\\
+$\DCA$ & Intrinsically defined & Real-linear carrier automorphisms preserving determinant, PSD cone, orientation.\\
+$\Gdet/\Uscalar\cong\DCA$ & \texttt{DERIVED} & Direct quotient action; kernel and surjectivity proved.\\
+$\DCA\cong\SOplus$ & \texttt{DERIVED} & Independent coordinate transport to the previously defined Lorentz group.\\
+Jordan product identities & \texttt{DERIVED} & Closure, commutativity, unit, Jordan identity proved; no typeclass instance claimed.\\
+Minkowski form from determinant polarization & \texttt{DERIVED} & Equation \eqref{eq:minkbilin}.\\
+Invariant bilinear-form uniqueness & \shortstack[l]{\texttt{CONDITIONALLY}\\\texttt{UNIQUE}} / rigidity & Unique up to scale for derived group; not an origin theorem.\\
+Matrix-unit presentation & \shortstack[l]{\texttt{EQUIVALENT}\\\texttt{REFORMULATION}} & Forward generated-subalgebra equivalence plus concrete converse witness.\\
+Whole $B\cong M_2(\C)$ & \shortstack[l]{\texttt{DERIVED UNDER}\\\texttt{GENERATION}} & Explicit generation hypothesis required.\\
+Noncommutativity & \texttt{DERIVED} for reconstructed algebra & Cross-unit gives $pe\ne ep$; universal necessity remains open.\\
+Complex scalars & \texttt{NOT\_DERIVED} & Center rigidity is internal to already complex algebra.\\
+Determinant/quadratic norm & \texttt{PRIMITIVE} as selected quantity & Rigidity theorem is circular as an origin argument.\\
+Physical interpretation & Outside scope & No ontology assigned to carrier, coordinates, cones, sectors, or group elements.\\
+\bottomrule
+\end{longtable}
+
+\section{What actually changed from Version 5}
+
+The Version-5 open program N6.1--N6.6 is now largely closed:
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.15\textwidth} X X}
+\toprule
+Former obligation & Task-6 result & Status change \\
+\midrule
+N6.1 Hermitian carrier & Fixed-point real form; unique $H+iK$ decomposition & chosen $\to$ canonical \\
+N6.2 future orientation & PSD cone $\leftrightarrow$ future cone; $L_{00}>0$ $\leftrightarrow$ cone preservation & coordinate choice $\to$ intrinsic equivalence \\
+N6.3 congruence action & $R=rA^\dagger\to r=\pm1\to r=1$ & chosen $\to$ conditionally unique \\
+N6.4 invariant form & unique up to real scale & open $\to$ rigidity theorem, not origin \\
+N6.5 matrix carrier & matrix-unit reconstruction and converse witness & open $\to$ equivalent presentation \\
+N6.6 residual primitives & six items isolated & conjectural ledger $\to$ explicit boundary \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Two optional Task-6 obligations remain deliberately unformalized: the tensor-product complexification
+\[
+\Herm\otimes_{\R}\C\cong M_2(\C)
+\]
+and the rank-one characterization of the nonzero null boundary of the PSD cone.  Neither is used in the main dependency chain.
+
+\section{Formal theorem map}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.54\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth}}
+\toprule
+Lean theorem / definition & Mathematical role \\
+\midrule
+\endfirsthead
+\toprule
+Lean theorem / definition & Mathematical role \\
+\midrule
+\endhead
+\nolinkurl{Carrier.selfAdjoint_eq_Herm} & Hermitian carrier is the fixed-point real form.\\
+\nolinkurl{Carrier.hermitian_decomposition} & Existence of $X=H+iK$.\\
+\nolinkurl{Carrier.hermitian_decomposition_unique} & Uniqueness of the decomposition.\\
+\nolinkurl{Carrier.decompEquiv} & $M_2(\C)\simeq_{\R}\Herm\times\Herm$.\\
+\nolinkurl{Carrier.star_unique_from_realForm} & Involution recovered from the fixed real form.\\
+\nolinkurl{Carrier.GL_eq_units} & $GL_2(\C)=M_2(\C)^\times$.\\
+\nolinkurl{Carrier.psd_congruence_iff} & PSD cone preserved exactly by invertible congruence.\\
+\nolinkurl{Carrier.posDef_congruence_iff} & Positive-definite cone preserved exactly.\\
+\nolinkurl{Carrier.psd_iff_futureCone} & PSD cone equals the future causal cone.\\
+\nolinkurl{Carrier.posDef_iff_futureTimelike} & PD cone equals the future timelike cone.\\
+\nolinkurl{Carrier.orthochronous_iff_preserves_futureCone} & $L_{00}>0$ iff future-cone preservation.\\
+\nolinkurl{Carrier.DetConeAut} & Intrinsic determinant/cone/orientation automorphism group.\\
+\nolinkurl{Carrier.detConeAut_mulEquiv_SO13Plus} & $\DCA\cong SO^+(1,3)$.\\
+\nolinkurl{Carrier.effectiveCongruence_mulEquiv_detConeAut} & $\Gdet/\Uscalar\cong\DCA$ directly.\\
+\nolinkurl{Action.twoSided_hermitian_forces_star_rightFactor} & Hermiticity forces $R=rA^\dagger$.\\
+\nolinkurl{Action.twoSided_action_scalar_character} & Group law makes $r$ multiplicative.\\
+\nolinkurl{Action.det_preservation_forces_sign} & Determinant forces $r^2=1$.\\
+\nolinkurl{Action.psd_preservation_forces_positive_sign} & PSD cone forces $r=1$.\\
+\nolinkurl{Action.congruence_unique_among_twoSided_det_cone_actions} & Conditional action uniqueness.\\
+\nolinkurl{Carrier.jordan_identity} & Jordan identity for the symmetrized product.\\
+\nolinkurl{Carrier.cayleyHamilton_selfAdjoint} & Rank-two Cayley--Hamilton identity.\\
+\nolinkurl{Carrier.det_polarization} & Determinant polarization.\\
+\nolinkurl{Carrier.invariant_bilinear_unique_up_to_scale} & Invariant bilinear form rigid up to scale.\\
+\nolinkurl{MatrixUnits.Data.matrixUnit_relations} & Full abstract matrix-unit multiplication table.\\
+\nolinkurl{MatrixUnits.Data.linearIndependent} & $p,e,e^\dagger,q$ linearly independent.\\
+\nolinkurl{MatrixUnits.Data.generatedSubalg_algEquiv_matrix} & Generated algebra is a copy of $M_2(\C)$.\\
+\nolinkurl{MatrixUnits.Data.algEquivOfGenerates} & Whole ambient algebra under generation hypothesis.\\
+\nolinkurl{MatrixUnits.matrixData} & Concrete converse matrix-unit witness.\\
+\nolinkurl{MatrixUnits.Data.hermitian_coordinates} & Exact self-adjoint coordinate condition.\\
+\nolinkurl{MatrixUnits.norm_eq_ad_sub_normSq} & Quadratic norm $ad-|z|^2$.\\
+\nolinkurl{MatrixUnits.norm_minkowski_coords} & Norm equals the $(1,3)$ Minkowski form.\\
+\nolinkurl{MatrixUnits.Data.eps_sq} & Split generator $\varepsilon^2=1$ in diagonal restriction.\\
+\nolinkurl{Carrier.realSym2_det_signature} & Real symmetric $2\times2$ determinant has $(1,2)$ form.\\
+\nolinkurl{Carrier.complexHerm2_det_signature} & Complex Hermitian $2\times2$ determinant has $(1,3)$ form.\\
+\nolinkurl{Carrier.center_eq_complexScalars} & Center consists of complex scalar matrices.\\
+\nolinkurl{Carrier.central_sq_eq_neg_one} & Central square roots of $-I$ are $\pm iI$.\\
+\nolinkurl{Task6.dependency_theorem} & Integrated dependency statement with the two chains kept separate.\\
+\bottomrule
+\end{longtable}
+
+\section{What remains genuinely primitive or unresolved}
+
+After Task~6, the following items are not derived by the formal chain:
+\begin{enumerate}[label=(R\arabic*)]
+\item \textbf{Complex scalar structure.}  Task~6 proves its internal central rigidity once $M_2(\C)$ is already present, not its origin.
+\item \textbf{Associative unital ambient algebra.}  Matrix multiplication remains part of the chosen algebraic environment.
+\item \textbf{$*$-structure or equivalent self-adjoint real-form data.}  These determine one another under the stated conjugate-linearity convention, but neither is derived from structure that contains neither.
+\item \textbf{Two complementary nonzero self-adjoint sectors.}  Their existence is assumed in the matrix-unit reconstruction.
+\item \textbf{A normalized nonzero cross-sector.}  The relations $ee^\dagger=p$ and $e^\dagger e=q$ are strong matrix-unit information.
+\item \textbf{The decision to privilege the determinant/quadratic norm.}  Its later group-theoretic rigidity does not remove its earlier use in defining the preserving group.
+\end{enumerate}
+
+Two important universal statements also remain unproved:
+\begin{itemize}
+\item Task~6 does not prove that every possible $3+1$ Lorentz realization must be noncommutative.
+\item Task~6 does not prove that complex numbers are the unique possible mathematical source of a quadratic form of signature $(1,3)$.
+\end{itemize}
+
+\begin{boundary}[Meaning of ``canonical'' and ``intrinsic'' in Version 6]
+``Canonical'' always means determined by data already fixed earlier in the same dependency chain.  ``Intrinsic'' means definable from the carrier structures without using an external coordinate identification.  Neither word means ``derived from no assumptions''.
+\end{boundary}
+
+\section{Next proof program}
+\label{sec:next}
+
+The next program should attack only the surviving primitives and should avoid using $SO^+(1,3)$ as an upstream selection criterion.  None of the following statements is counted as proved by Task~6.
+
+\subsection{N7.1: obtain the quadratic norm noncircularly from the Jordan carrier}
+Task~6 already proves the Jordan product \eqref{eq:jordan}, the rank-two Cayley--Hamilton identity \eqref{eq:CH}, and the adjugate relation \eqref{eq:sharp}.  A natural next test is whether trace and determinant can be characterized from the unital Jordan structure itself rather than selected in advance.
+
+One concrete route is to define a Jordan trace from the real-linear multiplication operator
+\[
+L_H:K\mapsto H\circ K
+\]
+and test whether an appropriately normalized operator trace satisfies
+\[
+\operatorname{Tr}_J(H)=\tr H.
+\]
+Then define a quadratic norm from the rank-two characteristic identity, for example through the candidate relation
+\[
+N_J(H)=\frac12\left(\operatorname{Tr}_J(H)^2-\operatorname{Tr}_J(H\circ H)\right),
+\]
+and prove or falsify
+\[
+N_J(H)=\det H.
+\]
+If successful without using the Lorentz group or determinant upstream, this would be a genuine reduction of item (R6).  If the definition merely re-encodes matrix trace/determinant, it must be classified as an equivalent reformulation.
+
+\subsection{N7.2: derive the positive cone from Jordan squares}
+Test whether
+\[
+\PSD=\{K\circ K:K\in\Asa\}
+\]
+for the rank-two Hermitian Jordan carrier, with the positive-definite cone characterized by invertible Jordan squares.  If true and formalized without invoking the existing matrix-order definition, this would make the cone canonical already from the Jordan product and unit.
+
+A failure must identify the exact missing closure or square-root hypothesis.  No spectral theorem may be used without its assumptions being made explicit.
+
+\subsection{N7.3: weaken the normalized cross-unit assumptions}
+The current reconstruction assumes the full normalization
+\[
+ee^\dagger=p,
+\qquad
+e^\dagger e=q.
+\]
+This is essentially matrix-unit data.  Replace it, if possible, by weaker hypotheses such as:
+\begin{itemize}
+\item complementary self-adjoint sectors $p,q$;
+\item one nonzero cross element $e\in pBq$;
+\item one-dimensional or minimal corner conditions on $pBp$, $qBq$, and $pBq$;
+\item a positivity/nondegeneracy condition sufficient to normalize $e$.
+\end{itemize}
+Then determine whether the matrix-unit normalization can be \emph{derived} by rescaling rather than assumed.  Explicit counterexamples are required for every claimed necessary corner hypothesis.
+
+\subsection{N7.4: forget the complex scalar structure and recover it from a real center}
+Regard the established matrix algebra only as a real associative algebra with involution and determine whether its center can be characterized as a two-dimensional real algebra carrying exactly two central orientations $J$ with
+\[
+J^2=-I.
+\]
+If a complex scalar action can then be reconstructed from the choice of one orientation $J$, classify precisely what has been reduced: the scalar field may become a derived structure on a chosen real algebra, while the choice $J\leftrightarrow -J$ remains.
+
+This program must not assume the complex scalar multiplication in the statements that claim to reconstruct it.
+
+\subsection{N7.5: reconstruct the associative envelope from self-adjoint data}
+Test whether the self-adjoint Jordan carrier together with its unit and an explicitly minimal additional orientation/commutator datum determines the ambient associative $*$-algebra up to equivalence.  A possible target is a formal universal-envelope statement.  This is deliberately stronger than the current matrix-unit equivalence and may fail; if so, the failure should identify the precise missing information required to recover the antisymmetric part of multiplication.
+
+\subsection{N7.6: close the residual-primitive ledger}
+After N7.1--N7.5, rebuild the ledger using only
+\begin{center}
+\small
+\begin{tabular}{lll}
+\texttt{PRIMITIVE} & \texttt{DERIVED} & \texttt{OPEN} \\
+\texttt{CANONICAL FROM PREVIOUS DATA} & \texttt{EQUIVALENT REFORMULATION} & \texttt{CONDITIONALLY UNIQUE}
+\end{tabular}
+\end{center}
+The purpose is not to force the list of primitives to become empty.  The purpose is to make every surviving item explicit and to stop whenever further ``reduction'' would only rename the same information.
+
+\begin{boundary}[Status of N7.1--N7.6]
+No theorem in Task~6 establishes any N7 obligation.  In particular, Version~6 does not claim that the determinant follows from the Jordan structure, that the PSD cone is already the set of Jordan squares, that normalized matrix units follow from weaker cross-sector data, that complex scalars have been reconstructed from a real algebra, or that the associative envelope is determined by the Jordan carrier alone.
+\end{boundary}
+
+\section{Conclusion}
+
+Version~6 sharpens the logical boundary of the Hermitian Lorentz construction without claiming a new Lorentz formalism.  After fixing the complex matrix $*$-algebra $(M_2(\C),\dagger)$, several structures previously listed separately are now proved canonical: the Hermitian fixed-point carrier, its Hermitian/anti-Hermitian decomposition, the unit group, and the positive cone.  The latter is exactly the future causal cone under the already verified coordinate equivalence, and the time-orientation condition becomes cone preservation rather than a distinguished matrix-entry condition.
+
+The action audit also closes a genuine question.  Within invertible two-sided algebraic actions, self-adjointness preservation leaves only a real scalar multiple of the adjoint on the right; determinant preservation reduces that scalar to a sign, and positive-cone preservation removes the negative sign.  Hence the standard action
+\[
+H\mapsto AHA^\dagger
+\]
+is conditionally forced in that class.  The corresponding effective transformation group is not merely represented as Lorentzian but is directly identified with the intrinsic determinant/cone/orientation automorphism group of the carrier:
+\[
+\boxed{
+\Gdet/\Uscalar
+\cong
+\DCA
+\cong
+\SOplus.
+}
+\]
+
+The independent matrix-unit chain exposes a compact local presentation of the ambient matrix algebra.  Two complementary self-adjoint sectors plus one normalized cross-unit reconstruct a generated copy of $M_2(\C)$ and its self-adjoint norm $ad-|z|^2$, with the earlier $1+1$ split structure as the exact diagonal restriction.  Because the converse matrix witness is also proved, this is an equivalent presentation rather than a deeper derivation.
+
+The remaining difficulty is therefore concentrated rather than removed: complex scalar structure, associative ambient multiplication, the $*$-/real-form datum, the existence and normalization of sector/cross-sector data, and the noncircular status of the determinant.  Those are the correct targets for the next formal audit.
+
+\section*{Acknowledgements}
+The editor thanks Thomas Klimpel (``Jakito'') for discussions that sharpened the distinction between resolving a mathematical difficulty and relocating it into an earlier assumption.  That methodological distinction motivates the explicit status ledger and the separation of canonical constructions, conditional uniqueness results, and equivalent reconstructions in this sequence of formal notes.
+
+\printbibliography
+
+\end{document}

@@ -1,0 +1,937 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=26mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\addbibresource{references.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\newtheorem{obligation}{Next proof obligation}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Herm}{\operatorname{Herm}_2(\C)}
+\newcommand{\Mtwo}{M_2(\C)}
+\newcommand{\SLtwo}{SL(2,\C)}
+\newcommand{\GLtwo}{GL(2,\C)}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\SOone}{SO_0(1,1)}
+\newcommand{\Gdet}{G_{\det}}
+\newcommand{\Uscalar}{U(1)_{\mathrm{scalar}}}
+\newcommand{\dagg}{\dagger}
+\newcommand{\kerop}{\operatorname{ker}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\im}{\operatorname{im}}
+
+\title{\textbf{Intrinsic Determinant-Preserving Hermitian Congruences and the Lorentz Group}\\[0.45em]
+\large Exact phase kernel, normalized $SL(2,\C)$ representatives, quotient identification, and proof boundaries\\[0.35em]
+\normalsize Version 5}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{28 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This note sharpens the previously verified Hermitian $2\times2$ realization of the proper orthochronous $3+1$ Lorentz group.  Version~4 chose $SL(2,\C)$ as the determinant-one acting group.  The present version removes that choice from the primitive layer.  Starting instead from the chosen Hermitian carrier
+\[
+\Herm\subset\Mtwo
+\]
+and the chosen congruence action of the full invertible matrix group
+\[
+H\longmapsto AHA^\dagger,\qquad A\in\GLtwo,
+\]
+define intrinsically
+\[
+\Gdet:=\left\{A\in\GLtwo:\det(AHA^\dagger)=\det H\text{ for every }H\in\Herm\right\}.
+\]
+The formal development proves
+\[
+\boxed{A\in\Gdet\iff |\det A|=1,}
+\]
+and, more strongly, that testing the single Hermitian matrix $H=I$ already characterizes this group.  The determinant-one subgroup is proper:
+\[
+\SLtwo<\Gdet.
+\]
+The exact kernel of the congruence representation is derived from the action itself and is the central scalar unit circle
+\[
+\boxed{\ker\rho=\Uscalar=\{\lambda I:|\lambda|=1\}.}
+\]
+Every $A\in\Gdet$ admits an $SL(2,\C)$ representative with exactly the same action; the normalization is noncanonical and unique only up to sign.  Consequently
+\[
+\Gdet=\Uscalar\cdot\SLtwo,
+\qquad
+\Uscalar\cap\SLtwo=\{\pm I\},
+\]
+and Lean constructs genuine group equivalences
+\[
+\boxed{
+\Gdet/\Uscalar
+\;\cong\;
+\SLtwo/\{\pm I\}
+\;\cong\;
+\SOplus.
+}
+\]
+The target $\SOplus$ is the independently defined group from Version~4, not the image of the congruence representation.  The earlier split $1+1$ diagonal restriction remains unchanged and depends only on the same scalar-phase class.
+
+The proof boundary is explicit.  The note does not derive the choice of $\Mtwo$, the complex $*$-structure, the Hermitian real carrier, or the form of the congruence action $H\mapsto AHA^\dagger$.  It also does not formalize a canonical gauge fixing or the optional quotient presentation $\Gdet\cong(U(1)\times SL(2,\C))/\mathbb Z_2$.  The next proof program is therefore to determine which of the remaining carrier and action choices are canonical, reconstructible, or conditionally forced.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz group; Hermitian matrices; determinant-preserving congruence; $GL(2,\C)$; $SL(2,\C)$; phase kernel; quotient group; split-complex algebra; formal verification; Lean~4.
+
+\section{Question, method, and formal status}
+
+The question is deliberately conditional:
+\begin{quote}
+Given the chosen Hermitian $2\times2$ complex-matrix carrier and the chosen congruence action of invertible complex matrices, what is the \emph{full} determinant-preserving acting group, what part of it acts trivially, and what is the resulting effective transformation group?
+\end{quote}
+
+This is not a foundational explanation of why the carrier or action should be selected.  The methodological rule is an explicit conservation of difficulty: an assumption is not counted as derived when it is merely rewritten in an equivalent form, while a structure is counted as derived only when it follows from logically prior data without being encoded into a definition.
+
+The formal artifact for the new results is the Aristotle Task-5 package \cite{AristotleTask5_2026}.  Its report states that `lake build` succeeds under Lean~4.28.0 with mathlib revision
+\nolinkurl{8f9d9cff6bd728b17a24e163c9402775d9e6a365}; no \texttt{sorry}, \texttt{admit}, or project-specific \texttt{axiom} declarations occur.  For the central Task-5 theorems, the artifact reports exactly the standard Lean dependencies
+\[
+\texttt{propext},\qquad \texttt{Classical.choice},\qquad \texttt{Quot.sound}.
+\]
+The source statements and the critical proof paths were independently inspected for this version.  A separate local kernel rebuild remains a reproducibility check, not an additional mathematical premise.
+
+\section{Prior verified foundation}
+
+The present note retains the complete Version~4 foundation.  The standard Hermitian coordinate map
+\begin{equation}
+H(T,X,Y,Z)=
+\begin{pmatrix}
+T+Z & X-iY\\
+X+iY & T-Z
+\end{pmatrix}
+\label{eq:Hcoords}
+\end{equation}
+is a real-linear equivalence
+\[
+\R^4\simeq_{\R}\Herm,
+\]
+and its determinant is
+\begin{equation}
+\det H(T,X,Y,Z)=T^2-X^2-Y^2-Z^2.
+\label{eq:minkdet}
+\end{equation}
+The proper orthochronous Lorentz target was defined independently as the real matrix group satisfying
+\[
+L^T J_{1,3}L=J_{1,3},\qquad \det L=1,\qquad L_{00}>0,
+\]
+with
+\[
+J_{1,3}=\diag(1,-1,-1,-1).
+\]
+Task~4 proved that the $SL(2,\C)$ action
+\[
+H\longmapsto AHA^\dagger
+\]
+induces a surjective homomorphism to this independently defined group with kernel $\{\pm I\}$, hence
+\begin{equation}
+\boxed{\SLtwo/\{\pm I\}\cong\SOplus.}
+\label{eq:task4cover}
+\end{equation}
+It also proved that the earlier split $1+1$ construction is the exact diagonal/longitudinal restriction.  These results are inherited unchanged from the Task-4 artifact \cite{AristotleTask4_2026}.
+
+The Hermitian/spinor realization itself is standard mathematics; see, for example, Penrose and Rindler \cite{PenroseRindler1984} and Naber \cite{Naber2012}.  The purpose here is not to claim novelty for that representation, but to audit the exact logical status of the acting group and its kernel.
+
+\section{What remains chosen at the start of Version 5}
+\label{sec:chosen}
+
+At the beginning of the Task-5 argument the following remain chosen:
+\begin{enumerate}[label=(C\arabic*)]
+\item the ambient complex matrix algebra
+\[
+\Mtwo=\operatorname{Matrix}(\operatorname{Fin}2)(\operatorname{Fin}2)\C;
+\]
+\item conjugate transpose $A\mapsto A^\dagger$;
+\item the Hermitian real carrier
+\[
+\Herm=\{H\in\Mtwo:H^\dagger=H\};
+\]
+\item the ambient invertible group
+\[
+\GLtwo;
+\]
+\item the congruence action
+\begin{equation}
+\rho_A(H):=AHA^\dagger.
+\label{eq:congruence}
+\end{equation}
+\end{enumerate}
+Mathlib represents the general linear group as the units of the matrix ring, and supplies the unit circle and the conjugate-transpose determinant identity used below \cite{MathlibGL2026,MathlibCircle2026,MathlibDet2026}.
+
+\begin{boundary}[Version-5 primitive boundary]
+$SL(2,\C)$ is \emph{not} primitive in Version~5.  However, neither the Hermitian carrier nor the congruence action is yet derived.  Every result below is conditional on \eqref{eq:congruence} and the chosen carrier.
+\end{boundary}
+
+\section{The general determinant transformation law}
+\label{sec:detlaw}
+
+For arbitrary complex $2\times2$ matrices $A$ and $H$,
+\begin{align}
+\det(AHA^\dagger)
+&=\det A\,\det H\,\det(A^\dagger)\\
+&=\det A\,\overline{\det A}\,\det H.
+\end{align}
+Since
+\[
+\det A\,\overline{\det A}=|\det A|^2,
+\]
+one obtains
+\begin{equation}
+\boxed{
+\det(AHA^\dagger)=|\det A|^2\det H.
+}
+\label{eq:dettransform}
+\end{equation}
+The exact Lean statements are
+\begin{center}
+\nolinkurl{SpinLorentz.det_congruence_conj},\quad
+\nolinkurl{SpinLorentz.det_congruence},\quad
+\nolinkurl{SpinLorentz.det_congruence_norm}.
+\end{center}
+The proof uses the general theorem
+\[
+\det(A^\dagger)=\overline{\det A},
+\]
+not the false unrestricted identity $\det(A^\dagger)=\det A$.
+
+\begin{boundary}[No preserving-group assumption]
+Equation \eqref{eq:dettransform} is proved before any restriction $|\det A|=1$ or $\det A=1$ is imposed.  It is therefore available to characterize the preserving group rather than being a consequence of that characterization.
+\end{boundary}
+
+\section{Intrinsic definition and exact characterization of the preserving group}
+
+Define the subgroup by the action property itself:
+\begin{equation}
+\boxed{
+\Gdet:=
+\left\{
+A\in\GLtwo:
+\forall H\in\Herm,\;
+\det(AHA^\dagger)=\det H
+\right\}.
+}
+\label{eq:Gdetdef}
+\end{equation}
+In Lean this is \nolinkurl{SpinLorentz.DetPreservingCongruence}.  The definition contains neither $SL(2,\C)$ nor a norm condition on $\det A$.
+
+\begin{theorem}[Exact characterization]
+For every $A\in\GLtwo$,
+\begin{equation}
+\boxed{
+A\in\Gdet
+\iff
+|\det A|=1.
+}
+\label{eq:Gdetchar}
+\end{equation}
+\end{theorem}
+
+The forward implication is particularly economical.  Apply the defining preservation property only to the Hermitian identity matrix.  Then
+\[
+\det(AA^\dagger)=1.
+\]
+By \eqref{eq:dettransform},
+\[
+|\det A|^2=1.
+\]
+Since $|\det A|\ge0$, one obtains $|\det A|=1$.  Conversely, $|\det A|=1$ inserted into \eqref{eq:dettransform} gives preservation for every Hermitian $H$.
+
+This is formalized by \nolinkurl{SpinLorentz.mem_detPreserving_iff_norm_det_eq_one}.
+
+A second theorem sharpens the quantification further:
+\begin{equation}
+\boxed{
+A\in\Gdet
+\iff
+\det(AA^\dagger)=1
+\iff
+|\det A|=1.
+}
+\label{eq:identitytest}
+\end{equation}
+The Lean statement \nolinkurl{SpinLorentz.mem_detPreserving_iff_det_mul_conjTranspose} proves that the single test $H=I$ already characterizes the full determinant-preserving congruence group.
+
+\begin{boundary}[Scope of the one-matrix test]
+Equation \eqref{eq:identitytest} is specific to the chosen congruence action and the determinant transformation law \eqref{eq:dettransform}.  It is not a general theorem that testing one state determines arbitrary invariant-preserving actions.
+\end{boundary}
+
+\section{\texorpdfstring{$SL(2,\C)$}{SL(2,C)} is a strict representative subgroup}
+
+If $B\in\SLtwo$, then
+\[
+\det B=1
+\]
+and therefore
+\[
+|\det B|=1.
+\]
+Hence
+\[
+\SLtwo\le\Gdet.
+\]
+The inclusion is strict.  The explicit witness used in Lean is
+\[
+A_i=
+\begin{pmatrix}
+i&0\\0&1
+\end{pmatrix}.
+\]
+It satisfies
+\[
+\det A_i=i,
+\qquad
+|\det A_i|=1,
+\qquad
+\det A_i\ne1.
+\]
+Thus
+\begin{equation}
+\boxed{\SLtwo<\Gdet.}
+\label{eq:strict}
+\end{equation}
+The formal statements are \nolinkurl{SpinLorentz.SL_le_detPreserving} and \nolinkurl{SpinLorentz.SL_lt_detPreserving}, with the witness established by \nolinkurl{diagI_mem_detPreserving} and \nolinkurl{diagI_not_mem_SLimage}.
+
+\begin{proposition}[Correct status of determinant one]
+The condition
+\[
+\det A=1
+\]
+is sufficient but not necessary for determinant-preserving Hermitian congruence.  The exact condition is
+\[
+|\det A|=1.
+\]
+\end{proposition}
+
+This is the first substantive reclassification relative to Version~4: determinant one is a normalization of representatives, not the defining Lorentz-preserving condition.
+
+\section{The scalar unit circle is invisible to the action}
+
+Let
+\[
+\Uscalar
+:=
+\{\lambda I:\lambda\in\C,\;|\lambda|=1\}.
+\]
+For any unit complex scalar,
+\begin{align}
+(\lambda I)H(\lambda I)^\dagger
+&=\lambda\overline\lambda\,H\\
+&=H.
+\end{align}
+Hence
+\[
+\Uscalar\subseteq\kerop\rho.
+\]
+Task~5 constructs this subgroup using Mathlib's unit circle and proves it central in $\Gdet$.
+
+However, containment is not the central result.  The difficult direction is that there are no additional invisible transformations.
+
+\section{Exact kernel: trivial action forces a scalar unit phase}
+\label{sec:kernel}
+
+Assume
+\begin{equation}
+AHA^\dagger=H
+\qquad\text{for every Hermitian }H.
+\label{eq:trivialaction}
+\end{equation}
+At $H=I$,
+\[
+AA^\dagger=I.
+\]
+Since $A$ is invertible,
+\[
+A^\dagger A=I.
+\]
+Multiplying \eqref{eq:trivialaction} appropriately yields
+\[
+AH=HA
+\qquad\text{for every Hermitian }H.
+\]
+It is enough to use two Hermitian Pauli matrices.  Commutation with
+\[
+\sigma_3=
+\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+\]
+forces the off-diagonal entries of $A$ to vanish.  Commutation with
+\[
+\sigma_1=
+\begin{pmatrix}0&1\\1&0\end{pmatrix}
+\]
+then forces the two diagonal entries to agree.  Thus
+\[
+A=\lambda I.
+\]
+Finally $AA^\dagger=I$ gives
+\[
+|\lambda|=1.
+\]
+Therefore
+\begin{equation}
+\boxed{
+\kerop\rho=\Uscalar.
+}
+\label{eq:exactkernel}
+\end{equation}
+This is formalized independently of the older $SL(2,\C)$ kernel theorem by
+\begin{center}
+\nolinkurl{SpinLorentz.eq_scalar_of_congr_trivial},\quad
+\nolinkurl{SpinLorentz.trivial_action_iff_scalarCircleG},\quad
+\nolinkurl{SpinLorentz.detPreserving_rep_kernel}.
+\end{center}
+
+\begin{boundary}[Kernel direction]
+The scalar circle is not defined to be the kernel.  It is defined independently as scalar unit matrices and then proved to equal the kernel by the implication ``trivial action $\Rightarrow$ scalar unit matrix.''
+\end{boundary}
+
+\section{Phase normalization produces \texorpdfstring{$SL(2,\C)$}{SL(2,C)} representatives}
+\label{sec:normalization}
+
+Let $A\in\Gdet$.  By \eqref{eq:Gdetchar},
+\[
+|\det A|=1.
+\]
+To obtain determinant one, choose a unit complex scalar $\lambda$ satisfying
+\begin{equation}
+\lambda^2=(\det A)^{-1}.
+\label{eq:sqrtphase}
+\end{equation}
+Then for a $2\times2$ matrix
+\[
+\det(\lambda A)=\lambda^2\det A=1.
+\]
+Thus
+\[
+B:=\lambda A\in\SLtwo.
+\]
+Because $|\lambda|=1$,
+\begin{equation}
+\boxed{
+BHB^\dagger=AHA^\dagger
+\qquad\text{for every Hermitian }H.
+}
+\label{eq:sameaction}
+\end{equation}
+
+The existence of a unit square root on the circle is itself formalized rather than assumed:
+\[
+\forall z\in U(1)\;\exists\lambda\in U(1):\lambda^2=z.
+\]
+The relevant theorems are \nolinkurl{SpinLorentz.circle_exists_square_root}, \nolinkurl{Circle.exists_sq_eq}, and \nolinkurl{SpinLorentz.exists_SL_representative}.
+
+\begin{theorem}[Representative normalization]
+Every element of $\Gdet$ has an $SL(2,\C)$ representative inducing exactly the same congruence transformation.
+\end{theorem}
+
+This is the precise sense in which $SL(2,\C)$ is recovered rather than chosen at the effective level.
+
+\section{The normalization is exactly two-valued}
+
+Suppose both $\lambda A$ and $\mu A$ have determinant one.  Then
+\[
+\lambda^2\det A=1,
+\qquad
+\mu^2\det A=1,
+\]
+so
+\[
+\lambda^2=\mu^2.
+\]
+Over $\C$,
+\[
+(\lambda-\mu)(\lambda+\mu)=0,
+\]
+hence
+\begin{equation}
+\boxed{
+\lambda=\mu\quad\text{or}\quad\lambda=-\mu.
+}
+\label{eq:pmambiguity}
+\end{equation}
+Thus the normalized representatives are exactly
+\[
+B\quad\text{and}\quad -B.
+\]
+The formal theorems are \nolinkurl{SpinLorentz.SL_representative_ambiguity} and \nolinkurl{SpinLorentz.SL_representative_pm}.
+
+\begin{boundary}[No canonical gauge fixing]
+Task~5 proves existence and the exact $\pm$ ambiguity.  It does not construct or claim a canonical global representative, nor a group-homomorphic section from the effective quotient into $SL(2,\C)$.
+\end{boundary}
+
+\section{Product structure and intersection}
+
+Task~5 proves both a subgroup statement and a pointwise set-product statement.  At subgroup level,
+\[
+\Gdet=\Uscalar\vee\SLtwo,
+\]
+where $\vee$ denotes the subgroup generated by the two subgroups.  Separately, the stronger pointwise decomposition is proved:
+\begin{equation}
+\boxed{
+\Gdet=\Uscalar\cdot\SLtwo.
+}
+\label{eq:product}
+\end{equation}
+Every element therefore admits a factorization
+\[
+A=Bs
+\]
+with $B\in\SLtwo$ and $s\in\Uscalar$ (equivalently in the opposite order because the scalar circle is central).
+
+Their intersection is exactly
+\begin{equation}
+\boxed{
+\Uscalar\cap\SLtwo=\{\pm I\}.
+}
+\label{eq:intersection}
+\end{equation}
+Indeed, a scalar matrix $\lambda I$ lies in $SL(2,\C)$ precisely when
+\[
+\lambda^2=1.
+\]
+The formal statements are \nolinkurl{SpinLorentz.detPreserving_eq_scalarCircle_mul_SL}, \nolinkurl{SpinLorentz.detPreserving_set_eq_scalarCircle_mul_SL}, and \nolinkurl{SpinLorentz.scalarCircle_inter_SL}.
+
+\begin{boundary}[Optional quotient-product packaging]
+The relations \eqref{eq:product} and \eqref{eq:intersection} strongly suggest the familiar central-product presentation
+\[
+\Gdet\cong\bigl(U(1)\times SL(2,\C)\bigr)/\mathbb Z_2.
+\]
+Task~5 explicitly treated construction of that particular quotient packaging as optional, and it was \emph{not} formalized.  Version~5 therefore does not list that isomorphism as a Lean-verified result.
+\end{boundary}
+
+\section{The intrinsic effective group}
+\label{sec:effective}
+
+Since the scalar circle is exactly the kernel, the natural effective group is
+\[
+\Gdet/\Uscalar.
+\]
+Task~5 retains the independently defined $\SOplus$ from Task~4 and constructs a representation
+\[
+\rho_{\mathrm{eff}}:\Gdet\longrightarrow\SOplus.
+\]
+It proves this representation surjective.  Quotienting by the exact kernel therefore yields a genuine group equivalence
+\begin{equation}
+\boxed{
+\Gdet/\Uscalar\cong\SOplus.
+}
+\label{eq:GquotSO}
+\end{equation}
+In Lean this is the actual \texttt{MulEquiv}
+\[
+\texttt{SpinLorentz.detPreservingQuotient\_mulEquiv\_SO13Plus}.
+\]
+Its construction uses the quotient-by-kernel theorem together with the proved equality
+\[
+\ker\rho=\Uscalar.
+\]
+The Lorentz group is not redefined as a range or quotient.
+
+\section{Direct comparison with the \texorpdfstring{$SL(2,\C)$}{SL(2,C)} quotient}
+
+The inclusion
+\[
+\SLtwo\hookrightarrow\Gdet
+\]
+induces a quotient homomorphism
+\[
+\frac{\SLtwo}{\{\pm I\}}
+\longrightarrow
+\frac{\Gdet}{\Uscalar}.
+\]
+Task~5 proves this map injective and surjective directly:
+\begin{itemize}
+\item injectivity uses \eqref{eq:intersection};
+\item surjectivity uses phase normalization from \cref{sec:normalization}.
+\end{itemize}
+Hence
+\begin{equation}
+\boxed{
+\Gdet/\Uscalar
+\cong
+\SLtwo/\{\pm I\}.
+}
+\label{eq:quotcompare}
+\end{equation}
+The formal map and proofs are
+\begin{center}
+\nolinkurl{SpinLorentz.quotMap},\quad
+\nolinkurl{SpinLorentz.quotMap_injective},\quad
+\nolinkurl{SpinLorentz.quotMap_surjective},
+\end{center}
+followed by the actual \texttt{MulEquiv}
+\[
+\texttt{SpinLorentz.detPreservingQuotient\_mulEquiv\_SLQuotient}.
+\]
+This is stronger as a dependency audit than merely composing two independently known equivalences through $\SOplus$.
+
+Combining \eqref{eq:GquotSO}, \eqref{eq:quotcompare}, and the Task-4 result \eqref{eq:task4cover} gives the principal Version-5 identity:
+\begin{equation}
+\boxed{
+\Gdet/\Uscalar
+\;\cong\;
+\SLtwo/\{\pm I\}
+\;\cong\;
+\SOplus.
+}
+\label{eq:mainchain}
+\end{equation}
+
+\section{The diagonal \texorpdfstring{$1+1$}{1+1} restriction survives the larger quotient}
+
+For the axial representative
+\[
+A_\eta=
+\begin{pmatrix}
+e^{\eta/2}&0\\0&e^{-\eta/2}
+\end{pmatrix}
+\]
+and the diagonal Hermitian element
+\[
+D(u,v)=
+\begin{pmatrix}u&0\\0&v\end{pmatrix},
+\]
+Task~4 proved
+\[
+A_\eta D(u,v)A_\eta^\dagger
+=
+D(e^\eta u,e^{-\eta}v).
+\]
+Task~5 now proves that for every unit scalar $\lambda$,
+\begin{equation}
+(\lambda A_\eta)D(u,v)(\lambda A_\eta)^\dagger
+=
+A_\eta D(u,v)A_\eta^\dagger.
+\label{eq:phaseclass11}
+\end{equation}
+Hence the reciprocal split action
+\[
+u\mapsto e^\eta u,
+\qquad
+v\mapsto e^{-\eta}v
+\]
+depends only on the class in $\Gdet/\Uscalar$, not on a chosen phase representative.  The formal theorem is \nolinkurl{SpinLorentz.v4_action_depends_only_on_phase_class}.
+
+This preserves the exact earlier hierarchy:
+\[
+\text{split }1+1
+\hookrightarrow
+\text{Hermitian }3+1,
+\]
+while sharpening the acting-group level from a chosen $SL(2,\C)$ representative to an intrinsic phase quotient.
+
+\section{Necessity and obstruction tests}
+
+Task~5 does not rely only on the positive theorems.  It formalizes explicit negative controls.
+
+\subsection*{Determinant one is not necessary}
+The matrix $\diag(i,1)$ lies in $\Gdet$ but not in $SL(2,\C)$.
+
+\subsection*{Unit determinant modulus is necessary}
+For the invertible matrix $2I$,
+\[
+|\det(2I)|\ne1,
+\]
+and determinant preservation already fails at $H=I$.  This is formalized by \nolinkurl{SpinLorentz.twoGL_not_detPreserving}.
+
+\subsection*{Unit modulus is necessary for a trivial scalar action}
+If $|\lambda|\ne1$, then
+\[
+(\lambda I)I(\lambda I)^\dagger\ne I.
+\]
+This is \nolinkurl{SpinLorentz.scalar_nontrivial_of_norm_ne_one}.
+
+\subsection*{Non-scalar preserving elements are not in the kernel}
+An explicit determinant-preserving non-scalar element, represented by $\diag(2,1/2)$, moves the Hermitian projector $\diag(1,0)$.  This is formalized by \nolinkurl{SpinLorentz.exists_nonscalar_not_in_kernel}.
+
+These controls matter because they distinguish exact necessity from convenient normalization.
+
+\section{What Version 5 proves}
+
+The Task-5 dependency theorem \nolinkurl{SpinLorentz.group_dependency_theorem_v5} packages actual group objects and equivalences rather than detached scalar identities.  Its mathematical content is summarized by the following theorem.
+
+\begin{theorem}[Version-5 formal conclusion]
+For the chosen Hermitian $2\times2$ complex-matrix carrier and the chosen congruence action of $GL(2,\C)$:
+\begin{enumerate}[label=(\roman*)]
+\item
+\[
+\Gdet=\{A\in\GLtwo:|\det A|=1\};
+\]
+\item
+\[
+\ker\rho=\Uscalar,
+\]
+and $\Uscalar$ is central;
+\item
+\[
+\SLtwo<\Gdet;
+\]
+\item every $A\in\Gdet$ admits an $SL(2,\C)$ representative with identical action, unique up to multiplication by $-I$;
+\item
+\[
+\Gdet=\Uscalar\cdot\SLtwo;
+\]
+\item
+\[
+\Uscalar\cap\SLtwo=\{\pm I\};
+\]
+\item
+\[
+\Gdet/\Uscalar\cong\SOplus;
+\]
+\item
+\[
+\Gdet/\Uscalar\cong\SLtwo/\{\pm I\};
+\]
+\item the exact diagonal $1+1$ action depends only on the same scalar-phase class.
+\end{enumerate}
+\end{theorem}
+
+The theorem says something more precise than ``$SL(2,\C)$ covers the Lorentz group.''  It identifies the full determinant-preserving congruence group first, determines its complete invisible kernel, and only then recovers $SL(2,\C)$ as a normalized representative subgroup.
+
+\section{Assumption and proof-boundary ledger}
+\label{sec:ledger}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.39\textwidth}}
+\toprule
+Structure or claim & Status in Version 5 & Exact reason \\
+\midrule
+\endfirsthead
+\toprule
+Structure or claim & Status in Version 5 & Exact reason \\
+\midrule
+\endhead
+$M_2(\C)$ & Chosen & No prior theorem selects this ambient algebra.\\
+Complex conjugation / $\dagger$ & Chosen & Used to define Hermiticity and congruence; not derived here.\\
+$\Herm$ & Chosen in Task 5 & Treated as the carrier; its fixed-point canonicity is a next-step question.\\
+$GL(2,\C)$ & Chosen ambient acting candidates & The full invertible group is the starting acting domain in Task 5.\\
+$H\mapsto AHA^\dagger$ & Chosen & Central remaining action choice.\\
+$\Gdet$ & Intrinsically defined & Defined only by determinant preservation under the chosen action.\\
+$\Gdet=\{|\det A|=1\}$ & Derived & Theorem \nolinkurl{mem_detPreserving_iff_norm_det_eq_one}.\\
+Test only at $H=I$ & Derived equivalence & Theorem \nolinkurl{mem_detPreserving_iff_det_mul_conjTranspose}.\\
+$\SLtwo$ as preserving group & Too restrictive & Explicit witness $\diag(i,1)\in\Gdet\setminus\SLtwo$.\\
+$\SLtwo$ as representative subgroup & Derived role & Every $A\in\Gdet$ has an equal-action $SL$ representative.\\
+$\Uscalar$ & Independently defined subgroup & Scalar unit matrices; not defined as a kernel.\\
+$\ker\rho=\Uscalar$ & Derived & Trivial action forces scalar unit phase.\\
+Twofold $\pm I$ ambiguity & Derived & Equality of normalizing phase squares.\\
+$\Gdet=\Uscalar\cdot\SLtwo$ & Derived & Pointwise set-product theorem in addition to subgroup generation.\\
+$\Uscalar\cap\SLtwo=\{\pm I\}$ & Derived & Scalar determinant-one condition gives $\lambda^2=1$.\\
+$\Gdet/\Uscalar\cong\SOplus$ & Derived & Exact-kernel quotient plus surjectivity to independently defined target.\\
+$\Gdet/\Uscalar\cong\SLtwo/\{\pm I\}$ & Derived directly & Inclusion-induced quotient map proved bijective.\\
+$\Gdet\cong(U(1)\times SL_2)/\mathbb Z_2$ & Not formalized & Optional packaging omitted; product/intersection are proved.\\
+Canonical $SL$ representative & Not derived / not claimed & Square-root normalization has exact twofold ambiguity.\\
+Physical interpretation & Outside scope & No coordinate, phase, carrier, or group is assigned ontology.\\
+\bottomrule
+\end{longtable}
+
+\section{Version history as an assumption audit}
+
+The successive formal versions sharpen different logical levels:
+\begin{center}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.13\textwidth} X X}
+\toprule
+Version & Primitive emphasis & New derived content \\
+\midrule
+v1 & split generator and explicit boost & basic split/Lorentz formula witness \\
+v2 & complementary sectors & intrinsic norm-one boost action; carrier formulation later shown equivalent \\
+v3 & two-sector algebra & exact $U_1^+\cong SO_0(1,1)$ identification \\
+v4 & $\Herm$, $SL(2,\C)$, congruence & full $SL(2,\C)/\{\pm I\}\cong SO^+(1,3)$ and exact diagonal restriction \\
+v5 & $\Herm$, $GL(2,\C)$, congruence & intrinsic $\Gdet$, exact $U(1)$ kernel, $SL$ normalization, quotient chain \eqref{eq:mainchain} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The important distinction is that the v4-to-v5 change is a genuine reduction of the acting-group assumption: $SL(2,\C)$ is replaced by $GL(2,\C)$ plus the independently stated requirement that the chosen action preserve the carrier determinant.  The resulting group is then characterized rather than stipulated.
+
+\section{Formal theorem map}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.52\textwidth} >{\raggedright\arraybackslash}p{0.40\textwidth}}
+\toprule
+Lean theorem / definition & Mathematical role \\
+\midrule
+\endfirsthead
+\toprule
+Lean theorem / definition & Mathematical role \\
+\midrule
+\endhead
+\nolinkurl{SpinLorentz.DetPreservingCongruence} & Intrinsic definition of $\Gdet$.\\
+\nolinkurl{SpinLorentz.det\_congruence\_conj} & $\det(AHA^\dagger)=\det A\,\overline{\det A}\,\det H$.\\
+\nolinkurl{SpinLorentz.det\_congruence\_norm} & Norm-squared determinant transformation law.\\
+\nolinkurl{SpinLorentz.mem\_detPreserving\_iff\_norm\_det\_eq\_one} & Exact characterization of $\Gdet$.\\
+\nolinkurl{SpinLorentz.mem\_detPreserving\_iff\_det\_mul\_conjTranspose} & Single $H=I$ test suffices.\\
+\nolinkurl{SpinLorentz.SL\_le\_detPreserving} & $SL(2,\C)\le\Gdet$.\\
+\nolinkurl{SpinLorentz.SL\_lt\_detPreserving} & Strict inclusion.\\
+\nolinkurl{SpinLorentz.scalarCircleG\_central} & Scalar unit circle is central.\\
+\nolinkurl{SpinLorentz.eq\_scalar\_of\_congr\_trivial} & Trivial congruence action forces scalar form.\\
+\nolinkurl{SpinLorentz.detPreserving\_rep\_kernel} & Exact kernel $\Uscalar$.\\
+\nolinkurl{SpinLorentz.circle\_exists\_square\_root} & Unit complex phases admit unit square roots.\\
+\nolinkurl{SpinLorentz.exists\_SL\_representative} & Equal-action $SL$ representative exists.\\
+\nolinkurl{SpinLorentz.SL\_representative\_ambiguity} & Normalizing phase unique up to sign.\\
+\nolinkurl{SpinLorentz.detPreserving\_set\_eq\_scalarCircle\_mul\_SL} & Pointwise product $\Gdet=\Uscalar\cdot SL(2,\C)$.\\
+\nolinkurl{SpinLorentz.scalarCircle\_inter\_SL} & Intersection is $\{\pm I\}$.\\
+\nolinkurl{SpinLorentz.repGSO\_surjective} & Full $\Gdet$ action is surjective onto independent $SO^+(1,3)$.\\
+\nolinkurl{SpinLorentz.detPreservingQuotient\_mulEquiv\_SO13Plus} & $\Gdet/\Uscalar\cong SO^+(1,3)$.\\
+\nolinkurl{SpinLorentz.quotMap\_injective} & Inclusion-induced quotient map is injective.\\
+\nolinkurl{SpinLorentz.quotMap\_surjective} & Inclusion-induced quotient map is surjective.\\
+\nolinkurl{SpinLorentz.detPreservingQuotient\_mulEquiv\_SLQuotient} & $\Gdet/\Uscalar\cong SL(2,\C)/\{\pm I\}$.\\
+\nolinkurl{SpinLorentz.v4\_action\_depends\_only\_on\_phase\_class} & Exact $1+1$ restriction is phase-class invariant.\\
+\nolinkurl{SpinLorentz.group\_dependency\_theorem\_v5} & Bundled dependency statement over the actual group objects.\\
+\bottomrule
+\end{longtable}
+
+\section{What is still not proved}
+
+The strengthened group result does not remove the more basic carrier/action assumptions.  Version~5 does not prove any of the following:
+\begin{enumerate}[label=(B\arabic*)]
+\item that $M_2(\C)$ is uniquely selected by weaker data;
+\item that the complex involution is uniquely selected;
+\item that the Hermitian fixed-point carrier should be chosen;
+\item that the action $H\mapsto AHA^\dagger$ is uniquely forced among all possible actions;
+\item that complex numbers or dimension $3+1$ have been derived;
+\item that the determinant has been derived from a prior physical or algebraic principle;
+\item that a canonical $SL(2,\C)$ gauge representative exists;
+\item that the optional central-product presentation of $\Gdet$ has been formalized.
+\end{enumerate}
+
+\begin{boundary}[Meaning of ``intrinsic'' in this paper]
+``Intrinsic'' refers only to structures characterized from the already chosen carrier and action.  In particular, $\Gdet$ is intrinsic to determinant preservation under congruence, and its scalar kernel is intrinsic to that representation.  The word does not mean that the carrier and congruence action themselves have been derived from no prior choices.
+\end{boundary}
+
+\section{Next proof program}
+\label{sec:next}
+
+The next formal program should attack the remaining carrier and action choices.  None of the statements in this section is counted as proved by Task~5.
+
+\subsection{N6.1: make the Hermitian carrier canonical after choosing the star-algebra}
+Starting only with $M_2(\C)$ and conjugate transpose, define the self-adjoint fixed-point set
+\[
+\mathcal A_{\rm sa}:=\{H:H^\dagger=H\}
+\]
+and prove it is exactly the current carrier.  Then prove the unique decomposition
+\[
+X=H+iK,
+\qquad H,K\in\mathcal A_{\rm sa}.
+\]
+This would reclassify the Hermitian carrier from an independent choice to a canonical fixed-point real form, conditional on the ambient complex $*$-algebra.
+
+\subsection{N6.2: replace coordinate time orientation by the intrinsic positive cone}
+Define the positive-semidefinite cone of the Hermitian carrier intrinsically and prove, under \eqref{eq:Hcoords},
+\[
+H(T,X,Y,Z)\succeq0
+\iff
+T\ge0\;\land\;T^2-X^2-Y^2-Z^2\ge0.
+\]
+Then test whether the previous condition $L_{00}>0$ is equivalent, for Lorentz transformations, to preserving this cone.  This would replace a coordinate entry condition by an order-theoretic property of the carrier.
+
+\subsection{N6.3: characterize the congruence action within a delimited class}
+For invertible two-sided actions
+\[
+F_A(H)=AHR(A),
+\]
+ask whether preservation of Hermiticity for every Hermitian $H$ forces
+\[
+R(A)=r(A)A^\dagger,
+\qquad r(A)\in\R^\times.
+\]
+Then test whether determinant preservation restricts $r(A)$ to $\pm1$ and positive-cone preservation forces $r(A)=1$.  If successful, this would make $AHA^\dagger$ conditionally unique \emph{within the explicitly stated two-sided class}, not universally unique among all conceivable actions.
+
+\subsection{N6.4: rigidity of the invariant quadratic form}
+Using the already derived effective Lorentz action, test whether every invariant real symmetric bilinear form on the four-dimensional carrier is a scalar multiple of
+\[
+TT'-XX'-YY'-ZZ'.
+\]
+Such a theorem would establish uniqueness up to scale of the invariant form for the representation.  Because the group was itself selected using determinant preservation, this would be a rigidity/consistency theorem, not a noncircular derivation of the determinant's origin.
+
+\subsection{N6.5: reconstruct the matrix carrier from matrix-unit data}
+In an abstract complex unital $*$-algebra, introduce complementary self-adjoint idempotents $p,q$ and a normalized cross-sector $e$ with $e^\dagger=f$ and matrix-unit relations
+\[
+ef=p,
+\qquad
+fe=q,
+\]
+together with the corresponding support equations.  Prove that the generated $*$-algebra is isomorphic to $M_2(\C)$.  Its self-adjoint elements should then have the unique form
+\[
+a p+d q+z e+\bar z e^\dagger
+\]
+with norm
+\[
+ad-|z|^2.
+\]
+The old split carrier should reappear at $z=0$.
+
+A successful reconstruction would expose a smaller structural interface, but if the matrix-unit assumptions plus generation are equivalent to selecting $M_2(\C)$, they must be classified as an \emph{equivalent presentation}, not an assumption reduction.
+
+\subsection{N6.6: identify what genuinely remains primitive}
+After the preceding audits, the remaining ledger should distinguish sharply between
+\[
+\begin{gathered}
+\texttt{DERIVED},\quad \texttt{CANONICAL\_FROM\_PREVIOUS\_DATA},\quad \texttt{EQUIVALENT\_REFORMULATION},\\
+\texttt{CONDITIONALLY\_UNIQUE},\quad \texttt{PRIMITIVE},\quad \texttt{OPEN}.
+\end{gathered}
+\]
+The likely surviving candidates are the complex scalar structure or an equivalent central complex structure, associative ambient multiplication, a $*$-structure or equivalent real-form data, and the existence of nontrivial cross-sector structure.  They remain conjectural entries in the next ledger until formally audited.
+
+\begin{boundary}[Status of N6.1--N6.6]
+No theorem in Version~5 establishes any N6 obligation.  They are stated as the next exact proof program.  In particular, Version~5 does not yet claim that the Hermitian carrier is no longer primitive, that positive-cone preservation is equivalent to the chosen time-orientation condition, that congruence is unique, or that $M_2(\C)$ has been reconstructed from weaker data.
+\end{boundary}
+
+\section{Conclusion}
+
+Version~5 sharpens the group-theoretic dependency chain without changing the carrier.  Starting from the full invertible group and defining determinant preservation only through the chosen Hermitian congruence action, the formal proof obtains
+\[
+\Gdet=\{A\in\GLtwo:|\det A|=1\},
+\]
+then derives the complete invisible kernel
+\[
+\ker\rho=\Uscalar.
+\]
+The determinant-one subgroup is proper inside $\Gdet$ but supplies representatives for every effective transformation, with exact residual ambiguity $\pm I$.  Therefore
+\[
+\boxed{
+\Gdet/\Uscalar
+\cong
+\SLtwo/\{\pm I\}
+\cong
+\SOplus.
+}
+\]
+
+The interpretation is deliberately narrow.  The result establishes the exact effective transformation group of the chosen determinant-preserving Hermitian congruence structure.  It does not explain why that carrier or action should exist.  Relative to Version~4, however, one genuine assumption has been removed: $SL(2,\C)$ is no longer a primitive Lorentz-acting choice but a determinant-one representative normalization inside the larger intrinsically characterized group.
+
+The next difficulty is therefore no longer the Lorentz group itself.  It is the algebraic status of the Hermitian real form, the positive cone, the $*$-congruence action, and the matrix carrier from which the group action is obtained.
+
+\section*{Acknowledgements}
+The editor thanks Thomas Klimpel (``Jakito'') for discussions that sharpened the methodological distinction between resolving a difficulty and relocating it into an earlier assumption.  That distinction motivates the explicit assumption and proof-boundary ledgers used throughout this sequence of formal notes.
+
+\printbibliography
+
+\end{document}

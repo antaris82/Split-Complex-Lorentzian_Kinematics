@@ -1,0 +1,922 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=25mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\AtBeginBibliography{\small\sloppy}
+\addbibresource{Intrinsic_Branching_from_a_Derived_Lorentz_Structure_v16.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\newtheorem{status}{Status statement}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Sspin}{\mathcal S}
+\newcommand{\Cone}{\mathcal C_{\mathcal S}}
+\newcommand{\NS}{N_{\mathcal S}}
+\newcommand{\BS}{B_{\mathcal S}}
+\newcommand{\GL}{G_L}
+\newcommand{\GLw}{G_L^{\mathrm{wide}}}
+\newcommand{\GP}{G_P}
+\newcommand{\Hshell}{\mathcal H}
+\newcommand{\gB}{\mathfrak g_B}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\Clthree}{\mathrm{Cl}_{3,0}(\R)}
+\newcommand{\ClLor}{\mathrm{Cl}(q_N)}
+\newcommand{\ClEven}{\mathrm{Cl}^{0}(q_N)}
+\newcommand{\wedgeS}{\Lambda^2\Sspin}
+\newcommand{\SpinP}{\operatorname{Spin}^{+}(1,3)}
+\newcommand{\SLtwoC}{SL(2,\C)}
+\urlstyle{tt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\mcode}[1]{\text{\ttfamily\detokenize{#1}}}
+
+\title{\textbf{Intrinsic Branching from a Derived Lorentz Structure}\\[0.45em]
+\large Local field accessibility, Maxwell boundary, phase localization, and the pre-quantization frontier\\[0.35em]
+\normalsize Version 16}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{29 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Version~14 froze a machine-checked Lorentz/Clifford/spin baseline obtained from the positive Euclidean datum $V=\R^3$: the real spin factor $\Sspin=\R\oplus V$, its Lorentz norm and cone, causal order, affine/Poincar\'e structure, smooth future unit shell, bivector Lie algebra, Hodge operator, even-Clifford bridge, and an intrinsic spin cover surjective onto the proper Lorentz group.  The Hodge and Clifford complex structures are linked by the exact theorem $\iota(\star\alpha)=-(\omega\,\iota(\alpha))$, while the later identification $\SpinP\simeq\SLtwoC$ remains a standard comparison layer.  Version~16 preserves that frozen trunk and reports the additive Task-15 exploration together with the Task-16 hardening audit \cite{AristotleTask15_2026,AristotleTask16_2026}.
+
+Task~15 asks how far the frozen baseline propagates toward local relativistic field structure without assuming a pre-existing field theory.  Three commonly treated starting ingredients are first separated.  The four-dimensional carrier is derived as $\R\oplus\R^3$ rather than separately postulated at this stage; the smooth manifold structure used is the canonical one on the already available finite-dimensional real vector space; and the flat causal order is already encoded by the derived future cone.  Differential forms and the exterior derivative are then instantiated on this carrier, with $d^2=0$.  Consequently $F=dA$ implies $dF=0$, and $A\mapsto A+d\chi$ leaves $F$ unchanged.  By contrast, an explicit exact smooth field is constructed for which $dF=0$ but $d\star F\neq0$.  Thus the second source-free Maxwell-type equation is not a kinematical identity of the frozen Lorentz/Hodge structure.  The same audit exhibits two linearly independent Lorentz-compatible quadratic bivector densities, so the existing structure does not uniquely select a quadratic variational density.
+
+The Hodge operator generates a canonical global circle action on bivectors.  Localizing its angle produces an explicit derivative obstruction.  Task~16 sharpens this result: for corrected first-order derivatives of the form $D_\Lambda=d+\Lambda$, no comparison datum held fixed can make the derivative locally phase covariant.  Additional local comparison data which themselves transform are therefore formally required within this class.  A compensating transformation law is proved for every $\Lambda$, and inequivalent compensators satisfy it; however, the project does not prove that all admissible local covariant derivatives are of this form, nor does it yet identify the admissible data with a principal or vector-bundle connection.  Accordingly Version~16 records \emph{nonuniqueness of compensating local comparison data} and leaves the full connection characterization \texttt{NOT\_YET\_FORMALIZED}.
+
+On the spinorial side, a Clifford-action interface is defined and a Dirac-type first-order operator follows canonically once such a module is supplied; a concrete Weyl/Dirac-style module is inhabited through the existing Hermitian comparison layer.  The null branch is intrinsic and yields $\dim(k^{\perp}/\R k)=2$ for every nonzero future-null $k$.  Neither result is given a particle interpretation.  Task~16 also withdraws two overstrong Task-15 frontier claims.  The dilation argument does not prove that a mass coefficient is new input, because the dilations used are not automorphisms of the frozen structure and the frozen data already determine the invariant nonzero scalar $N(1)=1$; moreover every real mass value is realized by a solution of the tested massive equation, so the current structure does not select a mass value.  Version~16 therefore records the mass slot as \emph{not selected / open}, not as proved non-derivable.  Likewise, positive frequency is classified as \emph{premature}: a massless solution space and time-translation action are formalized, but no energy/frequency notion or invariant solution-space pairing exists yet on which a positive-frequency selection theorem could be stated.
+
+The resulting boundary is asymmetric.  Several structures often presented as initial background data are inherited, derived, or canonical on this particular flat branch, while genuinely dynamical selection already appears at $d\star F=0$ and at the choice of a variational density.  Local phase covariance requires transforming comparison data, but the connection layer is not yet characterized; quantization is not reached.  Version~16 therefore establishes neither electrodynamics nor a quantum field theory.  It records exactly how far the frozen kinematical structure propagates before independent dynamical, representation-theoretic, and later quantum selection problems remain.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz structure; differential forms; Maxwell equations; Hodge operator; local phase covariance; Clifford modules; Dirac operator; null transverse space; quantization boundary; formal verification; Lean 4.
+
+\section{Scope, versioning, and evidential policy}
+
+Version~16 supersedes Version~14 while preserving the complete Tasks~10--14 account as its frozen baseline.  The sole external paper-level mathematical input remains Version~9 \cite{SeeckV9_2026}; Version~14 is the immediately preceding editorial state of the same branching paper and is reproduced here rather than treated as an additional mathematical premise.  Tasks~15 and~16 are additive consumers of the Task-14 freeze: Task~15 explores local-field accessibility and Task~16 audits three frontier classifications without reopening the frozen Task-11 trunk.
+
+The distinction matters because the task numbers mix two different notions of progress.  Task~10 opened a new mathematical branching programme.  Task~11 specified a large hardening and closure programme.  The next Aristotle invocations continued that same programme after execution timeouts; consequently the formal repository records the mathematical continuation as Task-11 Phases~I--VI.  Task labels 12 and 13 are therefore provenance labels for continuation runs, not claims that the mathematics decomposes canonically into separate ``Task-12'' and ``Task-13'' theories.  The final source state, not any intermediate phase report, is authoritative \cite{AristotleTask11_14_2026}.
+
+Throughout this paper the following status vocabulary is used.
+
+\begin{longtable}{p{0.30\textwidth}p{0.62\textwidth}}
+\toprule
+\textbf{Status} & \textbf{Meaning}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Status} & \textbf{Meaning}\\
+\midrule
+\endhead
+\code{PRIMITIVE} & Input of the frozen paper-level baseline.\\
+\code{PROVED_INTRINSIC} & The relevant proof closure contains none of the forbidden comparison constants tested by the mechanical audit.\\
+\code{PROVED_CANONICAL_INSTANCE} & A canonical structure already available on the finite-dimensional real carrier is instantiated rather than postulated as new primitive data.\\
+\code{PROVED_DISCRETE_COMPONENT_SELECTION} & A discrete component or orientation statement is proved and explicitly tracked.\\
+\code{PROVED_COMPARISON_ASSISTED} & The statement concerns intrinsic objects but the existing proof traverses a comparison result.\\
+\code{PROVED_STANDARD_IDENTIFICATION} & An already constructed intrinsic object is identified afterwards with a standard target object.\\
+\code{OPEN_DOWNSTREAM} / \code{NOT_YET_FORMALIZED} & No proof is currently present.  This is not evidence that new input is mathematically necessary.\\
+\code{DERIVED} & Follows formally from inherited structures or earlier proved constructions.\\
+\code{CANONICAL_CONSTRUCTION} / \code{CANONICAL_INSTANCE} & Constructed functorially or instantiated canonically from already available data; not a new independent primitive.\\
+\code{NEW_INPUT_REQUIRED} & A stronger status reserved here for an actual obstruction or proved nonuniqueness showing that the frozen data do not determine the requested selection.\\
+\code{OPEN} / \code{PREMATURE} & The current formal carrier or prerequisites are insufficient even to state the stronger selection problem without adding further development.\\
+\bottomrule
+\end{longtable}
+
+\begin{boundary}[No retrospective strengthening]
+A result is not upgraded from comparison-assisted to intrinsic merely because the final theorem is true.  Likewise, an unformalized downstream statement is not classified as \code{NEW_INPUT_REQUIRED} unless a theorem establishes such necessity.
+\end{boundary}
+
+\section{Frozen Version-9 input}
+
+The real carrier is the spin factor
+\begin{equation}
+\Sspin=\R\oplus V,\qquad V=\R^3,
+\end{equation}
+with the positive Euclidean form $\langle\cdot,\cdot\rangle_V$ on $V$ and
+\begin{align}
+\NS(a,u)&=a^2-\langle u,u\rangle_V,\\
+\BS((a,u),(b,v))&=ab-\langle u,v\rangle_V.
+\end{align}
+The square cone $\Cone$ selects the future component, and the proper intrinsic Lorentz group is
+\begin{equation}
+\GL=
+\left\{
+F\in\operatorname{GL}_{\R}(\Sspin):
+\NS(Fx)=\NS(x),\ F^{-1}(\Cone)=\Cone,\ \det_{\R}F=1
+\right\}.
+\label{eq:GL}
+\end{equation}
+The wider norm-and-cone group without the determinant-one condition is denoted $\GLw$.  The standard identification $\GL\simeq\SOplus$ is downstream of \eqref{eq:GL}; it is not used to define $\GL$.
+
+The same Version-9 baseline supplies the real Clifford algebra
+\begin{equation}
+\Clthree=\mathrm{Cl}_{3,0}(\R)
+\end{equation}
+constructed from $(V,\langle\cdot,\cdot\rangle_V)$, together with the ordered pseudoscalar
+\begin{equation}
+\omega=e_0e_1e_2,\qquad \omega^2=-1.
+\end{equation}
+Its exact centre and faithful comparison with $M_2(\C)$ were proved in Version~9 through a Pauli representation.  That comparison layer remains available, but Version~14 distinguishes carefully when later proofs consume it.
+
+\section{Tasks 10--14 as a formal development timeline}
+
+\begin{longtable}{p{0.10\textwidth}p{0.24\textwidth}p{0.57\textwidth}}
+\toprule
+\textbf{Task} & \textbf{Role} & \textbf{Formal effect}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Task} & \textbf{Role} & \textbf{Formal effect}\\
+\midrule
+\endhead
+10 & Branch construction & Constructs affine, causal, unit-shell, bivector/Lie and Hodge branches from the Version-9 endpoint; records explicit boundaries and comparison theorems.\\
+11 & Hardening and closure programme & Repairs proof leaks and terminology, strengthens audits, packages the bivector Lie algebra, develops smooth shell/Hodge/Clifford/spin obligations.\\
+12--13 & Continuation runs & Continue the same Task-11 mathematical programme after time-limited runs.  The repository records the mathematical progression as Phases I--VI; no artificial theorem ownership is assigned here to a particular \code{Proceed} invocation.\\
+14 & Release/freeze closure & Adds no mathematics.  Consolidates documentation, archives historical checkpoints, creates the final report and freeze manifest, and reruns the final build and audits.\\
+\bottomrule
+\end{longtable}
+
+This timeline is an engineering provenance statement.  The mathematical dependency graph is given by the theorems and imports, not by execution-session boundaries.
+
+\section{Task 10: the Lorentz endpoint becomes a branching node}
+
+Task~10 is a strict downstream consumer of the Version-9 endpoint \cite{AristotleTask10_2026}.  No earlier theorem statement is modified.  Branches 1--4 introduce no new continuous primitive; the Hodge branch consumes one explicitly recorded discrete orientation datum.
+
+\subsection{Affine/Poincar\'e branch}
+
+The additive group of the already available carrier provides translations,
+\begin{equation}
+T=(\Sspin,+).
+\end{equation}
+Because each element of $\GL$ is real-linear, there is a canonical action $\GL\to\operatorname{Aut}(T)$ and therefore the semidirect product
+\begin{equation}
+\boxed{\GP=T\rtimes\GL.}
+\end{equation}
+Its affine action is $(a,L)\cdot x=a+Lx$.  Theorems \code{pact_one}, \code{pact_mul} and \code{pact_faithful} establish the action law and faithfulness.  \code{pact_conj_translate} proves covariance under change of base point, so using $\Sspin$ as its own affine carrier does not make the selected coordinate origin a structural invariant.  Only afterwards is $\GP$ identified with the standard proper orthochronous Poincar\'e group.
+
+\subsection{Causal-order branch}
+
+The cone defines
+\begin{equation}
+x\preceq y\quad\Longleftrightarrow\quad y-x\in\Cone.
+\end{equation}
+Reflexivity, transitivity and antisymmetry follow respectively from $0\in\Cone$, additive closure and pointedness.  The resulting \code{causalPartialOrder} is invariant under $\GL$, translations and the full affine group $\GP$.  Separately, the sign of $\NS(y-x)$ gives the positive/null/negative trichotomy.
+
+Task~10 also defines the chronological/timelike relation
+\begin{equation}
+x\ll y\quad\Longleftrightarrow\quad y-x\in\operatorname{IntFuture}.
+\end{equation}
+The initial report language risked identifying this with the strict part of $\preceq$.  That is not correct because future-null separation is strict causal but not chronological.  The exact relation is repaired in the Task-11 programme below.
+
+\subsection{Unit future shell and rapidity closure}
+
+Define
+\begin{equation}
+\Hshell=\{x\in\Sspin:\NS(x)=1,\ x\in\Cone\}.
+\end{equation}
+Task~10 proves $\GL$-invariance, transitivity, the orbit description $\Hshell=\GL\cdot1_{\Sspin}$, and identifies the stabilizer of the unit with the intrinsic spatial rotation subgroup.  The algebraic tangent candidate at $x$ is $x^{\perp_{\BS}}$, and $-\BS$ is positive on its nonzero vectors.
+
+The earlier reciprocal rapidity law reappears internally.  Along a distinguished spatial axis, the shell point
+\begin{equation}
+x_\eta=(\cosh\eta,\sinh\eta,0,0)
+\end{equation}
+satisfies
+\begin{align}
+\BS(x_{\eta_1},x_{\eta_2})&=\cosh(\eta_1-\eta_2),\\
+B_{x_{\eta_1}}x_{\eta_2}&=x_{\eta_1+\eta_2},
+\end{align}
+and in null coordinates $u=y_0+y_1$, $v=y_0-y_1$ the boost acts as
+\begin{equation}
+u\mapsto e^\eta u,\qquad v\mapsto e^{-\eta}v.
+\end{equation}
+Thus the reciprocal exponential action is recovered as a theorem inside the unit-shell geometry rather than reintroduced as input.
+
+\subsection{Bivector/Lie branch}
+
+Let
+\begin{equation}
+\gB=\{A\in\operatorname{End}_{\R}(\Sspin):
+\BS(Ax,y)+\BS(x,Ay)=0\ \forall x,y\}.
+\end{equation}
+For $u,v\in\Sspin$ define
+\begin{equation}
+K_{u,v}x=\BS(v,x)u-\BS(u,x)v.
+\end{equation}
+This is alternating in $(u,v)$ and therefore induces a linear map
+\begin{equation}
+\Phi:\wedgeS\longrightarrow\gB.
+\end{equation}
+Task~10 proves directly that $\Phi$ is bijective and that $\gB$ is closed under the commutator.  It then compares $\gB$ with the standard matrix algebra $\mathfrak{so}(1,3)$.  At this stage, however, $\wedgeS$ itself has not yet been packaged as a Lie algebra; Task~11 repairs that omission.
+
+\subsection{Hodge branch}
+
+After fixing one orientation via the real volume form \code{volS}, Task~10 constructs a unique Hodge operator
+\begin{equation}
+\star:\wedgeS\to\wedgeS
+\end{equation}
+with
+\begin{equation}
+\boxed{\star^2=-I.}
+\end{equation}
+Reversing the orientation replaces $\star$ by $-\star$.  This is a discrete input, not a new continuous primitive.  Task~10 does not yet prove Lorentz equivariance of $\star$ or its relation to the Clifford pseudoscalar $\omega$.
+
+\begin{status}[Task-10 closure]
+Task~10 proves the requested branch closure, not maximal or exhaustive closure.  This distinction is later frozen formally as \code{REQUESTED_BRANCH_CLOSURE}.
+\end{status}
+
+\section{Tasks 11--13: cumulative hardening and closure}
+
+The next three Aristotle task invocations should be read as one cumulative formal programme.  The final repository preserves six historical phase reports but designates the final source and \code{REPORT_TASK11_FINAL.md} as authoritative \cite{AristotleTask11_14_2026}.
+
+\subsection{Phase I: causal repair, intrinsic shell proof, theorem-level audit, Lie packaging}
+
+The strict causal relation is defined as strictness of the partial order,
+\begin{equation}
+C_{<}(x,y)\;:\Longleftrightarrow\;x\preceq y\ \wedge\ x\neq y,
+\end{equation}
+while chronology remains $x\ll y$.  The final theorem is the exact decomposition
+\begin{equation}
+\boxed{C_{<}(x,y)\Longleftrightarrow (x\ll y)\ \lor\ \operatorname{NullSep}(x,y),}
+\end{equation}
+with disjoint timelike and null cases.  Lean declarations include \code{cstrict_of_chron}, \code{cstrict_not_imp_chron}, and \code{cstrict_iff_chron_or_null}.
+
+The earlier shell-transitivity proof contained a proof-level path through the Hermitian comparison layer to establish the determinant of a spatial reflection.  Task~11 replaces this by direct real-coordinate lemmas, including \code{spatialReflI_det}, and rebuilds \code{shell_transitiveI} and \code{shell_eq_orbitI} without the comparison detour.
+
+The audit is strengthened materially.  Instead of checking only the text of intrinsic definitions, \code{Task11IntrinsicDependencyAudit.lean} recursively checks theorem proof closures and module import boundaries and carries positive controls demonstrating sensitivity.  This stronger audit is a formal part of the build: an audit failure is a build failure.
+
+Finally, the commutator bracket is transported through $\Phi$ to $\wedgeS$:
+\begin{equation}
+[\alpha,\beta]_{\Lambda^2}
+=\Phi^{-1}[\Phi(\alpha),\Phi(\beta)]_{\gB}.
+\end{equation}
+This produces a genuine Lie-ring/Lie-algebra structure and a Lie equivalence
+\begin{equation}
+\boxed{\wedgeS\simeq_{\mathrm{Lie}}\gB,}
+\end{equation}
+with \code{bracketL_wedge} giving a direct wedge-level formula.
+
+\subsection{Phase II: canonical topology, smooth shell, tangent metric}
+
+Because $\Sspin$ is already a finite-dimensional real vector space, its ordinary topology and smooth structure are canonical instances rather than new physical or continuous primitives.  Task~11 makes those instances explicit and proves a coordinate homeomorphism $\Sspin\simeq\R^4$.
+
+The norm has derivative
+\begin{equation}
+(d\NS)_x(v)=2\BS(x,v).
+\end{equation}
+On the unit shell this derivative is nonzero, so $\Hshell$ is a regular level set.  An explicit global parametrisation
+\begin{equation}
+v\in\R^3\longmapsto
+\left(\sqrt{1+\langle v,v\rangle},v\right)\in\Hshell
+\end{equation}
+provides a global chart and yields
+\begin{equation}
+\boxed{\dim\Hshell=3.}
+\end{equation}
+The tangent space is proved to be
+\begin{equation}
+T_x\Hshell=\ker((d\NS)_x)=x^{\perp_{\BS}},
+\end{equation}
+and for nonzero $v\in T_x\Hshell$,
+\begin{equation}
+-\BS(v,v)>0.
+\end{equation}
+Thus $g_x=-\BS|_{T_x\Hshell}$ is positive definite.  The set-level homogeneous-space equivalence
+\begin{equation}
+\Hshell\simeq\GL/K,
+\end{equation}
+where $K$ is the stabilizer of the unit, is also formalized.  A Lie-group structure on $\GL$ and a diffeomorphism-level quotient theorem are not yet present.
+
+\subsection{Phase III: Hodge equivariance and the $3+3$ complex split}
+
+For a $\BS$-isometry $L$, the induced action on the top exterior power multiplies the volume form by $\det L$.  Consequently, for $L\in\GL$,
+\begin{equation}
+\boxed{\star\,\Lambda^2L=\Lambda^2L\,\star,}
+\end{equation}
+while orientation-reversing $\BS$-isometries satisfy
+\begin{equation}
+\boxed{\star\,\Lambda^2L=-\Lambda^2L\,\star.}
+\end{equation}
+An explicit orientation reverser proves that $\BS$-preservation alone is insufficient for equivariance.
+
+After scalar extension to $\C$, the relation $\star^2=-I$ yields the eigenspaces
+\begin{align}
+\Lambda^2_+&=\ker(\star-iI),\\
+\Lambda^2_-&=\ker(\star+iI).
+\end{align}
+The final continuation proves both complementarity and exact dimensions:
+\begin{equation}
+\boxed{\wedgeS_{\C}=\Lambda^2_+\oplus\Lambda^2_-,\qquad
+\dim_{\C}\Lambda^2_+=\dim_{\C}\Lambda^2_-=3.}
+\end{equation}
+Complex conjugation on the scalar extension interchanges the two eigenspaces.
+
+\section{The Lorentz-Clifford and Hodge-Clifford bridges}
+
+\subsection{Even Lorentz Clifford algebra}
+
+Let $q_N$ denote the Lorentz quadratic form $\NS$ on $\Sspin$ and $\ClLor$ its real Clifford algebra, with Mathlib's sign convention
+\begin{equation}
+\iota(x)^2=q_N(x)\,1.
+\end{equation}
+Task~11 constructs a homomorphism from the even subalgebra to the already derived spatial Clifford algebra $\Clthree$, and later constructs an inverse using the universal property.  The result is the intrinsic algebra equivalence
+\begin{equation}
+\boxed{\ClEven\simeq_{\R\text{-alg}}\Clthree.}
+\label{eq:eveniso}
+\end{equation}
+The proof is audited as comparison-free.  The usual standard fact $\mathrm{Cl}^{0}_{1,3}\cong\mathrm{Cl}_{3,0}$ is therefore not inserted as a table lookup; it is derived in the project's own conventions \cite{LawsonMichelsohn1989,Porteous1995}.
+
+\subsection{Intrinsic bivector embedding}
+
+The even-Clifford construction induces an alternating bilinear map and hence a linear map
+\begin{equation}
+\iota:\wedgeS\longrightarrow\Clthree.
+\end{equation}
+In the conventions of the source,
+\begin{equation}
+\iota(x\wedge y)
+=\frac12\bigl(A(x)\overline{A(y)}-A(y)\overline{A(x)}\bigr),
+\end{equation}
+where $A$ is the paravector embedding and the bar denotes the relevant Clifford conjugation.  The map is proved injective.
+
+\subsection{The central bridge theorem}
+
+With the four fixed conventions
+\begin{enumerate}[label=(\roman*)]
+\item Mathlib Clifford sign $\iota(v)^2=+Q(v)$,
+\item ordered pseudoscalar $\omega=e_0e_1e_2$,
+\item Task-10 volume form \code{volS}, and
+\item the antisymmetrisation used in $\iota$,
+\end{enumerate}
+the final theorem is
+\begin{equation}
+\boxed{\iota(\star\alpha)=-(\omega\,\iota(\alpha))\qquad\forall\alpha\in\wedgeS.}
+\label{eq:hodgeclifford}
+\end{equation}
+This is \code{Task11.iota_hodgeStar}, restated as \code{iota_intertwines}.  The minus sign is not adjusted to fit a target convention; it is the sign delivered by the fixed formal conventions.
+
+Equation~\eqref{eq:hodgeclifford} is the strongest structural bridge obtained in Tasks~10--13.  The Hodge complex structure on bivectors and the pseudoscalar complex direction in $\Clthree$ are no longer merely analogous square-$-1$ operators: the bivector embedding intertwines them explicitly.
+
+\section{The orientation $\mathbb Z_2$ choices are linked but not identical}
+
+The final formal classification is
+\begin{equation}
+\boxed{\mcode{CANONICALLY_LINKED_BUT_DISTINCT}}
+\end{equation}
+Once the intrinsic unit/time direction is fixed, the orientation of $\Sspin$ restricts on the spatial slice to an orientation of $V$.  For a spatial reflection, both signs flip: $\star\mapsto-\star$ and $\omega\mapsto-\omega$.
+
+However, time reflection also reverses the orientation of $\Sspin$ and hence flips $\star$, while acting trivially on $V$ and therefore leaving $\omega$ unchanged.  Thus there is no well-defined rule ``orientation reversal of $\Sspin$ equals sign reversal of $\omega$''.  The two $\mathbb Z_2$ ambiguities share a canonical link through the unit slice but encode different data.
+
+This distinction is important for later branches: one may not replace it by a single unidentified ``choice of sign'' without losing a proved asymmetry.
+
+\section{Spin closure}
+
+\subsection{Intrinsic spin group and action}
+
+Inside $\Clthree$ the formal development defines the spin condition
+\begin{equation}
+\operatorname{IsSpinElem}(g):\quad
+g\,\bar g=\bar g\,g=1
+\end{equation}
+and packages the units satisfying it as \code{SpinGrp}.  Reversion-fixed elements are proved to be exactly the paravectors representing $\Sspin$.  The twisted conjugation action therefore induces a real-linear automorphism of the Lorentz carrier.
+
+The induced transformation preserves $\NS$ and $\Cone$.  A direct determinant argument proves properness, so each spin element acts through $\GL$.  Explicit lift constructions for boosts and rotations then give
+\begin{equation}
+\boxed{\operatorname{spinCover}:\operatorname{SpinGrp}\twoheadrightarrow\GL.}
+\label{eq:spinsurj}
+\end{equation}
+Theorems \code{spinLor_surjective_onto_GLor}, \code{mem_GLor_iff_spinLor}, and \code{spinCover_surjective} pass the comparison-free proof-closure audit.
+
+\subsection{Kernel: proved, but comparison-assisted in the converse}
+
+The final statement is
+\begin{equation}
+\boxed{\ker(\operatorname{spinCover})=\{\pm1\}.}
+\label{eq:kernel}
+\end{equation}
+The inclusion $\{\pm1\}\subseteq\ker$ is intrinsic.  In the current source, the converse uses the Task-9 exact-centre theorem, whose proof itself traverses the faithful Pauli representation.  Source-level dependency inspection confirms the presence of comparison constants in \code{kernel_exactly_pm_one} and \code{spinCover_kernel}.  Therefore \eqref{eq:kernel} is classified as \code{PROVED_COMPARISON_ASSISTED}, not \code{PROVED_INTRINSIC}.
+
+This classification is a statement about the present proof route, not about the mathematical impossibility of an intrinsic proof.  Such a proof remains \code{NOT_YET_FORMALIZED}.
+
+\subsection{Standard identification with $SL(2,\mathbb C)$}
+
+Only after the intrinsic spin group and surjective cover exist does the faithful Version-9 matrix model re-enter.  Task~11 proves
+\begin{equation}
+\operatorname{IsSpinElem}(g)
+\Longleftrightarrow
+\det\rho(g)=1
+\end{equation}
+and packages the standard group isomorphism
+\begin{equation}
+\boxed{\operatorname{SpinGrp}\simeq\SLtwoC.}
+\label{eq:spinSL2}
+\end{equation}
+Equation~\eqref{eq:spinSL2} is deliberately classified as \code{PROVED_STANDARD_IDENTIFICATION}.  Positive controls in the dependency audit certify that \code{isSpinElem_iff_det} and \code{spinEquivSL2} do depend on \code{Complex}.  The complex matrix model is therefore used openly at the comparison layer rather than hidden inside the intrinsic construction.
+
+This separation parallels standard spin geometry \cite{LawsonMichelsohn1989}, but here the proof boundary is itself part of the machine-checked project structure.
+
+\section{Orientation addendum: splitting the wide Lorentz group}
+
+During the continuation runs an optional open item inherited from Task~9 was also closed.  The determinant-sign map on $\GLw$ admits a section generated by an orientation-reversing reflection.  The proper subgroup and the reflection subgroup are complementary, giving a semidirect-product decomposition
+\begin{equation}
+\boxed{\GL\rtimes\langle r\rangle\simeq\GLw.}
+\end{equation}
+Lean endpoints are \code{Task9.eps_wideSection}, \code{Task9.proper_isComplement_refl}, and \code{Task9.wideEquivSemidirect}.  This is a discrete component result and introduces no new datum.
+
+\section{Task 14: release closure and branch-ready freeze}
+
+Task~14 is intentionally non-mathematical.  It performs repository closure on the already completed cumulative source \cite{AristotleTask11_14_2026}.
+
+\subsection{Source-tree hygiene}
+
+All 22 files matching \code{Task11*.lean} were checked against the import graph.  Every one is transitively reached by \code{Task11Final.lean}.  No duplicate, abandoned or stale experimental Task-11 source was found.  Consequently no Lean file was deleted, relocated or rewritten.  A direct byte-level comparison of the pre-freeze and post-freeze archives likewise finds the same 83 Lean files with identical contents.
+
+\code{Task11Compare.lean} and \code{Task11SL2.lean} remain active comparison modules; \code{Task11IntrinsicDependencyAudit.lean} remains the active audit module.  Historical phase reports are documentation provenance, not active proof sources.
+
+\subsection{Authoritative final documentation}
+
+Task~14 creates \code{REPORT_TASK11_FINAL.md} as the authoritative current status and \code{TASK11_FREEZE_MANIFEST.md} as a compact machine-readable freeze record.  The six Phase-I--VI status reports are moved to \code{docs/task11/checkpoints/} and prefixed as historical checkpoints superseded by the final report; their original historical assertions, including former \code{NOT_YET_FORMALIZED} entries, are preserved rather than retrospectively rewritten.
+
+\subsection{Policy and axiom audit}
+
+The final policy scan finds zero actual uses or declarations of
+\begin{equation*}
+\mcode{sorry},\ \mcode{admit},\ \mcode{axiom},\ \mcode{unsafe},\ \mcode{native_decide},\ \mcode{implemented_by}
+\end{equation*}
+in the active source.  Textual occurrences of words such as ``axiom audit'' inside comments are not counted as proof escapes.
+
+The final build contains 175 \texttt{\#print axioms} reports: 174 report exactly
+\begin{equation}
+[\mcode{propext},\ \mcode{Classical.choice},\ \mcode{Quot.sound}],
+\end{equation}
+and \code{task10ClosureStatus_ne_exhaustive}, proved by decision, reports no axioms.  No project-specific axiom occurs.
+
+The compile-time dependency audit reports
+\begin{equation}
+\begin{aligned}
+&93\ \text{intrinsic proof-closure checks}
++9\ \text{scalar-extension checks}\\
+&\qquad+12\ \text{import-boundary checks}
++10\ \text{positive controls},
+\end{aligned}
+\end{equation}
+all passing.  The positive controls are essential: they certify that known comparison declarations are detected as such rather than merely producing a vacuous ``clean'' audit.
+
+\subsection{Build verification}
+
+The Task-14 freeze build reports
+\begin{equation}
+\boxed{\mcode{Build completed successfully (8109 jobs).}}
+\end{equation}
+The editor then independently rebuilt the frozen checkout locally with the same successful 8109-job result \cite{SeeckLocalBuild2026}.  This independently confirms that the final frozen artifact, rather than only an Aristotle-internal workspace, compiles end to end.
+
+The final freeze status is therefore
+\begin{equation}
+\boxed{
+\begin{array}{l}
+\mcode{TASK 11 FORMAL DEVELOPMENT: CLOSED}\\
+\mcode{TASK 14 RELEASE/FREEZE CLOSURE: PASS}\\
+\mcode{BASELINE STATUS: BRANCH-READY.}
+\end{array}}
+\end{equation}
+
+
+\section{Task 15: local-field accessibility from the frozen baseline}
+
+Task~15 is the first downstream exploration after the Task-14 freeze.  It adds ten Lean modules and leaves the frozen Task-11 sources unchanged.  The complete Task-15 build reports 8119 targets and zero errors; all central Task-15 endpoints use at most \mcode{propext}, \mcode{Classical.choice}, and \mcode{Quot.sound} \cite{AristotleTask15_2026}.  The task is intentionally not framed as a reconstruction of a predetermined physical theory.  Its operative question is instead: which local-field structures follow from the frozen Lorentz/Clifford/spin data, and where does a mathematically independent selection first appear?
+
+\subsection{Audit of three candidate starting inputs}
+
+The first audit separates three structures often bundled together in presentations of relativistic field theory.
+
+\paragraph{Dimension.}
+The spatial datum $V=\R^3$ remains inherited from Version~9.  No additional ``$1+3$ spacetime dimension'' is postulated in Task~15.  Lean proves
+\begin{equation}
+\operatorname{finrank}_{\R}V=3,
+\qquad
+\operatorname{finrank}_{\R}\Sspin
+=1+\operatorname{finrank}_{\R}V=4,
+\end{equation}
+through \code{Task15.finrank_spatial}, \code{Task15.finrank_carrier_split}, and the inherited \code{Task11.finrank_carrier}.  The precise status is therefore: the three-dimensional Euclidean factor is inherited, whereas the four-dimensional Lorentz carrier is derived from the spin-factor construction.  The result does not eliminate the dimensional datum at the Version-9 boundary; it locates it one layer earlier.
+
+\paragraph{Differentiable manifold.}
+Task~15 does not introduce an arbitrary manifold.  It instantiates the canonical smooth manifold structure already carried by the finite-dimensional real vector space $\Sspin$.  The formal endpoints include
+\begin{equation}
+\begin{gathered}
+\mcode{Task15.carrier_isManifold},\\
+\mcode{Task15.tangentSpace_eq},\\
+\mcode{Task15.tangentBundle_trivial}.
+\end{gathered}
+\end{equation}
+so the tangent bundle is canonically trivial.  This is a \code{CANONICAL_INSTANCE}, not a new manifold primitive for the flat branch.
+
+\paragraph{Causality.}
+The flat causal relation remains the cone order
+\begin{equation}
+x\preceq y\quad\Longleftrightarrow\quad y-x\in\Cone,
+\end{equation}
+and chronology is inherited separately.  Task~15 uses no additional causal axiom in its differential-form, Hodge, Clifford-action, or first-order-operator constructions.  Stronger global statements such as global hyperbolicity are not formalized; their absence is not reclassified as new primitive input.
+
+\begin{status}[What the audit does and does not show]
+For this fixed flat branch, four-dimensionality, smoothness of the carrier, and the causal order are not three fresh independent assumptions at Task~15.  This is a statement about the dependency graph of the present construction.  It is not a theorem that arbitrary relativistic field theories can always dispense with dimension, manifold, or causal hypotheses.
+\end{status}
+
+\subsection{Differential forms, exterior derivative, and the transported Hodge operator}
+
+Task~15 instantiates smooth differential forms on the canonical real manifold and uses mathlib's exterior derivative.  With \code{Task15.Form k} and \code{Task15.IsSmoothForm}, the central differential identity is
+\begin{equation}
+\boxed{d^2=0}
+\end{equation}
+formalized as \code{Task15.dd_eq_zero}.  No connection is required for this stage.
+
+The algebraic Hodge operator from the frozen bivector branch acts on $\Lambda^2\Sspin$, whereas differential 2-forms take values in $\Lambda^2\Sspin^*$.  Task~15 does not identify these spaces by notation.  Instead the nondegenerate Lorentz form first produces the musical isomorphism $B^{\flat}:\Sspin\simeq\Sspin^*$, which is extended to bivectors and packaged as \code{Task15.musEquiv}.  The pointwise 2-form Hodge operator is then defined by transport,
+\begin{equation}
+\star_{\mathrm{form}}
+=\operatorname{mus}\circ\star\circ\operatorname{mus}^{-1},
+\end{equation}
+with
+\begin{equation}
+\mcode{Task15.starForm_mus},
+\qquad
+\star_{\mathrm{form}}^2=-I,
+\end{equation}
+proved as \code{Task15.starForm_starForm}.  The existing orientation sign is preserved rather than re-chosen.
+
+\subsection{The first Maxwell-type equation is derived for exact fields}
+
+For a smooth 1-form $A$, define
+\begin{equation}
+F=dA.
+\end{equation}
+Then \code{Task15.dF_zero_of_exact} proves
+\begin{equation}
+\boxed{F=dA\quad\Longrightarrow\quad dF=0}
+\end{equation}
+from $d^2=0$.  Likewise \code{Task15.gauge_redundancy} proves the purely differential redundancy
+\begin{equation}
+A\longmapsto A+d\chi,
+\qquad
+d(A+d\chi)=dA.
+\end{equation}
+At this point this is only an equivalence of potential descriptions.  No physical gauge group, principal bundle, or coupling is introduced.
+
+The converse local-exactness statement is not formalized for the exterior-derivative API used in this project.  It is therefore \code{NOT_YET_FORMALIZED}, not evidence for new input.
+
+\subsection{The second Maxwell-type equation is not kinematical}
+
+The strongest Task-15 falsification result concerns
+\begin{equation}
+d\star F=0.
+\end{equation}
+An explicit exact smooth field is constructed from the frozen Lorentz frame:
+\begin{equation}
+F_{\mathrm{ex}}=x^0\,\bigl(B^\flat 1\wedge B^\flat e_0\bigr),
+\end{equation}
+with a smooth potential $A_{\mathrm{ex}}$.  The source proves
+\begin{equation}
+F_{\mathrm{ex}}=dA_{\mathrm{ex}},
+\qquad
+dF_{\mathrm{ex}}=0,
+\qquad
+d\star F_{\mathrm{ex}}\neq0,
+\end{equation}
+packaged as \code{Task15.second_equation_independent}.  Therefore
+\begin{equation}
+\boxed{F=dA\ \text{and}\ dF=0\quad\not\Longrightarrow\quad d\star F=0.}
+\end{equation}
+This justifies a genuinely strong frontier statement: the second source-free Maxwell-type equation is not an identity or consequence of the frozen kinematical/Hodge data.  Imposing it selects a proper subclass of fields and therefore constitutes additional dynamical mathematical input relative to that baseline.
+
+\subsection{Quadratic variational density is not uniquely selected}
+
+The frozen $B$ and Hodge structures canonically provide a Lorentz-compatible pairing on bivectors.  Task~15 forms two quadratic densities,
+\begin{equation}
+L_1(z)=\langle z,z\rangle_B,
+\qquad
+L_2(z)=\langle z,\star z\rangle_B,
+\end{equation}
+and proves with \code{Task15.quadratic_density_not_unique} that
+\begin{equation}
+\forall z:\ aL_1(z)+bL_2(z)=0
+\quad\Longrightarrow\quad a=b=0.
+\end{equation}
+Thus the frozen data do not uniquely select a single quadratic density.  Selection of a variational density is therefore underdetermined by the tested invariances.  By contrast, integration over the noncompact carrier, boundary/decay hypotheses, and the Euler--Lagrange derivation are \code{NOT_YET_FORMALIZED}.  The paper consequently distinguishes the proved nonuniqueness of the density from the still-unformalized action functional.
+
+\subsection{Global Hodge phase and the local-phase obstruction}
+
+Because $\star^2=-I$, Task~15 obtains the canonical one-parameter circle action
+\begin{equation}
+R_\theta=\cos\theta\,I+\sin\theta\,\star,
+\end{equation}
+with group law and $2\pi$ periodicity formalized by \code{Task15.phaseRot_zero}, \code{Task15.phaseRot_add}, \code{Task15.phaseRot_comp}, and \code{Task15.phaseRot_periodic}.  This action is intrinsic on the bivector/Hodge branch, subject to the already tracked orientation sign.
+
+The global action does not localize for free.  Task~15 constructs a smooth nonconstant angle $\theta(x)$ and a closed smooth 2-form $F$ such that
+\begin{equation}
+dF=0,
+\qquad
+d\bigl(R_{\theta(x)}F\bigr)\neq0,
+\end{equation}
+packaged as \code{Task15.local_phase_needs_comparison}.  The precise Task-15 conclusion that survives Task~16 is
+\begin{equation}
+\boxed{\text{ordinary }d\text{ is insufficient for position-dependent phase covariance}.}
+\end{equation}
+What kind of additional local structure is necessary is a separate question hardened below.
+
+\subsection{Spinorial and first-order branches}
+
+Task~15 does not define a spinor by importing standard gamma matrices.  It introduces an abstract interface \code{Task15.CliffordAction S} satisfying the Clifford square relation
+\begin{equation}
+c(x)^2=\NS(x)I.
+\end{equation}
+Given such an action, the flat derivative and Clifford multiplication canonically define the first-order operator \code{Task15.diracOp}.  A concrete module
+\begin{equation}
+S_{\mathrm W}=\C^2\oplus\C^2
+\end{equation}
+is exhibited by \code{Task15.weylAction}, but this witness passes through the frozen Hermitian/matrix comparison layer.  Consequently the current formal status is deliberately split:
+\begin{itemize}
+\item the Clifford-action interface and the Dirac-type operator given a module are canonical constructions;
+\item existence of the displayed Weyl/Dirac-style witness is comparison-assisted;
+\item no intrinsic theorem currently selects a unique spinor module, and no particle interpretation is attached to it.
+\end{itemize}
+
+Task~15 initially classified the coefficient $m$ in
+\begin{equation}
+D\psi=m\psi
+\end{equation}
+as new input using a dilation argument.  Task~16 shows that this classification was too strong; the corrected mass frontier is given in \cref{sec:task16mass}.
+
+\subsection{Intrinsic null and transverse structure}
+
+The null branch requires neither the comparison spinor module nor any new differential equation.  Define
+\begin{equation}
+\mathcal N^+
+=\{k\in\Sspin:\NS(k)=0,\ k\in\Cone,\ k\neq0\}.
+\end{equation}
+Task~15 proves nonemptiness, positive-scaling closure, and $\GL$-invariance.  For every $k\in\mathcal N^+$,
+\begin{equation}
+k^\perp=\{y:\BS(k,y)=0\},
+\qquad
+\R k\subseteq k^\perp,
+\end{equation}
+and \code{Task15.finrank_transverse} establishes
+\begin{equation}
+\boxed{\dim_{\R}\bigl(k^\perp/\R k\bigr)=2.}
+\end{equation}
+This is an intrinsic dimension theorem for the transverse quotient of a future-null direction.  No little-group action, helicity theorem, propagation law, polarization state, or photon interpretation is claimed.
+
+\section{Task 16: hardening the Task-15 frontier}
+
+Task~16 is intentionally narrow.  It leaves all Task-15 Lean sources unchanged and adds four modules addressing only mass, local phase/comparison data, and positive frequency.  The complete cumulative build reports 8123 targets and zero errors.  All mathematical Task-16 endpoints use at most \mcode{propext}, \mcode{Classical.choice}, and \mcode{Quot.sound}; the classification lemmas use no axioms \cite{AristotleTask16_2026}.
+
+\subsection{Mass: Task 15 did not prove non-derivability}
+\label{sec:task16mass}
+
+Task~15 proves the covariance formula that if $D\psi=m\psi$, then the dilated field $y\mapsto\psi(\lambda y)$ satisfies an equation with coefficient $\lambda m$.  Task~16 separates this fact from the stronger claim that the mass coefficient cannot be constructed from the frozen data.
+
+First, the relevant dilations are not automorphisms of the frozen structure.  Theorems \code{Task16.sJ_dilation} and \code{Task16.dilation_jordan_iff} determine when scalar dilation intertwines the Jordan product, while \code{Task16.dilation_not_NS_preserving} and \code{Task16.dilation_not_mem_GLorWide} show that generic rescalings do not preserve the frozen norm and are not elements of the Lorentz automorphism group.  Therefore non-invariance under these maps is not a non-derivability theorem relative to the actual automorphism group.
+
+Second, the frozen structure already supplies a nonzero invariant scalar:
+\begin{equation}
+\boxed{\NS(1)=1,}
+\end{equation}
+formalized in \code{Task16.frozen_data_determine_a_nonzero_invariant_scalar}.  This does \emph{not} identify that scalar with a physical mass or with the zeroth-order coefficient in the Dirac-type operator.  It only falsifies the statement that the frozen structure contains no canonical nonzero scalar whatsoever.
+
+Third, \code{Task16.mass_solution_exists} constructs, for every $m\in\R$, a nowhere-vanishing smooth solution of the tested equation $D\psi=m\psi$ on the constructed comparison module.  Hence solvability does not select a value of $m$.
+
+Aristotle's internal Task-16 vocabulary records this as \code{MASS_NONCANONICAL}.  Version~16 adopts a slightly more conservative paper-level formulation:
+\begin{equation}
+\boxed{\text{the current structure does not select the mass slot; its ultimate status remains open}.}
+\end{equation}
+The reason is logical.  The proved theorems invalidate the Task-15 dilation argument and prove non-selection by the tested solvability criterion, but they do not establish a universal theorem excluding every possible canonical rule connecting existing invariants to the mass coefficient.  Accordingly this paper does not upgrade the result to a global noncanonicity theorem.
+
+\subsection{Local phase: additional transforming comparison data are required}
+
+Task~16 generalizes the Task-15 obstruction from 2-forms to a real normed target $M$ with a complex structure $J$, $J^2=-I$.  For a smooth field $\psi:\Sspin\to M$ and local phase $\theta$, \code{Task16.fderiv_local_phase} proves the exact first-derivative identity
+\begin{equation}
+\boxed{
+d\bigl(e^{\theta(x)J}\psi\bigr)(u)
+=e^{\theta(x)J}d\psi(u)
++d\theta_x(u)\,J\bigl(e^{\theta(x)J}\psi(x)\bigr).}
+\end{equation}
+The additional $d\theta$ term is therefore not a convention imported from gauge theory; it is the directly computed obstruction to localizing the already available global phase action.
+
+Now consider corrected first-order derivatives of the tested form
+\begin{equation}
+D_\Lambda\psi(u)=d\psi(u)+\Lambda(x,u)\psi(x).
+\end{equation}
+The theorem \code{Task16.no_fixed_comparison_data_is_locally_covariant} proves that no datum $\Lambda$ which is held fixed under local phase change makes this operator locally covariant for all phases and fields.  Within this explicitly stated class one therefore has the proved necessity
+\begin{equation}
+\boxed{\text{additional local comparison data which themselves transform are required}.}
+\end{equation}
+
+Task~16 then constructs the transformation
+\begin{equation}
+\Lambda\longmapsto
+R_\theta\Lambda R_{-\theta}-d\theta\,J
+\end{equation}
+(as \code{Task16.gaugeT}) and proves exact covariance with \code{Task16.gauge_restores_covariance}.  Crucially, the theorem works for every initial $\Lambda$.  Moreover \code{Task16.compensator_not_unique} and \code{Task16.id_not_smul_J} exhibit inequivalent compensating data, including data not restricted to the phase line $\R J$.  Thus covariance alone does not select a unique compensator or force the tested data to be $\mathfrak u(1)$-valued.
+
+The source's internal verdict name \code{CONNECTION_NONUNIQUE} is stronger terminology than the formal carrier warrants.  The current theorems concern endomorphism-valued comparison data $\Lambda(x,u)$; they do not prove locality/Leibniz axioms sufficient to characterize all such operators as connections, and exhaustivity of $D=d+\Lambda$ is explicitly \code{NOT_YET_FORMALIZED}.  Version~16 therefore records the exact paper-level result as
+\begin{center}
+\fbox{\parbox{0.86\textwidth}{\centering Compensating local comparison data are required and nonunique; the connection characterization remains open.}}
+\end{center}
+No principal bundle, curvature, structure group, minimal coupling, or electromagnetic interpretation follows from this theorem alone.
+
+\subsection{Positive frequency: the Task-15 conclusion was premature}
+
+Task~15 had used the nonuniqueness of algebraic complex structures satisfying $J^2=-I$ to classify a positive-frequency splitting as new input.  Task~16 correctly restricts the scope of that result.  The theorem \code{Task16.sq_neg_one_underdetermined_on_bivectors} proves that the equation $J^2=-I$ alone does not select a unique complex structure on the finite-dimensional bivector space.  It does not address positive frequency on a dynamical solution space.
+
+Task~16 nevertheless constructs two prerequisites already available from the Task-15 Dirac-type operator: \code{Task16.solSpace}, the real subspace of differentiable massless solutions, and a translation/time-translation action preserving it through \code{Task16.translate_mem_solSpace} and \code{Task16.timeTranslate_mem_solSpace}.  Two essential ingredients are still absent:
+\begin{equation}
+\begin{gathered}
+\text{an energy/frequency observable or spectral notion},\\
+\text{an invariant bilinear/symplectic pairing on the solution space}.
+\end{gathered}
+\end{equation}
+Hence the stronger question whether future orientation plus translation/Poincar\'e covariance can select a positive-energy sector has no formal target yet.  The correct status is
+\begin{equation}
+\boxed{\mcode{POSITIVE_FREQUENCY_PREMATURE}}
+\end{equation}
+with four-way class \code{NOT_YET_FORMALIZED}.  Neither canonicity nor noncanonicity has been proved.
+
+\section{What Tasks 15--16 actually establish about the field-theory frontier}
+
+The cumulative result is best read as a stratified dependency statement rather than as a reconstruction of a named physical theory:
+\begin{equation}
+\begin{array}{c}
+\text{Task-14 Lorentz/Clifford/spin baseline}\\
+\downarrow\\
+\text{canonical smooth carrier, forms, }d,\ d^2=0\\
+\downarrow\\
+F=dA\ \Longrightarrow\ dF=0,
+\qquad
+A\sim A+d\chi\\
+\downarrow\\
+\boxed{d\star F=0\ \text{is not implied}}\\
+\end{array}
+\end{equation}
+while independently
+\begin{equation}
+\begin{array}{ccc}
+\star^2=-I &\Longrightarrow& \text{global circle action}\\
+&&\downarrow\ \text{localize angle}\\
+&&d\theta\text{ obstruction}\\
+&&\downarrow\\
+&&\text{transforming local comparison data required},
+\end{array}
+\end{equation}
+and
+\begin{equation}
+\begin{array}{ccc}
+\text{Clifford-action interface}&\Longrightarrow&\text{Dirac-type first-order operator},\\
+\mathcal N^+&\Longrightarrow&\dim(k^\perp/\R k)=2.
+\end{array}
+\end{equation}
+
+Three distinctions are essential.
+\begin{enumerate}[label=\arabic*.]
+\item The project has reached a \emph{dynamical-selection boundary} at $d\star F=0$ and at the choice of variational density.  These are stronger results than mere missing formalization because explicit counterexamples/nonuniqueness are proved.
+\item The local-phase analysis has reached a \emph{comparison-data boundary}: the ordinary derivative and any fixed compensator fail, while transforming compensators restore covariance.  The geometric connection layer itself has not yet been characterized.
+\item The quantization question has \emph{not} yet reached an analogous obstruction theorem.  Positive frequency is premature, and Hilbert/Fock, CAR/CCR, vacuum/state selection, operator-valued distributions, and interacting quantum dynamics lie beyond the currently formalized carrier.
+\end{enumerate}
+
+This stratification prevents the absence of a construction from being confused with a theorem of impossibility.
+
+\section{Cumulative dependency ledger through Task 16}
+
+\small
+\begin{longtable}{p{0.19\textwidth}p{0.27\textwidth}p{0.18\textwidth}p{0.25\textwidth}}
+\toprule
+\textbf{Object/result} & \textbf{Principal declaration} & \textbf{Status} & \textbf{Boundary}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Object/result} & \textbf{Principal declaration} & \textbf{Status} & \textbf{Boundary}\\
+\midrule
+\endhead
+Affine group $\GP$ & \code{gpMulEquivPoincare} & intrinsic construction + standard identification & Standard Poincar\'e target appears only after $\GP$.\\
+Strict causal decomposition & \code{cstrict_iff_chron_or_null} & \code{PROVED_INTRINSIC} & Distinguishes chronology from null strict causality.\\
+Smooth shell & \code{shell_isManifold} & \code{PROVED_INTRINSIC} & Uses canonical real smooth structure.\\
+Tangent metric & \code{tangent_pos_definite} & \code{PROVED_INTRINSIC} & $T_x\Hshell=x^{\perp_B}$ and $-B>0$.\\
+Set-level quotient & \code{shellEquivQuotient} & \code{PROVED_INTRINSIC} & Not yet a smooth homogeneous-space diffeomorphism.\\
+Bivector Lie algebra & \code{bivectorLieEquiv} & \code{PROVED_INTRINSIC} & Lie bracket transported and explicitly related to wedges.\\
+Hodge equivariance & \code{hodge_equivariant} & \code{PROVED_INTRINSIC} & Proper component only; orientation reversal is anti-equivariant.\\
+Hodge split & \code{hodge_complex_split}, \code{finrank_LamPlus}, \code{finrank_LamMinus} & \code{PROVED_INTRINSIC} (scalar extension) & $3+3$ complex decomposition.\\
+Even Clifford isomorphism & \code{evenEquivCl3} & \code{PROVED_INTRINSIC} & $\ClEven\simeq\Clthree$.\\
+Clifford--Hodge bridge & \code{iota_hodgeStar} & \code{PROVED_INTRINSIC} & Exact sign fixed by conventions.\\
+Orientation relation & \code{orientation_z2_comparison} & \code{PROVED_DISCRETE_COMPONENT_SELECTION} & \code{CANONICALLY_LINKED_BUT_DISTINCT}.\\
+Spin cover surjectivity & \code{spinCover_surjective} & \code{PROVED_INTRINSIC} & Surjective onto intrinsic $\GL$.\\
+Kernel $\{\pm1\}$ & \code{spinCover_kernel} & \code{PROVED_COMPARISON_ASSISTED} & Converse uses Task-9 centre theorem/Pauli route.\\
+$\SpinP\simeq\SLtwoC$ & \code{spinEquivSL2} & \code{PROVED_STANDARD_IDENTIFICATION} & Positive audit control confirms \code{Complex} dependence.\\
+Wide-group split & \code{Task9.wideEquivSemidirect} & \code{PROVED_DISCRETE_COMPONENT_SELECTION} & Optional Task-9 item closed during continuation.\\
+Four-dimensional carrier & \code{Task15.finrank_carrier_split} & \code{DERIVED} & Three-dimensional Euclidean datum remains inherited from Version~9.\\
+Canonical smooth affine carrier & \code{Task15.carrier_isManifold}, \code{tangentBundle_trivial} & \code{CANONICAL_INSTANCE} & No arbitrary manifold introduced.\\
+Exterior derivative and $d^2=0$ & \code{Task15.dd_eq_zero} & \code{CANONICAL_INSTANCE / DERIVED} & Ordinary differential-form calculus on the flat carrier.\\
+Exact-field closure $F=dA\Rightarrow dF=0$ & \code{Task15.dF_zero_of_exact} & \code{DERIVED} & Directly from $d^2=0$.\\
+Potential redundancy $A\sim A+d\chi$ & \code{Task15.gauge_redundancy} & \code{DERIVED} & Representation redundancy only; no physical gauge group claimed.\\
+Second equation $d\star F=0$ & \code{Task15.second_equation_independent} & \code{NEW_INPUT_REQUIRED} & Explicit exact closed field violates it.\\
+Quadratic density selection & \code{Task15.quadratic_density_not_unique} & underdetermined / selection required & Two independent invariant quadratic densities; full action functional not yet formalized.\\
+Global Hodge phase & \code{Task15.phaseRot} & \code{CANONICAL_CONSTRUCTION} & Generated by the already derived $\star^2=-I$.\\
+Local phase with ordinary $d$ & \code{Task15.local_phase_needs_comparison} & \code{ORDINARY_D_INSUFFICIENT} & Explicit nonconstant phase destroys closedness.\\
+Transforming comparison data & \code{Task16.no_fixed_comparison_data_is_locally_covariant}, \code{gauge_restores_covariance} & required in tested first-order class & Fixed data fail; transformed data restore covariance.\\
+Compensator uniqueness & \code{Task16.compensator_not_unique} & nonunique & Does not yet amount to a classification of connections.\\
+Connection structure & --- & \code{NOT_YET_FORMALIZED} & Exhaustivity, locality and Leibniz characterization absent.\\
+Clifford-action interface & \code{Task15.CliffordAction} & \code{CANONICAL_CONSTRUCTION} & Module remains a parameter.\\
+Concrete Weyl-style module & \code{Task15.weylAction} & \code{COMPARISON_ASSISTED} & Constructed through frozen Hermitian/matrix model.\\
+Dirac-type operator & \code{Task15.diracOp} & canonical given module & Flat derivative plus Clifford action.\\
+Mass coefficient & \code{Task16.mass_solution_exists}, \code{frozen_data_determine_a_nonzero_invariant_scalar} & not selected / \code{OPEN} & Task-15 non-derivability claim withdrawn; no universal selection/nonselection theorem.\\
+Null transverse quotient & \code{Task15.finrank_transverse} & \code{CANONICAL_CONSTRUCTION} & $\dim_\R(k^\perp/\R k)=2$; no particle/helicity claim.\\
+Massless solution space & \code{Task16.solSpace} & \code{DERIVED} given module & Time translations preserve it.\\
+Positive frequency & \code{Task16.frequencyVerdict} & \code{PREMATURE / NOT_YET_FORMALIZED} & No energy/frequency notion or invariant solution-space pairing.\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Open downstream boundaries after Task 16}
+
+The earlier geometric boundaries from Version~14 remain open: smooth Lie-group packaging of $\GL$, upgrading $\Hshell\simeq\GL/K$ to a smooth homogeneous-space diffeomorphism, geodesic/distance/curvature theorems for the shell, an intrinsic proof of the spin-kernel converse, and any exhaustivity theorem for the branch collection.
+
+Tasks~15--16 add a second family of downstream boundaries.
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Local exactness / Poincar\'e lemma.}  The converse $dF=0\Rightarrow F=dA$ on suitable star-shaped domains is mathematically expected but not formalized for the exterior-derivative API used here.
+\item \textbf{Integration and Euler--Lagrange calculus.}  Integration of the relevant 4-forms, decay/compact-support conditions on the noncompact carrier, and the derivation of field equations from an action remain \code{NOT_YET_FORMALIZED}.  This is separate from the already proved nonuniqueness of quadratic densities.
+\item \textbf{Connection characterization.}  Transforming compensating comparison data are formally necessary within the tested class, but a theorem identifying the admissible local data with a geometric connection, curvature, or a specific structure group is absent.
+\item \textbf{Intrinsic spinor-module selection.}  A concrete module exists comparison-assisted; no intrinsic minimality or uniqueness theorem selects it.
+\item \textbf{Mass selection.}  Every tested real mass coefficient is realized and the frozen data contain invariant scalars, but no proved principle connects an invariant scalar to the mass slot or proves that no such principle can exist.
+\item \textbf{Null little group and helicity.}  The intrinsic two-dimensional transverse quotient is proved; its stabilizer action and any helicity decomposition are not.
+\item \textbf{Positive frequency and quantization.}  A massless solution space and time translations exist, but energy/frequency and an invariant solution-space pairing do not.  Therefore positive-frequency selection is premature; Hilbert/Fock completion, CAR/CCR, state/vacuum selection and quantum fields remain beyond the formal frontier.
+\end{enumerate}
+
+The status discipline is important: only items with an actual counterexample or nonuniqueness theorem are labelled as requiring a new selection.  Missing carriers or missing library/formal layers remain open or not yet formalized.
+
+\section{Explicit nonclaims and interpretation of the Version-16 frontier}
+
+Version~16 moves beyond pure kinematics into the accessibility analysis of local fields, but it still does not claim a completed physical field theory.  In particular, it does not identify any formal object as an electron or photon and does not derive a physical electromagnetic interaction.
+
+The following are \emph{not} established:
+\begin{itemize}
+\item the full source-free Maxwell system as a consequence of the frozen baseline --- only $dF=0$ for exact fields is derived, while $d\star F=0$ is shown independent of that kinematical chain;
+\item a uniquely selected Maxwell action or a completed variational principle;
+\item a principal $U(1)$ bundle, a geometric connection, curvature, minimal coupling, or a physical charge normalization;
+\item an intrinsically selected spinor module, an electron interpretation, or a derived physical mass;
+\item a little-group/helicity classification or a photon interpretation of the two-dimensional null transverse quotient;
+\item a positive-frequency decomposition, one-particle Hilbert space, CAR/CCR algebra, Fock space, vacuum/state, operator-valued distribution, quantized gauge field, interacting quantum field theory, renormalization, or Feynman rules.
+\end{itemize}
+
+The value of the Task-15/16 branch is therefore diagnostic.  It shows that several background structures often introduced as separate starting data are already inherited, derived, or canonical in this specific flat construction, while the second Maxwell-type equation and variational selection mark genuine dynamical boundaries.  It also shows that localization of an already derived global complex phase forces transforming comparison data without yet determining the full geometry of a gauge connection.  Finally, it prevents an algebraic square-$-1$ operator from being confused with the positive-frequency complex structure of a dynamical solution space.
+
+\section{Conclusion}
+
+Version~16 preserves the machine-checked Lorentz/Clifford/spin trunk of Version~14 and extends the dependency analysis into local field structure without presupposing a target physical theory.  Task~15 shows that the existing finite-dimensional real carrier already supplies the smooth flat manifold required for ordinary differential forms; the causal order is inherited from the future cone, and the four-dimensional Lorentz carrier is derived from the earlier three-dimensional Euclidean datum rather than separately postulated at this stage.  Exterior differentiation then gives $d^2=0$, hence $F=dA\Rightarrow dF=0$ and the potential redundancy $A\sim A+d\chi$.
+
+The first hard dynamical frontier is equally explicit.  Task~15 constructs an exact closed 2-form for which $d\star F\neq0$, proving that the second source-free Maxwell-type equation is not already encoded in the Lorentz/Hodge kinematics.  It also proves that the frozen structures admit at least two linearly independent quadratic invariant densities, so the variational density is not uniquely selected by those structures alone.  These are genuine counterexample/nonuniqueness results rather than gaps in formalization.
+
+The already derived Hodge complex structure generates a global circle action.  Localizing the phase exposes the exact $d\theta\,J$ obstruction.  Task~16 strengthens this to a necessity theorem for transforming local comparison data within the tested first-order class and proves that covariance alone leaves those compensators nonunique.  The paper stops short of calling this a derived gauge connection: the locality/Leibniz/exhaustivity theorem needed to identify all admissible corrected derivatives with geometric connections is not yet present.
+
+Two Task-15 frontier claims are deliberately weakened by Task~16.  The dilation argument does not prove that a mass coefficient is mathematically new input because the dilations used are not automorphisms of the frozen structure, which already contains the invariant scalar $N(1)=1$.  At the same time every tested real mass value is realized, so the present formal structure does not select the mass slot.  This paper therefore records mass selection as open rather than claiming either derivability or universal noncanonicity.  Positive frequency is weakened further: although a massless solution space and time-translation action now exist, there is no formal energy/frequency notion or invariant solution-space pairing, so a positive-frequency decomposition is presently a premature question rather than a proved independent datum.
+
+Parallel intrinsic branches remain suggestive without receiving physical labels.  A Clifford action yields a Dirac-type operator once a module is supplied, and a future-null direction has a canonical two-dimensional transverse quotient $k^\perp/\R k$.  These results make spinorial and massless-transverse investigations accessible, but they do not yet identify electrons, photons, or their interaction.
+
+The central outcome of Tasks~15--16 is therefore a sharpened frontier:
+\begin{equation*}
+\boxed{
+\begin{array}{c}
+\text{derived/canonical local kinematics}\\
+\Downarrow\\
+F=dA\Rightarrow dF=0,\quad \star^2=-I,\quad \text{global phase},\quad D_{\rm Dirac}\text{ given a module},\quad \dim(k^\perp/\R k)=2\\
+\Downarrow\\
+\text{dynamical and local-comparison selection boundaries}\\
+\Downarrow\\
+\text{quantization questions not yet formally reached.}
+\end{array}}
+\end{equation*}
+Version~16 thus does not replace established field theory by assertion.  It tests which pieces of its usual starting architecture are actually independent in this constructive branch and records, theorem by theorem, where the current source ceases to determine the next structure.
+
+\printbibliography
+\end{document}

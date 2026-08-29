@@ -1,0 +1,1644 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=25mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Intrinsic Branching from a Derived Lorentz Structure - Version 23},
+  pdfauthor={Jan Seeck; OpenAI ChatGPT; Aristotle (Harmonic)},
+  pdfsubject={Intrinsic shell geometry from a derived Lorentz structure},
+  pdfkeywords={Lorentz structure, future unit shell, geodesics, path metric, metric completeness, Lean 4}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\AtBeginBibliography{\small\sloppy}
+\addbibresource{Intrinsic_Branching_from_a_Derived_Lorentz_Structure_v23.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\newtheorem{status}{Status statement}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Sspin}{\mathcal S}
+\newcommand{\Cone}{\mathcal C_{\mathcal S}}
+\newcommand{\NS}{N_{\mathcal S}}
+\newcommand{\BS}{B_{\mathcal S}}
+\newcommand{\GL}{G_L}
+\newcommand{\GLw}{G_L^{\mathrm{wide}}}
+\newcommand{\GP}{G_P}
+\newcommand{\Hshell}{\mathcal H}
+\newcommand{\dH}{d_{\mathcal H}}
+\newcommand{\gB}{\mathfrak g_B}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\Clthree}{\mathrm{Cl}_{3,0}(\R)}
+\newcommand{\ClLor}{\mathrm{Cl}(q_N)}
+\newcommand{\ClEven}{\mathrm{Cl}^{0}(q_N)}
+\newcommand{\wedgeS}{\Lambda^2\Sspin}
+\newcommand{\SpinP}{\operatorname{Spin}^{+}(1,3)}
+\newcommand{\SLtwoC}{SL(2,\C)}
+\urlstyle{tt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\mcode}[1]{\text{\ttfamily\detokenize{#1}}}
+
+\title{\textbf{Intrinsic Branching from a Derived Lorentz Structure}\\[0.45em]
+\large Intrinsic shell geometry: projected connection, geodesics, path distance, topology, and metric completeness\\[0.35em]
+\normalsize Version 23}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{29 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Version~23 preserves the machine-checked Lorentz/Clifford/spin baseline frozen in Version~14 and the field-accessibility frontier consolidated through Version~19, but returns to a different branch already opened in Task~10: the future unit shell.  The retained construction starts from the positive Euclidean datum $V=\R^3$, forms the real spin factor $\Sspin=\R\oplus V$, and derives its Lorentz norm $\NS$, polarization $\BS$, future cone, causal structure, and smooth future unit shell $\Hshell$.  Task~11 had already proved
+\[
+T_x\Hshell=x^{\perp_B},\qquad g_x(v,w)=-\BS(v,w),
+\]
+with $g$ positive definite on each tangent space.  Tasks~20--23 ask how much of the resulting intrinsic metric geometry follows without importing the standard hyperboloid model or any theorem about hyperbolic space.
+
+Task~20 constructs the canonical tangential projection
+\[
+P_x z=z-\BS(x,z)x
+\]
+and the projected ambient derivative $\nabla_XY=P_x(DY\cdot X)$.  The source proves tangent-valuedness, the connection identities used in the development, metric compatibility, and torsion freeness.  Accordingly the induced connection has the defining torsion-free metric properties of a Levi--Civita connection; the abstract uniqueness clause of the fundamental theorem of Riemannian geometry is not separately re-proved.  For arbitrary $x\in\Hshell$ and $v\in T_x\Hshell$, with
+\[
+a=\sqrt{-\BS(v,v)}=\sqrt{g_x(v,v)},
+\]
+the explicitly derived curve
+\[
+\gamma_{x,v}(t)=\cosh(at)x+\frac{\sinh(at)}{a}v
+\]
+(with the same Lean definition yielding the constant curve when $v=0$) remains in the selected future shell, has initial data $(x,v)$, constant speed $a$, ambient acceleration $\gamma''=a^2\gamma$, and satisfies $\nabla_{\gamma'}\gamma'=0$.  Uniqueness is proved only for twice differentiable geodesics constrained to $\operatorname{span}_{\R}\{x,v\}$; unrestricted geodesic initial-value uniqueness remains unformalized.  The earlier rapidity curve is proved downstream to be the special case through the canonical unit.
+
+Task~21 derives the intrinsic separation from the Lorentz pairing rather than assuming a hyperbolic metric.  It first proves, for $x,y\in\Hshell$,
+\[
+\BS(x,y)\ge1,\qquad \BS(x,y)=1\iff x=y,
+\]
+and then defines the paper notation
+\[
+\dH(x,y):=\operatorname{arcosh}\BS(x,y).
+\]
+(The Lean sources call this function \code{shellSep}; the notation $\dH$ is used here to avoid confusion with unrelated delta distributions.)  A tangent-space Cauchy--Schwarz estimate proves the triangle inequality, giving a genuine metric on a dedicated shell carrier.  For $x\ne y$ the canonical unit tangent
+\[
+w_{xy}=\frac{y-\BS(x,y)x}{\sqrt{\BS(x,y)^2-1}}
+\]
+generates the unit-speed geodesic $\gamma_{xy}(t)=\cosh t\,x+\sinh t\,w_{xy}$, which reaches $y$ at $t=\dH(x,y)$.  The hard step is a direct lower bound for every admissible $C^1$ shell curve $c$ joining $x$ to $y$:
+\[
+\dH(x,y)\le L_g(c).
+\]
+The proof differentiates $s(t)=\BS(x,c(t))$, uses tangential Cauchy--Schwarz, regularizes $\operatorname{arcosh}$ by $\operatorname{arcosh}(s+\varepsilon)$ to handle the singular derivative at $s=1$, integrates, and lets $\varepsilon\downarrow0$.  Hence the project-local $C^1$ path distance is exactly $\dH$, and the canonical segment is globally minimizing.  Piecewise-$C^1$ path length and uniqueness of the minimizing segment are not formalized.
+
+Task~22 proves that this newly constructed metric is topologically compatible with the already existing Task-11 smooth shell.  Because the ambient shell subtype already carries the canonical finite-dimensional product norm topology, Task~21 used a separate wrapper for the $\dH$ metric.  Task~22 proves that the identity point map between the two carriers is a homeomorphism.  One direction follows from ambient continuity of $\BS$ and $\operatorname{arcosh}$; the reverse direction reconstructs all four ambient coordinates from $\dH$-continuous pairing functions against four fixed shell points.  Quantitatively, at the canonical unit $e=(1,0)$ and $y=(t,u)\in\Hshell$,
+\[
+t=\cosh \dH(e,y),\qquad
+E(y-e)=2t(t-1)=2\cosh\dH(e,y)\bigl(\cosh\dH(e,y)-1\bigr),
+\]
+where $E$ is a derived Euclidean comparison expression.  The actual Lean ambient norm is the product/sup norm and is not replaced; instead $\|z\|^2\le E(z)\le4\|z\|^2$ is proved.  Consequently $\dH$-balls form a neighbourhood basis for the pre-existing manifold topology.  Equality of topologies is not equality of metrics, and an explicit counterexample proves the ambient metric differs from $\dH$.
+
+Task~23 then proves metric completeness directly from the Cauchy criterion, not from topology equivalence, global geodesic formulas, minimizing geodesics, or Hopf--Rinow.  A $\dH$-Cauchy sequence is bounded from the canonical unit; $t=\cosh\dH(e,x)$ and the shell equation give ambient coordinate bounds; the actual ambient norm is therefore bounded.  Finite-dimensional compactness yields an ambient convergent subsequence.  Continuity of $\NS$ and of the time coordinate proves that its limit remains on the future unit shell; the Task-22 identity homeomorphism then transports the subsequence convergence back to $\dH$.  A Cauchy sequence with a convergent subsequence converges, yielding a genuine Lean \code{CompleteSpace} instance for the intrinsic metric shell.
+
+Thus Tasks~20--23 close a coherent geometric chain
+\[
+\begin{array}{c}
+\Hshell\longrightarrow g\longrightarrow\nabla\longrightarrow
+\text{explicit geodesics}\\[0.25em]
+\Downarrow\\[-0.1em]
+\dH=\operatorname{arcosh}\BS\longrightarrow
+\text{minimizing }C^1\text{ path geometry}\\[0.25em]
+\Downarrow\\[-0.1em]
+\text{manifold-topology compatibility}\longrightarrow
+\text{metric completeness}.
+\end{array}
+\]
+No standard $H^3$ identification, sectional-curvature theorem, Hopf--Rinow theorem, general geodesic uniqueness, geodesic-completeness package, or properness instance is used or claimed.  The result is therefore an intrinsic closure of one Task-10 branch up to metric completeness, while the field-theoretic obstruction results of Versions~16--19 remain unchanged and logically separate.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz structure; future unit shell; geodesic; path metric; metric completeness; Hodge operator; connection; formal verification; Lean 4.
+
+\section{Scope, versioning, and evidential policy}
+
+Version~23 supersedes Version~19 while preserving the complete Version-14 Lorentz/Clifford/spin freeze and every theorem of the Tasks~15--19 field-accessibility branch.  The sole external paper-level mathematical input remains Version~9 \cite{SeeckV9_2026}; later versions are editorial and formal-development stages rather than new mathematical premises.  Tasks~20--23 return to the unit-shell branch already opened in Task~10 and consume only the frozen Lorentz/shell baseline plus their immediate predecessors.  They add, in order, the projected torsion-free metric connection and explicit geodesics, the intrinsic $C^1$ path metric, the metric--manifold topology bridge, and metric completeness \cite{AristotleTask20_2026,AristotleTask21_2026,AristotleTask22_2026,AristotleTask23_2026}.  The field-theoretic obstruction results of Tasks~15--19 remain unchanged and are not used to prove the shell results.
+
+The distinction matters because the task numbers mix two different notions of progress.  Task~10 opened a new mathematical branching programme.  Task~11 specified a large hardening and closure programme.  The next Aristotle invocations continued that same programme after execution timeouts; consequently the formal repository records the mathematical continuation as Task-11 Phases~I--VI.  Task labels 12 and 13 are therefore provenance labels for continuation runs, not claims that the mathematics decomposes canonically into separate ``Task-12'' and ``Task-13'' theories.  The final source state, not any intermediate phase report, is authoritative \cite{AristotleTask11_14_2026}.
+
+Throughout this paper the following status vocabulary is used.
+
+\begin{longtable}{p{0.30\textwidth}p{0.62\textwidth}}
+\toprule
+\textbf{Status} & \textbf{Meaning}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Status} & \textbf{Meaning}\\
+\midrule
+\endhead
+\code{PRIMITIVE} & Input of the frozen paper-level baseline.\\
+\code{PROVED_INTRINSIC} & The relevant proof closure contains none of the forbidden comparison constants tested by the mechanical audit.\\
+\code{PROVED_CANONICAL_INSTANCE} & A canonical structure already available on the finite-dimensional real carrier is instantiated rather than postulated as new primitive data.\\
+\code{PROVED_DISCRETE_COMPONENT_SELECTION} & A discrete component or orientation statement is proved and explicitly tracked.\\
+\code{PROVED_COMPARISON_ASSISTED} & The statement concerns intrinsic objects but the existing proof traverses a comparison result.\\
+\code{PROVED_STANDARD_IDENTIFICATION} & An already constructed intrinsic object is identified afterwards with a standard target object.\\
+\code{OPEN_DOWNSTREAM} / \code{NOT_YET_FORMALIZED} & No proof is currently present.  This is not evidence that new input is mathematically necessary.\\
+\code{DERIVED} & Follows formally from inherited structures or earlier proved constructions.\\
+\code{CANONICAL_CONSTRUCTION} / \code{CANONICAL_INSTANCE} & Constructed functorially or instantiated canonically from already available data; not a new independent primitive.\\
+\code{NEW_INPUT_REQUIRED} & A stronger status reserved here for an actual obstruction or proved nonuniqueness showing that the frozen data do not determine the requested selection.\\
+\code{REFUTED} & An explicit theorem or counterexample proves that the proposed implication fails.\\
+\code{RESTRICTION / CONDITIONAL} & A downstream theorem is valid only after an additional hypothesis which is not derived by the current upstream structure.\\
+\code{OPEN} / \code{PREMATURE} & The current formal carrier or prerequisites are insufficient even to state the stronger selection problem without adding further development.\\
+\bottomrule
+\end{longtable}
+
+\begin{boundary}[No retrospective strengthening]
+A result is not upgraded from comparison-assisted to intrinsic merely because the final theorem is true.  Likewise, an unformalized downstream statement is not classified as \code{NEW_INPUT_REQUIRED} unless a theorem establishes such necessity.
+\end{boundary}
+
+\section{Frozen Version-9 input}
+
+The real carrier is the spin factor
+\begin{equation}
+\Sspin=\R\oplus V,\qquad V=\R^3,
+\end{equation}
+with the positive Euclidean form $\langle\cdot,\cdot\rangle_V$ on $V$ and
+\begin{align}
+\NS(a,u)&=a^2-\langle u,u\rangle_V,\\
+\BS((a,u),(b,v))&=ab-\langle u,v\rangle_V.
+\end{align}
+The square cone $\Cone$ selects the future component, and the proper intrinsic Lorentz group is
+\begin{equation}
+\GL=
+\left\{
+F\in\operatorname{GL}_{\R}(\Sspin):
+\NS(Fx)=\NS(x),\ F^{-1}(\Cone)=\Cone,\ \det_{\R}F=1
+\right\}.
+\label{eq:GL}
+\end{equation}
+The wider norm-and-cone group without the determinant-one condition is denoted $\GLw$.  The standard identification $\GL\simeq\SOplus$ is downstream of \eqref{eq:GL}; it is not used to define $\GL$.
+
+The same Version-9 baseline supplies the real Clifford algebra
+\begin{equation}
+\Clthree=\mathrm{Cl}_{3,0}(\R)
+\end{equation}
+constructed from $(V,\langle\cdot,\cdot\rangle_V)$, together with the ordered pseudoscalar
+\begin{equation}
+\omega=e_0e_1e_2,\qquad \omega^2=-1.
+\end{equation}
+Its exact centre and faithful comparison with $M_2(\C)$ were proved in Version~9 through a Pauli representation.  That comparison layer remains available, but Version~14 distinguishes carefully when later proofs consume it.
+
+\section{Tasks 10--14 as a formal development timeline}
+
+\begin{longtable}{p{0.10\textwidth}p{0.24\textwidth}p{0.57\textwidth}}
+\toprule
+\textbf{Task} & \textbf{Role} & \textbf{Formal effect}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Task} & \textbf{Role} & \textbf{Formal effect}\\
+\midrule
+\endhead
+10 & Branch construction & Constructs affine, causal, unit-shell, bivector/Lie and Hodge branches from the Version-9 endpoint; records explicit boundaries and comparison theorems.\\
+11 & Hardening and closure programme & Repairs proof leaks and terminology, strengthens audits, packages the bivector Lie algebra, develops smooth shell/Hodge/Clifford/spin obligations.\\
+12--13 & Continuation runs & Continue the same Task-11 mathematical programme after time-limited runs.  The repository records the mathematical progression as Phases I--VI; no artificial theorem ownership is assigned here to a particular \code{Proceed} invocation.\\
+14 & Release/freeze closure & Adds no mathematics.  Consolidates documentation, archives historical checkpoints, creates the final report and freeze manifest, and reruns the final build and audits.\\
+\bottomrule
+\end{longtable}
+
+This timeline is an engineering provenance statement.  The mathematical dependency graph is given by the theorems and imports, not by execution-session boundaries.
+
+\section{Task 10: the Lorentz endpoint becomes a branching node}
+
+Task~10 is a strict downstream consumer of the Version-9 endpoint \cite{AristotleTask10_2026}.  No earlier theorem statement is modified.  Branches 1--4 introduce no new continuous primitive; the Hodge branch consumes one explicitly recorded discrete orientation datum.
+
+\subsection{Affine/Poincar\'e branch}
+
+The additive group of the already available carrier provides translations,
+\begin{equation}
+T=(\Sspin,+).
+\end{equation}
+Because each element of $\GL$ is real-linear, there is a canonical action $\GL\to\operatorname{Aut}(T)$ and therefore the semidirect product
+\begin{equation}
+\boxed{\GP=T\rtimes\GL.}
+\end{equation}
+Its affine action is $(a,L)\cdot x=a+Lx$.  Theorems \code{pact_one}, \code{pact_mul} and \code{pact_faithful} establish the action law and faithfulness.  \code{pact_conj_translate} proves covariance under change of base point, so using $\Sspin$ as its own affine carrier does not make the selected coordinate origin a structural invariant.  Only afterwards is $\GP$ identified with the standard proper orthochronous Poincar\'e group.
+
+\subsection{Causal-order branch}
+
+The cone defines
+\begin{equation}
+x\preceq y\quad\Longleftrightarrow\quad y-x\in\Cone.
+\end{equation}
+Reflexivity, transitivity and antisymmetry follow respectively from $0\in\Cone$, additive closure and pointedness.  The resulting \code{causalPartialOrder} is invariant under $\GL$, translations and the full affine group $\GP$.  Separately, the sign of $\NS(y-x)$ gives the positive/null/negative trichotomy.
+
+Task~10 also defines the chronological/timelike relation
+\begin{equation}
+x\ll y\quad\Longleftrightarrow\quad y-x\in\operatorname{IntFuture}.
+\end{equation}
+The initial report language risked identifying this with the strict part of $\preceq$.  That is not correct because future-null separation is strict causal but not chronological.  The exact relation is repaired in the Task-11 programme below.
+
+\subsection{Unit future shell and rapidity closure}
+
+Define
+\begin{equation}
+\Hshell=\{x\in\Sspin:\NS(x)=1,\ x\in\Cone\}.
+\end{equation}
+Task~10 proves $\GL$-invariance, transitivity, the orbit description $\Hshell=\GL\cdot1_{\Sspin}$, and identifies the stabilizer of the unit with the intrinsic spatial rotation subgroup.  The algebraic tangent candidate at $x$ is $x^{\perp_{\BS}}$, and $-\BS$ is positive on its nonzero vectors.
+
+The earlier reciprocal rapidity law reappears internally.  Along a distinguished spatial axis, the shell point
+\begin{equation}
+x_\eta=(\cosh\eta,\sinh\eta,0,0)
+\end{equation}
+satisfies
+\begin{align}
+\BS(x_{\eta_1},x_{\eta_2})&=\cosh(\eta_1-\eta_2),\\
+B_{x_{\eta_1}}x_{\eta_2}&=x_{\eta_1+\eta_2},
+\end{align}
+and in null coordinates $u=y_0+y_1$, $v=y_0-y_1$ the boost acts as
+\begin{equation}
+u\mapsto e^\eta u,\qquad v\mapsto e^{-\eta}v.
+\end{equation}
+Thus the reciprocal exponential action is recovered as a theorem inside the unit-shell geometry rather than reintroduced as input.
+
+\subsection{Bivector/Lie branch}
+
+Let
+\begin{equation}
+\gB=\{A\in\operatorname{End}_{\R}(\Sspin):
+\BS(Ax,y)+\BS(x,Ay)=0\ \forall x,y\}.
+\end{equation}
+For $u,v\in\Sspin$ define
+\begin{equation}
+K_{u,v}x=\BS(v,x)u-\BS(u,x)v.
+\end{equation}
+This is alternating in $(u,v)$ and therefore induces a linear map
+\begin{equation}
+\Phi:\wedgeS\longrightarrow\gB.
+\end{equation}
+Task~10 proves directly that $\Phi$ is bijective and that $\gB$ is closed under the commutator.  It then compares $\gB$ with the standard matrix algebra $\mathfrak{so}(1,3)$.  At this stage, however, $\wedgeS$ itself has not yet been packaged as a Lie algebra; Task~11 repairs that omission.
+
+\subsection{Hodge branch}
+
+After fixing one orientation via the real volume form \code{volS}, Task~10 constructs a unique Hodge operator
+\begin{equation}
+\star:\wedgeS\to\wedgeS
+\end{equation}
+with
+\begin{equation}
+\boxed{\star^2=-I.}
+\end{equation}
+Reversing the orientation replaces $\star$ by $-\star$.  This is a discrete input, not a new continuous primitive.  Task~10 does not yet prove Lorentz equivariance of $\star$ or its relation to the Clifford pseudoscalar $\omega$.
+
+\begin{status}[Task-10 closure]
+Task~10 proves the requested branch closure, not maximal or exhaustive closure.  This distinction is later frozen formally as \code{REQUESTED_BRANCH_CLOSURE}.
+\end{status}
+
+\section{Tasks 11--13: cumulative hardening and closure}
+
+The next three Aristotle task invocations should be read as one cumulative formal programme.  The final repository preserves six historical phase reports but designates the final source and \code{REPORT_TASK11_FINAL.md} as authoritative \cite{AristotleTask11_14_2026}.
+
+\subsection{Phase I: causal repair, intrinsic shell proof, theorem-level audit, Lie packaging}
+
+The strict causal relation is defined as strictness of the partial order,
+\begin{equation}
+C_{<}(x,y)\;:\Longleftrightarrow\;x\preceq y\ \wedge\ x\neq y,
+\end{equation}
+while chronology remains $x\ll y$.  The final theorem is the exact decomposition
+\begin{equation}
+\boxed{C_{<}(x,y)\Longleftrightarrow (x\ll y)\ \lor\ \operatorname{NullSep}(x,y),}
+\end{equation}
+with disjoint timelike and null cases.  Lean declarations include \code{cstrict_of_chron}, \code{cstrict_not_imp_chron}, and \code{cstrict_iff_chron_or_null}.
+
+The earlier shell-transitivity proof contained a proof-level path through the Hermitian comparison layer to establish the determinant of a spatial reflection.  Task~11 replaces this by direct real-coordinate lemmas, including \code{spatialReflI_det}, and rebuilds \code{shell_transitiveI} and \code{shell_eq_orbitI} without the comparison detour.
+
+The audit is strengthened materially.  Instead of checking only the text of intrinsic definitions, \code{Task11IntrinsicDependencyAudit.lean} recursively checks theorem proof closures and module import boundaries and carries positive controls demonstrating sensitivity.  This stronger audit is a formal part of the build: an audit failure is a build failure.
+
+Finally, the commutator bracket is transported through $\Phi$ to $\wedgeS$:
+\begin{equation}
+[\alpha,\beta]_{\Lambda^2}
+=\Phi^{-1}[\Phi(\alpha),\Phi(\beta)]_{\gB}.
+\end{equation}
+This produces a genuine Lie-ring/Lie-algebra structure and a Lie equivalence
+\begin{equation}
+\boxed{\wedgeS\simeq_{\mathrm{Lie}}\gB,}
+\end{equation}
+with \code{bracketL_wedge} giving a direct wedge-level formula.
+
+\subsection{Phase II: canonical topology, smooth shell, tangent metric}
+
+Because $\Sspin$ is already a finite-dimensional real vector space, its ordinary topology and smooth structure are canonical instances rather than new physical or continuous primitives.  Task~11 makes those instances explicit and proves a coordinate homeomorphism $\Sspin\simeq\R^4$.
+
+The norm has derivative
+\begin{equation}
+(d\NS)_x(v)=2\BS(x,v).
+\end{equation}
+On the unit shell this derivative is nonzero, so $\Hshell$ is a regular level set.  An explicit global parametrisation
+\begin{equation}
+v\in\R^3\longmapsto
+\left(\sqrt{1+\langle v,v\rangle},v\right)\in\Hshell
+\end{equation}
+provides a global chart and yields
+\begin{equation}
+\boxed{\dim\Hshell=3.}
+\end{equation}
+The tangent space is proved to be
+\begin{equation}
+T_x\Hshell=\ker((d\NS)_x)=x^{\perp_{\BS}},
+\end{equation}
+and for nonzero $v\in T_x\Hshell$,
+\begin{equation}
+-\BS(v,v)>0.
+\end{equation}
+Thus $g_x=-\BS|_{T_x\Hshell}$ is positive definite.  The set-level homogeneous-space equivalence
+\begin{equation}
+\Hshell\simeq\GL/K,
+\end{equation}
+where $K$ is the stabilizer of the unit, is also formalized.  A Lie-group structure on $\GL$ and a diffeomorphism-level quotient theorem are not yet present.
+
+\subsection{Phase III: Hodge equivariance and the $3+3$ complex split}
+
+For a $\BS$-isometry $L$, the induced action on the top exterior power multiplies the volume form by $\det L$.  Consequently, for $L\in\GL$,
+\begin{equation}
+\boxed{\star\,\Lambda^2L=\Lambda^2L\,\star,}
+\end{equation}
+while orientation-reversing $\BS$-isometries satisfy
+\begin{equation}
+\boxed{\star\,\Lambda^2L=-\Lambda^2L\,\star.}
+\end{equation}
+An explicit orientation reverser proves that $\BS$-preservation alone is insufficient for equivariance.
+
+After scalar extension to $\C$, the relation $\star^2=-I$ yields the eigenspaces
+\begin{align}
+\Lambda^2_+&=\ker(\star-iI),\\
+\Lambda^2_-&=\ker(\star+iI).
+\end{align}
+The final continuation proves both complementarity and exact dimensions:
+\begin{equation}
+\boxed{\wedgeS_{\C}=\Lambda^2_+\oplus\Lambda^2_-,\qquad
+\dim_{\C}\Lambda^2_+=\dim_{\C}\Lambda^2_-=3.}
+\end{equation}
+Complex conjugation on the scalar extension interchanges the two eigenspaces.
+
+\section{The Lorentz-Clifford and Hodge-Clifford bridges}
+
+\subsection{Even Lorentz Clifford algebra}
+
+Let $q_N$ denote the Lorentz quadratic form $\NS$ on $\Sspin$ and $\ClLor$ its real Clifford algebra, with Mathlib's sign convention
+\begin{equation}
+\iota(x)^2=q_N(x)\,1.
+\end{equation}
+Task~11 constructs a homomorphism from the even subalgebra to the already derived spatial Clifford algebra $\Clthree$, and later constructs an inverse using the universal property.  The result is the intrinsic algebra equivalence
+\begin{equation}
+\boxed{\ClEven\simeq_{\R\text{-alg}}\Clthree.}
+\label{eq:eveniso}
+\end{equation}
+The proof is audited as comparison-free.  The usual standard fact $\mathrm{Cl}^{0}_{1,3}\cong\mathrm{Cl}_{3,0}$ is therefore not inserted as a table lookup; it is derived in the project's own conventions \cite{LawsonMichelsohn1989,Porteous1995}.
+
+\subsection{Intrinsic bivector embedding}
+
+The even-Clifford construction induces an alternating bilinear map and hence a linear map
+\begin{equation}
+\iota:\wedgeS\longrightarrow\Clthree.
+\end{equation}
+In the conventions of the source,
+\begin{equation}
+\iota(x\wedge y)
+=\frac12\bigl(A(x)\overline{A(y)}-A(y)\overline{A(x)}\bigr),
+\end{equation}
+where $A$ is the paravector embedding and the bar denotes the relevant Clifford conjugation.  The map is proved injective.
+
+\subsection{The central bridge theorem}
+
+With the four fixed conventions
+\begin{enumerate}[label=(\roman*)]
+\item Mathlib Clifford sign $\iota(v)^2=+Q(v)$,
+\item ordered pseudoscalar $\omega=e_0e_1e_2$,
+\item Task-10 volume form \code{volS}, and
+\item the antisymmetrisation used in $\iota$,
+\end{enumerate}
+the final theorem is
+\begin{equation}
+\boxed{\iota(\star\alpha)=-(\omega\,\iota(\alpha))\qquad\forall\alpha\in\wedgeS.}
+\label{eq:hodgeclifford}
+\end{equation}
+This is \code{Task11.iota_hodgeStar}, restated as \code{iota_intertwines}.  The minus sign is not adjusted to fit a target convention; it is the sign delivered by the fixed formal conventions.
+
+Equation~\eqref{eq:hodgeclifford} is the strongest structural bridge obtained in Tasks~10--13.  The Hodge complex structure on bivectors and the pseudoscalar complex direction in $\Clthree$ are no longer merely analogous square-$-1$ operators: the bivector embedding intertwines them explicitly.
+
+\section{The orientation $\mathbb Z_2$ choices are linked but not identical}
+
+The final formal classification is
+\begin{equation}
+\boxed{\mcode{CANONICALLY_LINKED_BUT_DISTINCT}}
+\end{equation}
+Once the intrinsic unit/time direction is fixed, the orientation of $\Sspin$ restricts on the spatial slice to an orientation of $V$.  For a spatial reflection, both signs flip: $\star\mapsto-\star$ and $\omega\mapsto-\omega$.
+
+However, time reflection also reverses the orientation of $\Sspin$ and hence flips $\star$, while acting trivially on $V$ and therefore leaving $\omega$ unchanged.  Thus there is no well-defined rule ``orientation reversal of $\Sspin$ equals sign reversal of $\omega$''.  The two $\mathbb Z_2$ ambiguities share a canonical link through the unit slice but encode different data.
+
+This distinction is important for later branches: one may not replace it by a single unidentified ``choice of sign'' without losing a proved asymmetry.
+
+\section{Spin closure}
+
+\subsection{Intrinsic spin group and action}
+
+Inside $\Clthree$ the formal development defines the spin condition
+\begin{equation}
+\operatorname{IsSpinElem}(g):\quad
+g\,\bar g=\bar g\,g=1
+\end{equation}
+and packages the units satisfying it as \code{SpinGrp}.  Reversion-fixed elements are proved to be exactly the paravectors representing $\Sspin$.  The twisted conjugation action therefore induces a real-linear automorphism of the Lorentz carrier.
+
+The induced transformation preserves $\NS$ and $\Cone$.  A direct determinant argument proves properness, so each spin element acts through $\GL$.  Explicit lift constructions for boosts and rotations then give
+\begin{equation}
+\boxed{\operatorname{spinCover}:\operatorname{SpinGrp}\twoheadrightarrow\GL.}
+\label{eq:spinsurj}
+\end{equation}
+Theorems \code{spinLor_surjective_onto_GLor}, \code{mem_GLor_iff_spinLor}, and \code{spinCover_surjective} pass the comparison-free proof-closure audit.
+
+\subsection{Kernel: proved, but comparison-assisted in the converse}
+
+The final statement is
+\begin{equation}
+\boxed{\ker(\operatorname{spinCover})=\{\pm1\}.}
+\label{eq:kernel}
+\end{equation}
+The inclusion $\{\pm1\}\subseteq\ker$ is intrinsic.  In the current source, the converse uses the Task-9 exact-centre theorem, whose proof itself traverses the faithful Pauli representation.  Source-level dependency inspection confirms the presence of comparison constants in \code{kernel_exactly_pm_one} and \code{spinCover_kernel}.  Therefore \eqref{eq:kernel} is classified as \code{PROVED_COMPARISON_ASSISTED}, not \code{PROVED_INTRINSIC}.
+
+This classification is a statement about the present proof route, not about the mathematical impossibility of an intrinsic proof.  Such a proof remains \code{NOT_YET_FORMALIZED}.
+
+\subsection{Standard identification with $SL(2,\mathbb C)$}
+
+Only after the intrinsic spin group and surjective cover exist does the faithful Version-9 matrix model re-enter.  Task~11 proves
+\begin{equation}
+\operatorname{IsSpinElem}(g)
+\Longleftrightarrow
+\det\rho(g)=1
+\end{equation}
+and packages the standard group isomorphism
+\begin{equation}
+\boxed{\operatorname{SpinGrp}\simeq\SLtwoC.}
+\label{eq:spinSL2}
+\end{equation}
+Equation~\eqref{eq:spinSL2} is deliberately classified as \code{PROVED_STANDARD_IDENTIFICATION}.  Positive controls in the dependency audit certify that \code{isSpinElem_iff_det} and \code{spinEquivSL2} do depend on \code{Complex}.  The complex matrix model is therefore used openly at the comparison layer rather than hidden inside the intrinsic construction.
+
+This separation parallels standard spin geometry \cite{LawsonMichelsohn1989}, but here the proof boundary is itself part of the machine-checked project structure.
+
+\section{Orientation addendum: splitting the wide Lorentz group}
+
+During the continuation runs an optional open item inherited from Task~9 was also closed.  The determinant-sign map on $\GLw$ admits a section generated by an orientation-reversing reflection.  The proper subgroup and the reflection subgroup are complementary, giving a semidirect-product decomposition
+\begin{equation}
+\boxed{\GL\rtimes\langle r\rangle\simeq\GLw.}
+\end{equation}
+Lean endpoints are \code{Task9.eps_wideSection}, \code{Task9.proper_isComplement_refl}, and \code{Task9.wideEquivSemidirect}.  This is a discrete component result and introduces no new datum.
+
+\section{Task 14: release closure and branch-ready freeze}
+
+Task~14 is intentionally non-mathematical.  It performs repository closure on the already completed cumulative source \cite{AristotleTask11_14_2026}.
+
+\subsection{Source-tree hygiene}
+
+All 22 files matching \code{Task11*.lean} were checked against the import graph.  Every one is transitively reached by \code{Task11Final.lean}.  No duplicate, abandoned or stale experimental Task-11 source was found.  Consequently no Lean file was deleted, relocated or rewritten.  A direct byte-level comparison of the pre-freeze and post-freeze archives likewise finds the same 83 Lean files with identical contents.
+
+\code{Task11Compare.lean} and \code{Task11SL2.lean} remain active comparison modules; \code{Task11IntrinsicDependencyAudit.lean} remains the active audit module.  Historical phase reports are documentation provenance, not active proof sources.
+
+\subsection{Authoritative final documentation}
+
+Task~14 creates \code{REPORT_TASK11_FINAL.md} as the authoritative current status and \code{TASK11_FREEZE_MANIFEST.md} as a compact machine-readable freeze record.  The six Phase-I--VI status reports are moved to \code{docs/task11/checkpoints/} and prefixed as historical checkpoints superseded by the final report; their original historical assertions, including former \code{NOT_YET_FORMALIZED} entries, are preserved rather than retrospectively rewritten.
+
+\subsection{Policy and axiom audit}
+
+The final policy scan finds zero actual uses or declarations of
+\begin{equation*}
+\mcode{sorry},\ \mcode{admit},\ \mcode{axiom},\ \mcode{unsafe},\ \mcode{native_decide},\ \mcode{implemented_by}
+\end{equation*}
+in the active source.  Textual occurrences of words such as ``axiom audit'' inside comments are not counted as proof escapes.
+
+The final build contains 175 \texttt{\#print axioms} reports: 174 report exactly
+\begin{equation}
+[\mcode{propext},\ \mcode{Classical.choice},\ \mcode{Quot.sound}],
+\end{equation}
+and \code{task10ClosureStatus_ne_exhaustive}, proved by decision, reports no axioms.  No project-specific axiom occurs.
+
+The compile-time dependency audit reports
+\begin{equation}
+\begin{aligned}
+&93\ \text{intrinsic proof-closure checks}
++9\ \text{scalar-extension checks}\\
+&\qquad+12\ \text{import-boundary checks}
++10\ \text{positive controls},
+\end{aligned}
+\end{equation}
+all passing.  The positive controls are essential: they certify that known comparison declarations are detected as such rather than merely producing a vacuous ``clean'' audit.
+
+\subsection{Build verification}
+
+The Task-14 freeze build reports
+\begin{equation}
+\boxed{\mcode{Build completed successfully (8109 jobs).}}
+\end{equation}
+The editor then independently rebuilt the frozen checkout locally with the same successful 8109-job result \cite{SeeckLocalBuild2026}.  This independently confirms that the final frozen artifact, rather than only an Aristotle-internal workspace, compiles end to end.
+
+The final freeze status is therefore
+\begin{equation}
+\boxed{
+\begin{array}{l}
+\mcode{TASK 11 FORMAL DEVELOPMENT: CLOSED}\\
+\mcode{TASK 14 RELEASE/FREEZE CLOSURE: PASS}\\
+\mcode{BASELINE STATUS: BRANCH-READY.}
+\end{array}}
+\end{equation}
+
+
+\section{Task 15: local-field accessibility from the frozen baseline}
+
+Task~15 is the first downstream exploration after the Task-14 freeze.  It adds ten Lean modules and leaves the frozen Task-11 sources unchanged.  The complete Task-15 build reports 8119 targets and zero errors; all central Task-15 endpoints use at most \mcode{propext}, \mcode{Classical.choice}, and \mcode{Quot.sound} \cite{AristotleTask15_2026}.  The task is intentionally not framed as a reconstruction of a predetermined physical theory.  Its operative question is instead: which local-field structures follow from the frozen Lorentz/Clifford/spin data, and where does a mathematically independent selection first appear?
+
+\subsection{Audit of three candidate starting inputs}
+
+The first audit separates three structures often bundled together in presentations of relativistic field theory.
+
+\paragraph{Dimension.}
+The spatial datum $V=\R^3$ remains inherited from Version~9.  No additional ``$1+3$ spacetime dimension'' is postulated in Task~15.  Lean proves
+\begin{equation}
+\operatorname{finrank}_{\R}V=3,
+\qquad
+\operatorname{finrank}_{\R}\Sspin
+=1+\operatorname{finrank}_{\R}V=4,
+\end{equation}
+through \code{Task15.finrank_spatial}, \code{Task15.finrank_carrier_split}, and the inherited \code{Task11.finrank_carrier}.  The precise status is therefore: the three-dimensional Euclidean factor is inherited, whereas the four-dimensional Lorentz carrier is derived from the spin-factor construction.  The result does not eliminate the dimensional datum at the Version-9 boundary; it locates it one layer earlier.
+
+\paragraph{Differentiable manifold.}
+Task~15 does not introduce an arbitrary manifold.  It instantiates the canonical smooth manifold structure already carried by the finite-dimensional real vector space $\Sspin$.  The formal endpoints include
+\begin{equation}
+\begin{gathered}
+\mcode{Task15.carrier_isManifold},\\
+\mcode{Task15.tangentSpace_eq},\\
+\mcode{Task15.tangentBundle_trivial}.
+\end{gathered}
+\end{equation}
+so the tangent bundle is canonically trivial.  This is a \code{CANONICAL_INSTANCE}, not a new manifold primitive for the flat branch.
+
+\paragraph{Causality.}
+The flat causal relation remains the cone order
+\begin{equation}
+x\preceq y\quad\Longleftrightarrow\quad y-x\in\Cone,
+\end{equation}
+and chronology is inherited separately.  Task~15 uses no additional causal axiom in its differential-form, Hodge, Clifford-action, or first-order-operator constructions.  Stronger global statements such as global hyperbolicity are not formalized; their absence is not reclassified as new primitive input.
+
+\begin{status}[What the audit does and does not show]
+For this fixed flat branch, four-dimensionality, smoothness of the carrier, and the causal order are not three fresh independent assumptions at Task~15.  This is a statement about the dependency graph of the present construction.  It is not a theorem that arbitrary relativistic field theories can always dispense with dimension, manifold, or causal hypotheses.
+\end{status}
+
+\subsection{Differential forms, exterior derivative, and the transported Hodge operator}
+
+Task~15 instantiates smooth differential forms on the canonical real manifold and uses mathlib's exterior derivative.  With \code{Task15.Form k} and \code{Task15.IsSmoothForm}, the central differential identity is
+\begin{equation}
+\boxed{d^2=0}
+\end{equation}
+formalized as \code{Task15.dd_eq_zero}.  No connection is required for this stage.
+
+The algebraic Hodge operator from the frozen bivector branch acts on $\Lambda^2\Sspin$, whereas differential 2-forms take values in $\Lambda^2\Sspin^*$.  Task~15 does not identify these spaces by notation.  Instead the nondegenerate Lorentz form first produces the musical isomorphism $B^{\flat}:\Sspin\simeq\Sspin^*$, which is extended to bivectors and packaged as \code{Task15.musEquiv}.  The pointwise 2-form Hodge operator is then defined by transport,
+\begin{equation}
+\star_{\mathrm{form}}
+=\operatorname{mus}\circ\star\circ\operatorname{mus}^{-1},
+\end{equation}
+with
+\begin{equation}
+\mcode{Task15.starForm_mus},
+\qquad
+\star_{\mathrm{form}}^2=-I,
+\end{equation}
+proved as \code{Task15.starForm_starForm}.  The existing orientation sign is preserved rather than re-chosen.
+
+\subsection{The first Maxwell-type equation is derived for exact fields}
+
+For a smooth 1-form $A$, define
+\begin{equation}
+F=dA.
+\end{equation}
+Then \code{Task15.dF_zero_of_exact} proves
+\begin{equation}
+\boxed{F=dA\quad\Longrightarrow\quad dF=0}
+\end{equation}
+from $d^2=0$.  Likewise \code{Task15.gauge_redundancy} proves the purely differential redundancy
+\begin{equation}
+A\longmapsto A+d\chi,
+\qquad
+d(A+d\chi)=dA.
+\end{equation}
+At this point this is only an equivalence of potential descriptions.  No physical gauge group, principal bundle, or coupling is introduced.
+
+The converse local-exactness statement is not formalized for the exterior-derivative API used in this project.  It is therefore \code{NOT_YET_FORMALIZED}, not evidence for new input.
+
+\subsection{The second Maxwell-type equation is not kinematical}
+
+The strongest Task-15 falsification result concerns
+\begin{equation}
+d\star F=0.
+\end{equation}
+An explicit exact smooth field is constructed from the frozen Lorentz frame:
+\begin{equation}
+F_{\mathrm{ex}}=x^0\,\bigl(B^\flat 1\wedge B^\flat e_0\bigr),
+\end{equation}
+with a smooth potential $A_{\mathrm{ex}}$.  The source proves
+\begin{equation}
+F_{\mathrm{ex}}=dA_{\mathrm{ex}},
+\qquad
+dF_{\mathrm{ex}}=0,
+\qquad
+d\star F_{\mathrm{ex}}\neq0,
+\end{equation}
+packaged as \code{Task15.second_equation_independent}.  Therefore
+\begin{equation}
+\boxed{F=dA\ \text{and}\ dF=0\quad\not\Longrightarrow\quad d\star F=0.}
+\end{equation}
+This justifies a genuinely strong frontier statement: the second source-free Maxwell-type equation is not an identity or consequence of the frozen kinematical/Hodge data.  Imposing it selects a proper subclass of fields and therefore constitutes additional dynamical mathematical input relative to that baseline.
+
+\subsection{Quadratic variational density is not uniquely selected}
+
+The frozen $B$ and Hodge structures canonically provide a Lorentz-compatible pairing on bivectors.  Task~15 forms two quadratic densities,
+\begin{equation}
+L_1(z)=\langle z,z\rangle_B,
+\qquad
+L_2(z)=\langle z,\star z\rangle_B,
+\end{equation}
+and proves with \code{Task15.quadratic_density_not_unique} that
+\begin{equation}
+\forall z:\ aL_1(z)+bL_2(z)=0
+\quad\Longrightarrow\quad a=b=0.
+\end{equation}
+Thus the frozen data do not uniquely select a single quadratic density.  Selection of a variational density is therefore underdetermined by the tested invariances.  By contrast, integration over the noncompact carrier, boundary/decay hypotheses, and the Euler--Lagrange derivation are \code{NOT_YET_FORMALIZED}.  The paper consequently distinguishes the proved nonuniqueness of the density from the still-unformalized action functional.
+
+\subsection{Global Hodge phase and the local-phase obstruction}
+
+Because $\star^2=-I$, Task~15 obtains the canonical one-parameter circle action
+\begin{equation}
+R_\theta=\cos\theta\,I+\sin\theta\,\star,
+\end{equation}
+with group law and $2\pi$ periodicity formalized by \code{Task15.phaseRot_zero}, \code{Task15.phaseRot_add}, \code{Task15.phaseRot_comp}, and \code{Task15.phaseRot_periodic}.  This action is intrinsic on the bivector/Hodge branch, subject to the already tracked orientation sign.
+
+The global action does not localize for free.  Task~15 constructs a smooth nonconstant angle $\theta(x)$ and a closed smooth 2-form $F$ such that
+\begin{equation}
+dF=0,
+\qquad
+d\bigl(R_{\theta(x)}F\bigr)\neq0,
+\end{equation}
+packaged as \code{Task15.local_phase_needs_comparison}.  The precise Task-15 conclusion that survives Task~16 is
+\begin{equation}
+\boxed{\text{ordinary }d\text{ is insufficient for position-dependent phase covariance}.}
+\end{equation}
+What kind of additional local structure is necessary is a separate question hardened below.
+
+\subsection{Spinorial and first-order branches}
+
+Task~15 does not define a spinor by importing standard gamma matrices.  It introduces an abstract interface \code{Task15.CliffordAction S} satisfying the Clifford square relation
+\begin{equation}
+c(x)^2=\NS(x)I.
+\end{equation}
+Given such an action, the flat derivative and Clifford multiplication canonically define the first-order operator \code{Task15.diracOp}.  A concrete module
+\begin{equation}
+S_{\mathrm W}=\C^2\oplus\C^2
+\end{equation}
+is exhibited by \code{Task15.weylAction}, but this witness passes through the frozen Hermitian/matrix comparison layer.  Consequently the current formal status is deliberately split:
+\begin{itemize}
+\item the Clifford-action interface and the Dirac-type operator given a module are canonical constructions;
+\item existence of the displayed Weyl/Dirac-style witness is comparison-assisted;
+\item no intrinsic theorem currently selects a unique spinor module, and no particle interpretation is attached to it.
+\end{itemize}
+
+Task~15 initially classified the coefficient $m$ in
+\begin{equation}
+D\psi=m\psi
+\end{equation}
+as new input using a dilation argument.  Task~16 shows that this classification was too strong; the corrected mass frontier is given in \cref{sec:task16mass}.
+
+\subsection{Intrinsic null and transverse structure}
+
+The null branch requires neither the comparison spinor module nor any new differential equation.  Define
+\begin{equation}
+\mathcal N^+
+=\{k\in\Sspin:\NS(k)=0,\ k\in\Cone,\ k\neq0\}.
+\end{equation}
+Task~15 proves nonemptiness, positive-scaling closure, and $\GL$-invariance.  For every $k\in\mathcal N^+$,
+\begin{equation}
+k^\perp=\{y:\BS(k,y)=0\},
+\qquad
+\R k\subseteq k^\perp,
+\end{equation}
+and \code{Task15.finrank_transverse} establishes
+\begin{equation}
+\boxed{\dim_{\R}\bigl(k^\perp/\R k\bigr)=2.}
+\end{equation}
+This is an intrinsic dimension theorem for the transverse quotient of a future-null direction.  No little-group action, helicity theorem, propagation law, polarization state, or photon interpretation is claimed.
+
+\section{Task 16: hardening the Task-15 frontier}
+
+Task~16 is intentionally narrow.  It leaves all Task-15 Lean sources unchanged and adds four modules addressing only mass, local phase/comparison data, and positive frequency.  The complete cumulative build reports 8123 targets and zero errors.  All mathematical Task-16 endpoints use at most \mcode{propext}, \mcode{Classical.choice}, and \mcode{Quot.sound}; the classification lemmas use no axioms \cite{AristotleTask16_2026}.
+
+\subsection{Mass: Task 15 did not prove non-derivability}
+\label{sec:task16mass}
+
+Task~15 proves the covariance formula that if $D\psi=m\psi$, then the dilated field $y\mapsto\psi(\lambda y)$ satisfies an equation with coefficient $\lambda m$.  Task~16 separates this fact from the stronger claim that the mass coefficient cannot be constructed from the frozen data.
+
+First, the relevant dilations are not automorphisms of the frozen structure.  Theorems \code{Task16.sJ_dilation} and \code{Task16.dilation_jordan_iff} determine when scalar dilation intertwines the Jordan product, while \code{Task16.dilation_not_NS_preserving} and \code{Task16.dilation_not_mem_GLorWide} show that generic rescalings do not preserve the frozen norm and are not elements of the Lorentz automorphism group.  Therefore non-invariance under these maps is not a non-derivability theorem relative to the actual automorphism group.
+
+Second, the frozen structure already supplies a nonzero invariant scalar:
+\begin{equation}
+\boxed{\NS(1)=1,}
+\end{equation}
+formalized in \code{Task16.frozen_data_determine_a_nonzero_invariant_scalar}.  This does \emph{not} identify that scalar with a physical mass or with the zeroth-order coefficient in the Dirac-type operator.  It only falsifies the statement that the frozen structure contains no canonical nonzero scalar whatsoever.
+
+Third, \code{Task16.mass_solution_exists} constructs, for every $m\in\R$, a nowhere-vanishing smooth solution of the tested equation $D\psi=m\psi$ on the constructed comparison module.  Hence solvability does not select a value of $m$.
+
+Aristotle's internal Task-16 vocabulary records this as \code{MASS_NONCANONICAL}.  Version~16 adopts a slightly more conservative paper-level formulation:
+\begin{equation}
+\boxed{\text{the current structure does not select the mass slot; its ultimate status remains open}.}
+\end{equation}
+The reason is logical.  The proved theorems invalidate the Task-15 dilation argument and prove non-selection by the tested solvability criterion, but they do not establish a universal theorem excluding every possible canonical rule connecting existing invariants to the mass coefficient.  Accordingly this paper does not upgrade the result to a global noncanonicity theorem.
+
+\subsection{Local phase: additional transforming comparison data are required}
+
+Task~16 generalizes the Task-15 obstruction from 2-forms to a real normed target $M$ with a complex structure $J$, $J^2=-I$.  For a smooth field $\psi:\Sspin\to M$ and local phase $\theta$, \code{Task16.fderiv_local_phase} proves the exact first-derivative identity
+\begin{equation}
+\boxed{
+d\bigl(e^{\theta(x)J}\psi\bigr)(u)
+=e^{\theta(x)J}d\psi(u)
++d\theta_x(u)\,J\bigl(e^{\theta(x)J}\psi(x)\bigr).}
+\end{equation}
+The additional $d\theta$ term is therefore not a convention imported from gauge theory; it is the directly computed obstruction to localizing the already available global phase action.
+
+Now consider corrected first-order derivatives of the tested form
+\begin{equation}
+D_\Lambda\psi(u)=d\psi(u)+\Lambda(x,u)\psi(x).
+\end{equation}
+The theorem \code{Task16.no_fixed_comparison_data_is_locally_covariant} proves that no datum $\Lambda$ which is held fixed under local phase change makes this operator locally covariant for all phases and fields.  Within this explicitly stated class one therefore has the proved necessity
+\begin{equation}
+\boxed{\text{additional local comparison data which themselves transform are required}.}
+\end{equation}
+
+Task~16 then constructs the transformation
+\begin{equation}
+\Lambda\longmapsto
+R_\theta\Lambda R_{-\theta}-d\theta\,J
+\end{equation}
+(as \code{Task16.gaugeT}) and proves exact covariance with \code{Task16.gauge_restores_covariance}.  Crucially, the theorem works for every initial $\Lambda$.  Moreover \code{Task16.compensator_not_unique} and \code{Task16.id_not_smul_J} exhibit inequivalent compensating data, including data not restricted to the phase line $\R J$.  Thus covariance alone does not select a unique compensator or force the tested data to be $\mathfrak u(1)$-valued.
+
+The source's internal verdict name \code{CONNECTION_NONUNIQUE} is stronger terminology than the formal carrier warrants.  The current theorems concern endomorphism-valued comparison data $\Lambda(x,u)$; they do not prove locality/Leibniz axioms sufficient to characterize all such operators as connections, and exhaustivity of $D=d+\Lambda$ is explicitly \code{NOT_YET_FORMALIZED}.  Version~16 therefore records the exact paper-level result as
+\begin{center}
+\fbox{\parbox{0.86\textwidth}{\centering Compensating local comparison data are required and nonunique; the connection characterization remains open.}}
+\end{center}
+No principal bundle, curvature, structure group, minimal coupling, or electromagnetic interpretation follows from this theorem alone.
+
+This was the exact Version-16 frontier.  Task~18 below resolves the connection question \emph{inside the stated Task-16 ansatz} $D=d+\Lambda$: direction-linearity of $\Lambda(x,\cdot)$ is shown to be equivalent to the packaged Koszul connection axioms.  The stronger exhaustivity question---whether every admissible first-order covariant derivative must arise from this ansatz---remains unproved.
+
+\subsection{Positive frequency: the Task-15 conclusion was premature}
+
+Task~15 had used the nonuniqueness of algebraic complex structures satisfying $J^2=-I$ to classify a positive-frequency splitting as new input.  Task~16 correctly restricts the scope of that result.  The theorem \code{Task16.sq_neg_one_underdetermined_on_bivectors} proves that the equation $J^2=-I$ alone does not select a unique complex structure on the finite-dimensional bivector space.  It does not address positive frequency on a dynamical solution space.
+
+Task~16 nevertheless constructs two prerequisites already available from the Task-15 Dirac-type operator: \code{Task16.solSpace}, the real subspace of differentiable massless solutions, and a translation/time-translation action preserving it through \code{Task16.translate_mem_solSpace} and \code{Task16.timeTranslate_mem_solSpace}.  Two essential ingredients are still absent:
+\begin{equation}
+\begin{gathered}
+\text{an energy/frequency observable or spectral notion},\\
+\text{an invariant bilinear/symplectic pairing on the solution space}.
+\end{gathered}
+\end{equation}
+Hence the stronger question whether future orientation plus translation/Poincar\'e covariance can select a positive-energy sector has no formal target yet.  The correct status is
+\begin{equation}
+\boxed{\mcode{POSITIVE_FREQUENCY_PREMATURE}}
+\end{equation}
+with four-way class \code{NOT_YET_FORMALIZED}.  Neither canonicity nor noncanonicity has been proved.
+
+
+\section{Task 18: from phase compensation to connection and conditional curvature}
+\label{sec:task18}
+
+Task~18 adds five modules and leaves the frozen Task-11, Task-15 and Task-16 Lean sources unchanged.  The reported full cumulative build completes 8128 jobs with zero errors; all Task-18 endpoint declarations are \code{\#print axioms}-audited and use at most \mcode{propext}, \mcode{Classical.choice}, and \mcode{Quot.sound} \cite{AristotleTask18_2026}.
+
+\subsection{Direction-linearity is exactly the connection condition inside the Task-16 ansatz}
+
+The inherited object is
+\begin{equation}
+D_\Lambda\psi(x,u)=d\psi_x(u)+\Lambda(x,u)\psi(x),
+\qquad
+\Lambda:\Sspin\to\Sspin\to\operatorname{End}_{\R}(M).
+\end{equation}
+Task~16 deliberately imposed no linearity of $\Lambda(x,\cdot)$ in the direction $u$.  Task~18 defines direction-linearity and proves the sharp equivalence \code{Task18.dirLinearAt_iff}: for every base point $x$,
+\begin{equation}
+\boxed{
+\Lambda(x,\cdot)\text{ is real-linear}
+\iff
+u\longmapsto D_\Lambda\psi(x,u)\text{ is real-linear for every smooth }\psi.}
+\end{equation}
+The converse already follows by testing constant fields.
+
+The scalar Leibniz rule
+\begin{equation}
+D_\Lambda(f\psi)
+=df\,\psi+fD_\Lambda\psi
+\end{equation}
+and additivity in the field variable hold for every compensator.  Consequently \code{Task18.dirLinear_iff_isKoszulConn} proves, for the packaged trivial-bundle axioms \code{Task18.IsKoszulConn},
+\begin{equation}
+\boxed{\operatorname{DirLinear}(\Lambda)\iff
+\operatorname{IsKoszulConn}(D_\Lambda).}
+\end{equation}
+This is an algebraic Koszul-connection characterization inside the explicit $d+\Lambda$ class.  Smoothness in the base point is treated separately when curvature is used; the theorem is not presented as an exhaustivity result for arbitrary bundle connections.
+
+Most importantly, the implication does not run backward to local phase covariance.  The compensator \code{Task18.stepConn} satisfies the Task-16 covariance relation after the prescribed gauge transform but is not direction-linear.  Thus
+\begin{equation}
+\boxed{\text{local phase covariance does not force connection tensoriality}.}
+\end{equation}
+The connection structure therefore requires an additional structural condition even though, once that condition is imposed, the remaining Koszul axioms follow.
+
+\subsection{Gauge covariance survives the connection restriction}
+
+The theorem \code{Task18.dirLinear_gaugeT} proves that the Task-16 transformation preserves direction-linearity, and \code{Task18.gaugeT_contDiff} proves the corresponding regularity preservation under smooth input.  Hence the covariance theorem is not lost when the broad compensator class is restricted to the connection class.
+
+Writing
+\[
+g(x)=\operatorname{phaseOp}(J,\theta(x)),
+\]
+Task~18 derives, from the implemented transformation rather than from an imported gauge formula,
+\begin{equation}
+\boxed{
+\Gamma'(x,u)=g(x)\Gamma(x,u)g(x)^{-1}
+-\bigl(dg_x(u)\bigr)g(x)^{-1}.}
+\end{equation}
+The supporting theorem \code{Task18.fderiv_phaseOp_eq} characterizes the phase flow by
+\[
+dg_x(u)=d\theta_x(u)\,Jg(x),
+\]
+while the literal Banach-algebra identity $g=e^{\theta J}$ is not needed and remains unformalized.
+
+\subsection{$J$-compatibility does not force a phase-valued connection}
+
+For constant $J$, \code{Task18.covDeriv_J_compat_iff} proves
+\begin{equation}
+\boxed{
+\nabla(J\psi)=J\nabla\psi
+\iff
+\Gamma(x,u)J=J\Gamma(x,u)\quad\forall x,u.}
+\end{equation}
+Thus compatibility with the complex structure is exactly pointwise membership in the centralizer of $J$.
+
+The proposed stronger implication fails.  With a nonzero real linear functional $\ell$ on the base carrier,
+\begin{equation}
+\Gamma(x,u)=\ell(u)\,I
+\end{equation}
+is direction-linear and $J$-compatible, but it cannot be written as $a(x,u)J$ because $I$ is not a real multiple of a genuine square-$-1$ operator.  This is packaged in \code{Task18.J_compat_does_not_force_phase_valued} and \code{Task18.phase_valued_is_proper_subclass}.  Therefore
+\begin{equation}
+\boxed{
+J\text{-compatible connection}\;\not\Rightarrow\;\Gamma=aJ.}
+\end{equation}
+The phase-valued branch is explicitly classified as a \emph{restriction}, not as a derived consequence.
+
+\subsection{Conditional phase-valued branch and its curvature}
+
+Under the additional hypothesis
+\begin{equation}
+\Gamma=aJ
+\end{equation}
+for a real 1-form $a$, \code{Task18.gaugeT_phaseConn} gives the exact transformation
+\begin{equation}
+\boxed{a'=a-d\theta.}
+\end{equation}
+The sign is inherited from the source convention in \code{Task16.gaugeT}.  Task~18 then defines the abelian curvature
+\begin{equation}
+f:=da
+\end{equation}
+and proves
+\begin{equation}
+\boxed{f'=f,\qquad df=0.}
+\end{equation}
+The first statement is \code{Task18.curv_gauge_invariant}; the second is \code{Task18.curv_closed} and is an immediate downstream use of the already proved $d^2=0$ infrastructure.
+
+This is intentionally a restricted abelian construction.  Task~18 does \emph{not} formalize the general endomorphism-valued curvature $\Omega=d\Gamma+\Gamma\wedge\Gamma$ or a general identity $\nabla^2=\Omega$.
+
+\subsection{Exact 2-forms, potential redundancy, and the Hodge phase}
+
+Task~18 proves both directions of the comparison
+\begin{equation}
+\boxed{
+F\text{ is curvature of a phase-valued Task-18 connection}
+\iff
+F\text{ is an exact Task-15 2-form}.}
+\end{equation}
+This is \code{Task18.task18_curvature_eq_task15_exact_sector}.  The theorem is a realizability equivalence for the restricted branch; it does not identify the curvature sector with all smooth 2-forms.  Indeed \code{Task18.exact_sector_is_proper} constructs a smooth non-exact 2-form by exhibiting one which is not even closed.
+
+The two potential relations are also proved to be the same equivalence relation:
+\begin{equation}
+A\mapsto A+d\chi
+\qquad\Longleftrightarrow\qquad
+a\mapsto a-d\theta
+\end{equation}
+under the explicit reparameterization $\chi=-\theta$ (\code{Task18.gaugeRel18_iff_gaugeRel15}).
+
+Finally, on the 2-form sector, \code{Task18.hodge_phase_is_instance_of_generic_J_phase} proves that the Task-15 Hodge rotation is exactly the generic Task-16 phase construction instantiated at $J=\star$.  This does not identify that action with the phase on the comparison-assisted spinor module; no such intertwiner is present.
+
+\section{Task 19: metric compatibility does not derive the phase-valued reduction}
+\label{sec:task19}
+
+Task~19 adds five modules and leaves every earlier Lean source unchanged.  The reported full cumulative build completes 8133 jobs with zero errors.  Its endpoint theorems are axiom-audited and use at most the same three standard axioms \cite{AristotleTask19_2026}.
+
+\subsection{The actual intrinsic module is complex three dimensional}
+
+Tasks~16--18 formulate the connection API for an arbitrary real normed $J$-module.  The cumulative development supplies one intrinsic concrete instantiation for the phase/Hodge comparison:
+\begin{equation}
+M=\Lambda^2\Sspin^*,
+\qquad
+J=\star,
+\qquad
+\dim_{\R}M=6.
+\end{equation}
+The declaration \code{Task19.finrank_TwoForm} proves the real dimension.  Hence the actual Hodge 2-form carrier is three complex dimensional, not one complex dimensional.  In particular, the elementary two-real-dimensional identity
+\[
+\operatorname{Cent}(J)=\operatorname{span}_{\R}\{I,J\}
+\]
+cannot be assumed.
+
+\subsection{The canonical 2-form pairing has signature $(3,3)$ and makes $\star$ self-adjoint}
+
+Task~19 constructs
+\begin{equation}
+g_{\Lambda^2}(\phi,\psi)
+\end{equation}
+canonically from the frozen Lorentz form through the already available musical equivalence.  In the frozen frame,
+\begin{equation}
+\boxed{
+g_{\Lambda^2}=\operatorname{diag}(-1,-1,-1,+1,+1,+1),}
+\end{equation}
+proved by \code{Task19.gForm_frame}.  The form is symmetric and nondegenerate.
+
+The decisive theorem is
+\begin{equation}
+\boxed{
+g_{\Lambda^2}(\star\phi,\psi)
+=
+g_{\Lambda^2}(\phi,\star\psi),}
+\end{equation}
+i.e.\ \code{Task19.starFormL_selfAdj_gForm}: $J=\star$ is self-adjoint for the canonical Lorentz-induced 2-form pairing.  Therefore a phase-line coefficient $aJ$ can be skew-adjoint for this pairing only if
+\begin{equation}
+\boxed{a=0,}
+\end{equation}
+as formalized by \code{Task19.phaseLine_meets_gForm_skew_trivially}.  The canonical pairing therefore does not select a nontrivial phase-valued connection; it excludes the nonzero phase line from its skew-adjoint coefficient algebra.
+
+For comparison only, Task~19 also introduces a frame-dependent positive Euclidean pairing.  With that pairing $J$ is skew-adjoint, so $\R J$ is admissible.  Because this pairing depends on the chosen frame, it is not promoted to an intrinsic replacement for the canonical $(3,3)$ form.
+
+\subsection{Metric compatibility is exactly pointwise skew-adjointness}
+
+Task~19 defines metric compatibility through the differentiated pairing identity
+\begin{equation}
+u\!\left[h(\psi,\phi)\right]
+=
+h(\nabla_u\psi,\phi)+h(\psi,\nabla_u\phi).
+\end{equation}
+The theorem \code{Task19.metricCompat_iff_skew} derives the pointwise condition
+\begin{equation}
+\boxed{
+h(\Gamma(x,u)v,w)+h(v,\Gamma(x,u)w)=0.}
+\end{equation}
+Thus, after $J$-compatibility and metric compatibility, the coefficient algebra is
+\begin{equation}
+\operatorname{Cent}(J)\cap\operatorname{Skew}(h).
+\end{equation}
+
+\subsection{Explicit surviving non-phase directions}
+
+Task~19 constructs an explicit nonzero endomorphism $T$ on frame coordinates
+\begin{equation}
+(c_0,c_1,c_2,c_3,c_4,c_5)
+\longmapsto
+(0,-c_2,c_1,-c_4,c_3,0).
+\end{equation}
+Lean proves that
+\begin{equation}
+TJ=JT,
+\end{equation}
+that $T$ is skew-adjoint for both the canonical $(3,3)$ pairing and the frame Euclidean pairing, and that
+\begin{equation}
+T\notin\operatorname{span}_{\R}\{I,J\}.
+\end{equation}
+Consequently the connection
+\begin{equation}
+\Gamma(x,u)=t(u)\,T
+\end{equation}
+is direction-linear, $J$-compatible and canonically metric-compatible while not phase-valued.  The packaged theorem is \code{Task19.metric_and_J_compat_does_not_force_phase_valued}.
+
+For the canonical pairing the exact set-theoretic statement must be kept precise:
+\begin{equation}
+\boxed{
+\R J\cap\bigl(\operatorname{Cent}(J)\cap\operatorname{Skew}(g_{\Lambda^2})\bigr)=\{0\},}
+\end{equation}
+while the latter algebra nevertheless contains the nonzero witness $T$ outside $\operatorname{span}_{\R}\{I,J\}$.  It is therefore \emph{not equal} to $\R J$, but it should not be described as a superset of $\R J$.
+
+For the frame Euclidean comparison pairing the stronger inclusion statement is valid:
+\begin{equation}
+\boxed{
+\R J\subsetneq
+\operatorname{Cent}(J)\cap\operatorname{Skew}(e).}
+\end{equation}
+This distinction corrects the overly broad internal label \code{STRICTLY_LARGER_THAN_RJ} when it is applied to the canonical indefinite pairing.
+
+\subsection{The one-complex-dimensional theorem and the non-selection result}
+
+Task~19 separately proves the positive classification theorem \code{Task19.cent_skew_eq_phase_of_finrank_two}.  If a real module has
+\[
+\dim_{\R}M=2,
+\qquad
+J^2=-I,
+\]
+carries a positive-definite symmetric pairing for which $J$ is skew-adjoint, and $T$ both commutes with $J$ and is skew-adjoint, then
+\begin{equation}
+\boxed{\exists!\,a\in\R:\quad T=aJ.}
+\end{equation}
+This is exactly the expected one-complex-dimensional result.  It is conditional and does not apply to the intrinsic Hodge 2-form carrier, whose real dimension is six.
+
+To test whether such a complex line is already selected, Task~19 constructs two distinct $J$-invariant real 2-planes, \code{planeA} and \code{planeB}.  The theorem \code{Task19.planeA_ne_planeB} proves that both are $J$-invariant and unequal.  The conservative conclusion is therefore
+\begin{equation}
+\boxed{\text{$J$-invariance alone does not select a unique complex line}.}
+\end{equation}
+This theorem does \emph{not} establish that no stronger combination of all frozen structures could ever select one; Version~19 does not make that stronger claim.
+
+\subsection{Task-19 verdict}
+
+The formal reduction test is therefore negative:
+\begin{equation}
+\boxed{
+J\text{-compatibility}
++
+\text{available metric compatibility}
+\;\not\Rightarrow\;
+\Gamma=aJ.}
+\end{equation}
+On the canonical 2-form pairing the nonzero phase line is incompatible with skew-adjointness, while other non-phase compatible directions survive.  On the frame Euclidean pairing the phase line is allowed but is not exhaustive.  Hence the Task-18 phase-valued connection and all curvature statements downstream of it remain conditional on an additional restriction.
+
+
+\section{Tasks 20--23: intrinsic closure of the unit-shell branch}
+
+Tasks~20--23 deliberately return to the third branch opened in Task~10.  No field-theory module from Tasks~15--19 is imported into this development.  Relative to the Task-19 repository, exactly twenty new Lean modules are added across Tasks~20--23, no earlier Lean source is modified, and no earlier Lean source is removed.  The final Task-23 artifact reports a cumulative \code{lake build} of 8153 jobs with zero errors and audits the new endpoints with \code{\#print axioms}; the reported dependencies are at most \code{propext}, \code{Classical.choice}, and \code{Quot.sound} \cite{AristotleTask20_2026,AristotleTask21_2026,AristotleTask22_2026,AristotleTask23_2026}.
+
+\subsection{Starting point: the smooth future unit shell}
+
+The inherited carrier is
+\[
+\Sspin=\R\oplus\R^3,
+\qquad
+\NS(a,u)=a^2-\langle u,u\rangle,
+\]
+with polarization $\BS$.  The future unit shell is the already derived subset
+\[
+\Hshell=\{x\in\Sspin:\NS(x)=1,\ x\text{ future}\}.
+\]
+Task~11 had established that $\Hshell$ is a smooth three-manifold in the canonical finite-dimensional topology, that
+\[
+T_x\Hshell=x^{\perp_B}=\{v:\BS(x,v)=0\},
+\]
+and that
+\[
+g_x(v,w)=-\BS(v,w)
+\]
+is positive definite on $T_x\Hshell$.  Tasks~20--23 add no new metric, topology, chart, cone, or ambient norm as primitive data.
+
+\subsection{Task 20: projection, induced connection, and explicit geodesics}
+
+For $x\in\Hshell$ define
+\begin{equation}
+P_xz=z-\BS(x,z)x.
+\end{equation}
+Since $\BS(x,x)=1$, the source proves
+\[
+\BS(x,P_xz)=0,
+\qquad
+z=P_xz+\BS(x,z)x,
+\]
+and uniqueness of this tangent/normal decomposition (\code{Task20.Pr_unique}).  The induced derivative used in the formal development is
+\begin{equation}
+(\nabla_XY)(x)=P_x\bigl(DY(x)\cdot X\bigr),
+\end{equation}
+implemented as \code{Task20.covD}.  The required linearity and Leibniz laws are proved, together with tangent-valuedness, metric compatibility and torsion freeness.  The theorem \code{Task20.shell_induced_connection_is_levi_civita} packages the latter two properties.  We use the precise formulation
+\begin{equation}
+\nabla g=0,
+\qquad
+T^\nabla=0,
+\end{equation}
+without claiming that Task~20 separately re-proves the abstract uniqueness theorem characterizing the Levi--Civita connection among all possible manifold connections.
+
+For $v\in T_x\Hshell$ set
+\[
+a=\operatorname{shellSpeed}(v)=\sqrt{-\BS(v,v)}.
+\]
+The explicit curve in the two-plane $\operatorname{span}_{\R}\{x,v\}$ is
+\begin{equation}\label{eq:v23-shellgeo}
+\gamma_{x,v}(t)=\cosh(at)x+\frac{\sinh(at)}{a}v.
+\end{equation}
+The Lean definition uses the ordinary real division convention, so when $v=0$ the same expression reduces to the constant curve.  For nonzero $v$, the source proves $a>0$; in all cases it proves
+\[
+\gamma(0)=x,
+\qquad
+\gamma'(0)=v,
+\qquad
+\NS(\gamma(t))=1,
+\qquad
+\gamma(t)\in\Hshell,
+\]
+\[
+\gamma''(t)=a^2\gamma(t),
+\qquad
+\gamma'(t)\in T_{\gamma(t)}\Hshell,
+\qquad
+g(\gamma',\gamma')=a^2.
+\]
+Thus the general curve has constant speed $a$; it is unit speed only when $g_x(v,v)=1$.  Because $\gamma''$ is purely normal, its tangential projection vanishes:
+\begin{equation}
+\boxed{\nabla_{\gamma'}\gamma'=0.}
+\end{equation}
+This is \code{Task20.shell_explicit_geodesic}, while \code{Task20.shell_geodesic_existence} packages existence for arbitrary tangent initial data.
+
+Task~20 also proves a restricted converse.  If a twice differentiable curve remains in $\operatorname{span}_{\R}\{x,v\}$, stays on the shell, satisfies the projected geodesic equation, and has initial data $(x,v)$ with $v\ne0$, then it equals \eqref{eq:v23-shellgeo} (\code{Task20.shell_plane_geodesic_unique}).  The scalar ODE uniqueness required for this statement is proved directly.  Unrestricted geodesic initial-value uniqueness is not formalized.
+
+Two controls are important.  First, the earlier Task-10 rapidity curve is recovered only downstream:
+\[
+r(\eta)=\gamma_{e,e_1}(\eta),
+\]
+with $e=(1,0)$ and the distinguished unit tangent direction.  Second, the reparametrized curve $\gamma(t+t^2)$ remains on the shell but has nonzero projected acceleration at the origin (\code{Task20.badCurve_not_geodesic}); shell preservation therefore does not imply geodesicity.
+
+\subsection{Task 21: the intrinsic metric and the minimizing $C^1$ path theorem}
+
+Task~21 first proves
+\begin{equation}\label{eq:v23-Bge1}
+\BS(x,y)\ge1,
+\qquad
+\BS(x,y)=1\iff x=y,
+\qquad x,y\in\Hshell.
+\end{equation}
+This licenses the intrinsic separation.  To avoid collision with the standard use of $\delta$ for distributions, this paper writes
+\begin{equation}\label{eq:v23-dH}
+\boxed{\dH(x,y):=\operatorname{arcosh}\BS(x,y).}
+\end{equation}
+The Lean name is \code{Task21.shellSep}.  Symmetry and definiteness are immediate from \eqref{eq:v23-Bge1}; the triangle inequality is proved rather than imported.  Decomposing $x$ and $z$ tangentially at $y$ and applying Cauchy--Schwarz for $g=-B$ gives
+\begin{align}
+\BS(x,z)
+&\le \BS(x,y)\BS(y,z)\\
+&\quad+\sqrt{\BS(x,y)^2-1}\sqrt{\BS(y,z)^2-1},
+\end{align}
+which is the hyperbolic addition expression for $\cosh(\dH(x,y)+\dH(y,z))$.  Monotonicity of $\operatorname{arcosh}$ yields
+\[
+\dH(x,z)\le\dH(x,y)+\dH(y,z).
+\]
+The source packages these axioms as \code{Task21.shellSep_is_metric} and installs a \code{MetricSpace} instance on a dedicated type \code{Task21.ShellSpace}; the wrapper avoids conflicting with the pre-existing ambient subtype metric.
+
+For $x\ne y$, define
+\begin{equation}\label{eq:v23-joinDir}
+w_{xy}=\frac{y-\BS(x,y)x}{\sqrt{\BS(x,y)^2-1}}.
+\end{equation}
+Then
+\[
+w_{xy}\in T_x\Hshell,
+\qquad
+g_x(w_{xy},w_{xy})=1.
+\]
+The Task-20 geodesic becomes
+\begin{equation}\label{eq:v23-joinGeo}
+\gamma_{xy}(t)=\cosh t\,x+\sinh t\,w_{xy},
+\end{equation}
+with
+\[
+\gamma_{xy}(0)=x,
+\qquad
+\gamma_{xy}(\dH(x,y))=y,
+\qquad
+g(\gamma'_{xy},\gamma'_{xy})=1.
+\]
+Hence its length on $[0,\dH(x,y)]$ is exactly $\dH(x,y)$.
+
+The essential theorem is the reverse inequality.  An admissible curve is a project-local $C^1$ shell curve $c:[a,b]\to\Hshell$ with continuous chosen derivative $c'$, and its length is
+\begin{equation}
+L_g(c)=\int_a^b\sqrt{-\BS(c'(t),c'(t))}\,dt.
+\end{equation}
+For every such curve with $c(a)=x$ and $c(b)=y$, Task~21 proves
+\begin{equation}\label{eq:v23-lowerbound}
+\boxed{\dH(x,y)\le L_g(c).}
+\end{equation}
+The proof does not use the geodesic equation.  With $s(t)=\BS(x,c(t))$, shell tangency and tangent-space Cauchy--Schwarz give
+\[
+|s'(t)|\le\sqrt{s(t)^2-1}\,\|c'(t)\|_g.
+\]
+Because $s(a)=1$ and $\operatorname{arcosh}'$ is singular there, the source explicitly regularizes
+\[
+A_\varepsilon(t)=\operatorname{arcosh}(s(t)+\varepsilon),
+\qquad\varepsilon>0,
+\]
+integrates the resulting derivative bound, and lets $\varepsilon\downarrow0$.  This produces \eqref{eq:v23-lowerbound} without assuming completeness or a general theorem that geodesics minimize.
+
+Let \code{shellPathDist} denote the infimum of lengths of these admissible $C^1$ joining curves.  The canonical segment shows that the infimum is attained, and \eqref{eq:v23-lowerbound} makes it the least possible value:
+\begin{equation}\label{eq:v23-pathdist}
+\boxed{\operatorname{shellPathDist}(x,y)=\dH(x,y)=\operatorname{arcosh}\BS(x,y).}
+\end{equation}
+Thus \code{Task21.joinGeo_minimizing} is a genuine global minimality theorem in the formalized $C^1$ curve class.  Piecewise-$C^1$ path length and uniqueness of minimizing geodesics remain unformalized.
+
+On the old rapidity line, the general result reduces to
+\begin{equation}
+\dH(r(\eta_1),r(\eta_2))=|\eta_1-\eta_2|,
+\end{equation}
+a downstream consistency theorem rather than an input to \eqref{eq:v23-dH}.
+
+\subsection{Task 22: equality of metric and manifold topologies}
+
+Before Task~22 the same shell point set has two formal presentations.  \code{ShellAmb} is the inherited subtype $\Hshell\subset\Sspin$ with the canonical product/sup norm topology that underlies the Task-11 manifold.  \code{ShellMet} is Task~21's wrapper with metric \eqref{eq:v23-dH}.  Task~22 defines the identity point maps in both directions.  The principal declaration is \code{Task22.shellMetricHomeomorph}, and its mathematical content is
+\begin{equation}\label{eq:v23-homeomorph}
+\boxed{\mathrm{ShellMet}\simeq_{\mathrm{top}}\mathrm{ShellAmb}.}
+\end{equation}
+Hence the metric topology of $\dH$ is exactly the pre-existing shell/manifold topology.
+
+The two continuity directions are proved independently.  Ambient $\to\dH$ continuity follows because $x\mapsto\BS(x,x_0)$ is ambient continuous and $\operatorname{arcosh}$ is continuous on $[1,\infty)$.  For the reverse direction, for every fixed shell point $z$,
+\[
+p\longmapsto\BS(z,p)=\cosh\dH(z,p)
+\]
+is continuous in the metric topology.  Taking $z=e=(1,0)$ recovers the time coordinate.  Taking the three shell points
+\[
+z_i=(\sqrt2,e_i)
+\]
+gives
+\[
+\BS(z_i,p)=\sqrt2\,p_0-p_i,
+\]
+so each spatial coordinate is also $\dH$-continuous.  Therefore the identity map to the ambient finite-dimensional carrier is continuous.
+
+Task~22 also records an explicit basepoint modulus.  For $y=(t,u)\in\Hshell$,
+\[
+\BS(e,y)=t,
+\qquad
+t=\cosh\dH(e,y),
+\qquad
+\langle u,u\rangle=t^2-1.
+\]
+The actual Lean norm on $\Sspin$ is the product/sup norm.  It is not replaced.  Instead define the comparison expression
+\[
+E(z)=z_0^2+\langle\vec z,\vec z\rangle,
+\]
+for which
+\[
+\|z\|^2\le E(z)\le4\|z\|^2
+\]
+and
+\begin{equation}
+E(y-e)=2\cosh\dH(e,y)\bigl(\cosh\dH(e,y)-1\bigr).
+\end{equation}
+This quantitatively controls convergence in both directions.  In particular, $\dH$-balls form a neighbourhood basis for the old shell topology (\code{Task22.deltaBall_nhds_basis}), and the $C^1$ path distance of Task~21 induces that same topology.
+
+Equality of topologies is not equality of metrics.  The explicit pair $e,r(1)$ satisfies
+\[
+\dH(e,r(1))=1,
+\qquad
+\|e-r(1)\|\ge\sinh1>1,
+\]
+so the ambient and intrinsic metrics differ (\code{Task22.ambient_dist_ne_shellSep}).  No global bi-Lipschitz estimate is claimed.  Task~22 also packages the rapidity curve as an isometry $\R\to\mathrm{ShellMet}$ and hence as a topological embedding into the ambient shell.
+
+\subsection{Task 23: intrinsic metric completeness}
+
+Task~23 proves completeness directly from Cauchy sequences.  It does not infer completeness from Task~22's topology equality, from the global Task-20 geodesic formula, from Task~21 minimality, or from Hopf--Rinow.
+
+Let $(x_n)$ be a $\dH$-Cauchy sequence.  It is bounded from the basepoint: for some $R\ge0$,
+\[
+\dH(e,x_n)\le R
+\]
+for all $n$ after the formal boundedness packaging (the shipped theorem in fact supplies a global bound).  Since
+\[
+x_n=(t_n,u_n),
+\qquad
+t_n=\cosh\dH(e,x_n),
+\]
+we obtain
+\[
+1\le t_n\le\cosh R,
+\qquad
+\langle u_n,u_n\rangle=t_n^2-1\le\sinh^2R.
+\]
+Using the Task-22 comparison expression and the actual product norm gives the explicit ambient estimate
+\begin{equation}
+\|x_n\|\le2\cosh R.
+\end{equation}
+Finite-dimensional compactness of an ambient closed ball therefore gives a subsequence $x_{n_k}\to x_\infty$ in the ambient topology.
+
+The limit is proved to remain on the selected shell rather than assumed to do so.  Continuity of the polynomial $\NS$ yields $\NS(x_\infty)=1$, and continuity of the first coordinate together with $t_{n_k}\ge1$ yields $t_\infty\ge1>0$.  The existing intrinsic shell criterion therefore gives $x_\infty\in\Hshell$.  Now, and only now, Task~22 is consumed: the continuous identity map from the ambient shell to \code{ShellMet} transports the subsequence convergence to the $\dH$ metric.  The standard metric fact that a Cauchy sequence with a convergent subsequence converges then proves
+\begin{equation}\label{eq:v23-complete}
+\boxed{\text{every $\dH$-Cauchy sequence converges in $\Hshell$.}}
+\end{equation}
+The source packages \eqref{eq:v23-complete} both as \code{Task23.shell_cauchySeq_converges} and as the genuine Lean instance \code{Task23.shellSpace_completeSpace}, whose type is \code{CompleteSpace Task22.ShellMet}.
+
+Only ambient closed-ball compactness is used as finite-dimensional library infrastructure.  No \code{ProperSpace} instance is installed on the intrinsic shell.  Properness, geodesic completeness, Hopf--Rinow, and sectional curvature all remain formally marked \code{NOT_YET_FORMALIZED}.
+
+\subsection{Consolidated theorem-level status of the shell branch}
+
+\begin{longtable}{p{0.30\textwidth}p{0.37\textwidth}p{0.23\textwidth}}
+\toprule
+\textbf{Result} & \textbf{Principal Lean declaration} & \textbf{Version-23 status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Result} & \textbf{Principal Lean declaration} & \textbf{Version-23 status}\\
+\midrule
+\endhead
+Canonical tangent projection & \code{Task20.Pr_unique} & \code{PROVED_INTRINSIC}\\
+Projected derivative is metric compatible and torsion free & \code{Task20.shell_induced_connection_is_levi_civita} & \code{PROVED_INTRINSIC}; abstract uniqueness not separately formalized\\
+Explicit geodesic for arbitrary tangent initial data & \code{Task20.shell_geodesic_existence} & \code{PROVED_INTRINSIC}\\
+Geodesic uniqueness inside $\operatorname{span}\{x,v\}$ & \code{Task20.shell_plane_geodesic_unique} & \code{PROVED_INTRINSIC}\\
+Unrestricted geodesic IVP uniqueness & --- & \code{NOT_YET_FORMALIZED}\\
+$\BS(x,y)\ge1$ and equality criterion & \code{Task21.BS_ge_one}, \code{BS_eq_one_iff} & \code{PROVED_INTRINSIC}\\
+Intrinsic metric $\dH=\operatorname{arcosh}\BS$ & \code{Task21.shellSep_is_metric} & \code{PROVED_INTRINSIC}\\
+Canonical unit-speed joining geodesic & \code{Task21.joinGeo_shellSep} & \code{PROVED_INTRINSIC}\\
+Arbitrary-$C^1$ curve lower bound & \code{Task21.shellCurve_length_ge} & \code{PROVED_INTRINSIC}\\
+$C^1$ path distance equals $\dH$ & \code{Task21.shellPathDist_eq} & \code{PROVED_INTRINSIC}\\
+Canonical segment globally minimizing & \code{Task21.joinGeo_minimizing} & \code{PROVED_CANONICAL_INSTANCE}\\
+Minimizing-segment uniqueness & --- & \code{NOT_YET_FORMALIZED}\\
+Metric/manifold identity homeomorphism & \code{Task22.shellMetricHomeomorph} & \code{PROVED_INTRINSIC}\\
+$\dH$-balls generate the shell topology & \code{Task22.deltaBall_nhds_basis} & \code{PROVED_INTRINSIC}\\
+Rapidity isometry/embedding & \code{Task22.rapidityMet_isometry}, \code{rapidity_isEmbedding} & \code{PROVED_CANONICAL_INSTANCE}\\
+Metric completeness & \code{Task23.shellSpace_completeSpace} & \code{PROVED_INTRINSIC}\\
+Properness & \code{Task23.propernessStatus} & \code{NOT_YET_FORMALIZED}\\
+Geodesic completeness & \code{Task23.geodesicCompletenessStatus} & \code{NOT_YET_FORMALIZED}\\
+Hopf--Rinow & \code{Task23.hopfRinowStatus} & \code{NOT_YET_FORMALIZED}\\
+Sectional curvature & \code{Task23.sectionalCurvatureStatus} & \code{NOT_YET_FORMALIZED}\\
+Standard $H^3$ identification & --- & \code{NOT_YET_FORMALIZED} / comparison only\\
+\bottomrule
+\end{longtable}
+
+The strongest consolidated intrinsic conclusion through Task~23 is therefore
+\begin{equation}
+\boxed{
+\begin{array}{c}
+\text{derived smooth future unit shell }\Hshell\\
+\Downarrow\\
+T_x\Hshell=x^{\perp_B},\quad g=-B\\
+\Downarrow\\
+\text{projected torsion-free metric connection}\\
+\Downarrow\\
+\text{explicit geodesics for all tangent initial data}\\
+\Downarrow\\
+\dH(x,y)=\operatorname{arcosh}\BS(x,y)\\
+\Downarrow\\
+\text{globally minimizing canonical segments in the formalized $C^1$ class}\\
+\Downarrow\\
+\operatorname{Topology}(\dH)=\operatorname{Topology}(\Hshell_{\rm smooth})\\
+\Downarrow\\
+(\Hshell,\dH)\text{ is a complete metric space.}
+\end{array}}
+\end{equation}
+
+\section{Cumulative field-theory frontier through Task 19}
+
+The formal development now separates four logically different arrows:
+\begin{equation}
+\begin{array}{c}
+\text{Task-14 Lorentz/Clifford/spin baseline}\\
+\downarrow\\
+\text{canonical smooth carrier, forms, }d,\ d^2=0\\
+\downarrow\\
+F=dA\Longrightarrow dF=0,\qquad A\sim A+d\chi\\
+\downarrow\\
+\boxed{d\star F=0\text{ is not implied}}
+\end{array}
+\end{equation}
+for the differential-form branch, while the phase/connection branch is
+\begin{equation}
+\begin{array}{c}
+\star^2=-I\Longrightarrow\text{global circle action}\\
+\downarrow\ \text{localize angle}\\
+d\theta\text{ obstruction}\\
+\downarrow\\
+\text{transforming comparison data required}\\
++\ \text{direction-linearity}\\
+\downarrow\\
+\text{Koszul connection inside }D=d+\Lambda\\
++\ J\text{-compatibility}\\
+\downarrow\\
+\Gamma\in\operatorname{Cent}(J)
+\end{array}
+\end{equation}
+and the next proposed reduction is formally blocked:
+\begin{equation}
+\boxed{
+\Gamma\in\operatorname{Cent}(J)
++\text{available metric compatibility}
+\not\Rightarrow
+\Gamma=aJ.}
+\end{equation}
+Only after the extra restriction $\Gamma=aJ$ does the conditional abelian chain become available:
+\begin{equation}
+\Gamma=aJ
+\Longrightarrow
+a\mapsto a-d\theta
+\Longrightarrow
+f=da,\quad f'=f,\quad df=0,
+\end{equation}
+with the resulting $f$-sector equal exactly to the exact Task-15 2-form sector.
+
+These arrows must not be collapsed.  Task~18 converts the broad compensator into connection data only after an additional tensoriality condition.  Task~19 then proves that the intrinsic Hodge module and its canonical metric do not remove the further phase-valued restriction.  Thus the project has now reached a \emph{connection-algebra reduction boundary}, in addition to the earlier dynamical boundary at $d\star F=0$ and the variational nonuniqueness boundary.
+
+The spinorial and null branches remain as in Version~16:
+\[
+\text{Clifford-action interface}\Longrightarrow\text{Dirac-type first-order operator},
+\qquad
+\mathcal N^+\Longrightarrow\dim(k^\perp/\R k)=2,
+\]
+without particle interpretation.  Positive frequency remains premature because the required solution-space spectral and pairing structures are absent.
+\section{Cumulative dependency ledger through Task 23}
+
+\small
+\begin{longtable}{p{0.19\textwidth}p{0.27\textwidth}p{0.18\textwidth}p{0.25\textwidth}}
+\toprule
+\textbf{Object/result} & \textbf{Principal declaration} & \textbf{Status} & \textbf{Boundary}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Object/result} & \textbf{Principal declaration} & \textbf{Status} & \textbf{Boundary}\\
+\midrule
+\endhead
+Affine group $\GP$ & \code{gpMulEquivPoincare} & intrinsic construction + standard identification & Standard Poincar\'e target appears only after $\GP$.\\
+Strict causal decomposition & \code{cstrict_iff_chron_or_null} & \code{PROVED_INTRINSIC} & Distinguishes chronology from null strict causality.\\
+Smooth shell & \code{shell_isManifold} & \code{PROVED_INTRINSIC} & Uses canonical real smooth structure.\\
+Tangent metric & \code{tangent_pos_definite} & \code{PROVED_INTRINSIC} & $T_x\Hshell=x^{\perp_B}$ and $-B>0$.\\
+Shell tangential projection & \code{Task20.Pr_unique} & \code{PROVED_INTRINSIC} & $P_xz=z-B(x,z)x$ and the tangent/normal decomposition is unique.\\
+Projected shell connection & \code{Task20.shell_induced_connection_is_levi_civita} & \code{PROVED_INTRINSIC} & Metric compatible and torsion free; abstract uniqueness theorem not separately re-proved.\\
+Explicit shell geodesics & \code{Task20.shell_geodesic_existence} & \code{PROVED_INTRINSIC} & Arbitrary tangent initial data; unrestricted IVP uniqueness remains open.\\
+Intrinsic shell metric & \code{Task21.shellSep_is_metric} & \code{PROVED_INTRINSIC} & $\dH(x,y)=\operatorname{arcosh}B(x,y)$; triangle inequality proved intrinsically.\\
+$C^1$ path-distance identification & \code{Task21.shellCurve_length_ge}, \code{shellPathDist_eq} & \code{PROVED_INTRINSIC} & Direct arbitrary-curve lower bound with $\varepsilon$-regularized $\operatorname{arcosh}$.\\
+Minimizing canonical segment & \code{Task21.joinGeo_minimizing} & \code{PROVED_CANONICAL_INSTANCE} & Global minimum in the formalized $C^1$ curve class; uniqueness not formalized.\\
+Metric/manifold topology bridge & \code{Task22.shellMetricHomeomorph} & \code{PROVED_INTRINSIC} & Identity point map is a homeomorphism; ambient and intrinsic metrics are not equal.\\
+Intrinsic metric completeness & \code{Task23.shellSpace_completeSpace} & \code{PROVED_INTRINSIC} & Genuine \code{CompleteSpace} instance; proof uses Cauchy sequences and finite-dimensional compactness.\\
+Set-level quotient & \code{shellEquivQuotient} & \code{PROVED_INTRINSIC} & Not yet a smooth homogeneous-space diffeomorphism.\\
+Bivector Lie algebra & \code{bivectorLieEquiv} & \code{PROVED_INTRINSIC} & Lie bracket transported and explicitly related to wedges.\\
+Hodge equivariance & \code{hodge_equivariant} & \code{PROVED_INTRINSIC} & Proper component only; orientation reversal is anti-equivariant.\\
+Hodge split & \code{hodge_complex_split}, \code{finrank_LamPlus}, \code{finrank_LamMinus} & \code{PROVED_INTRINSIC} (scalar extension) & $3+3$ complex decomposition.\\
+Even Clifford isomorphism & \code{evenEquivCl3} & \code{PROVED_INTRINSIC} & $\ClEven\simeq\Clthree$.\\
+Clifford--Hodge bridge & \code{iota_hodgeStar} & \code{PROVED_INTRINSIC} & Exact sign fixed by conventions.\\
+Orientation relation & \code{orientation_z2_comparison} & \code{PROVED_DISCRETE_COMPONENT_SELECTION} & \code{CANONICALLY_LINKED_BUT_DISTINCT}.\\
+Spin cover surjectivity & \code{spinCover_surjective} & \code{PROVED_INTRINSIC} & Surjective onto intrinsic $\GL$.\\
+Kernel $\{\pm1\}$ & \code{spinCover_kernel} & \code{PROVED_COMPARISON_ASSISTED} & Converse uses Task-9 centre theorem/Pauli route.\\
+$\SpinP\simeq\SLtwoC$ & \code{spinEquivSL2} & \code{PROVED_STANDARD_IDENTIFICATION} & Positive audit control confirms \code{Complex} dependence.\\
+Wide-group split & \code{Task9.wideEquivSemidirect} & \code{PROVED_DISCRETE_COMPONENT_SELECTION} & Optional Task-9 item closed during continuation.\\
+Four-dimensional carrier & \code{Task15.finrank_carrier_split} & \code{DERIVED} & Three-dimensional Euclidean datum remains inherited from Version~9.\\
+Canonical smooth affine carrier & \code{Task15.carrier_isManifold}, \code{tangentBundle_trivial} & \code{CANONICAL_INSTANCE} & No arbitrary manifold introduced.\\
+Exterior derivative and $d^2=0$ & \code{Task15.dd_eq_zero} & \code{CANONICAL_INSTANCE / DERIVED} & Ordinary differential-form calculus on the flat carrier.\\
+Exact-field closure $F=dA\Rightarrow dF=0$ & \code{Task15.dF_zero_of_exact} & \code{DERIVED} & Directly from $d^2=0$.\\
+Potential redundancy $A\sim A+d\chi$ & \code{Task15.gauge_redundancy} & \code{DERIVED} & Representation redundancy only; no physical gauge group claimed.\\
+Second equation $d\star F=0$ & \code{Task15.second_equation_independent} & \code{NEW_INPUT_REQUIRED} & Explicit exact closed field violates it.\\
+Quadratic density selection & \code{Task15.quadratic_density_not_unique} & underdetermined / selection required & Two independent invariant quadratic densities; full action functional not yet formalized.\\
+Global Hodge phase & \code{Task15.phaseRot} & \code{CANONICAL_CONSTRUCTION} & Generated by the already derived $\star^2=-I$.\\
+Local phase with ordinary $d$ & \code{Task15.local_phase_needs_comparison} & \code{ORDINARY_D_INSUFFICIENT} & Explicit nonconstant phase destroys closedness.\\
+Transforming comparison data & \code{Task16.no_fixed_comparison_data_is_locally_covariant}, \code{gauge_restores_covariance} & required in tested first-order class & Fixed data fail; transformed data restore covariance.\\
+Compensator uniqueness & \code{Task16.compensator_not_unique} & nonunique & Covariance alone leaves the broad compensator underdetermined.\\
+Connection structure inside $D=d+\Lambda$ & \code{Task18.dirLinear_iff_isKoszulConn} & \code{DERIVED} from direction-linearity & Direction-linearity is additional; Task-18 \code{stepConn} proves covariance does not force it.\\
+Gauge transformation on connections & \code{Task18.gaugeT_eq_conj_sub_dg}, \code{dirLinear_gaugeT} & \code{DERIVED} & $\Gamma'=g\Gamma g^{-1}-(dg)g^{-1}$; regularity preserved under smooth inputs.\\
+$J$-compatibility & \code{Task18.covDeriv_J_compat_iff} & \code{DERIVED} & Exactly $\Gamma J=J\Gamma$.\\
+Phase-valued reduction $\Gamma=aJ$ & \code{Task18.J_compat_does_not_force_phase_valued}, \code{Task19.task19_phase_reduction_fails} & \code{REFUTED} as a consequence of current compatibility data & Remains an additional restriction.\\
+Conditional abelian curvature & \code{Task18.curv}, \code{curv_gauge_invariant}, \code{curv_closed} & \code{CONDITIONAL} & Requires the extra phase-valued branch; gives $a\mapsto a-d\theta$, $f=da$, $df=0$.\\
+Curvature/exact-form comparison & \code{Task18.task18_curvature_eq_task15_exact_sector} & \code{DERIVED} within restricted branch & Curvature sector equals exactly the exact Task-15 $F$ sector, not all smooth 2-forms.\\
+Canonical 2-form pairing & \code{Task19.gForm_frame}, \code{gForm_nondeg} & \code{CANONICAL_CONSTRUCTION} & Signature $(3,3)$, induced from frozen Lorentz form.\\
+Hodge $J$ vs canonical pairing & \code{Task19.starFormL_selfAdj_gForm} & \code{DERIVED} & $J$ is self-adjoint; nonzero $aJ$ is excluded from the canonical skew algebra.\\
+Metric+$J$ reduction & \code{Task19.metric_and_J_compat_does_not_force_phase_valued} & \code{REFUTED} & Explicit non-phase witness survives both $J$- and canonical metric compatibility.\\
+Two-real-dimensional phase theorem & \code{Task19.cent_skew_eq_phase_of_finrank_two} & conditional theorem & Applies only in complex dimension one, not to the six-real-dimensional Hodge 2-form carrier.\\
+$J$-invariant complex-line selection & \code{Task19.planeA_ne_planeB} & nonunique under $J$-invariance criterion & Two distinct invariant planes; no stronger global nonexistence claim is made.\\
+Clifford-action interface & \code{Task15.CliffordAction} & \code{CANONICAL_CONSTRUCTION} & Module remains a parameter.\\
+Concrete Weyl-style module & \code{Task15.weylAction} & \code{COMPARISON_ASSISTED} & Constructed through frozen Hermitian/matrix model.\\
+Dirac-type operator & \code{Task15.diracOp} & canonical given module & Flat derivative plus Clifford action.\\
+Mass coefficient & \code{Task16.mass_solution_exists}, \code{frozen_data_determine_a_nonzero_invariant_scalar} & not selected / \code{OPEN} & Task-15 non-derivability claim withdrawn; no universal selection/nonselection theorem.\\
+Null transverse quotient & \code{Task15.finrank_transverse} & \code{CANONICAL_CONSTRUCTION} & $\dim_\R(k^\perp/\R k)=2$; no particle/helicity claim.\\
+Massless solution space & \code{Task16.solSpace} & \code{DERIVED} given module & Time translations preserve it.\\
+Positive frequency & \code{Task16.frequencyVerdict} & \code{PREMATURE / NOT_YET_FORMALIZED} & No energy/frequency notion or invariant solution-space pairing.\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Open downstream boundaries after Task 23}
+
+Tasks~20--23 close the previously open shell questions of explicit geodesic existence, intrinsic distance, metric--manifold topology compatibility, and metric completeness.  They do not close the entire geometric branch.  The first unresolved shell dependencies are now more precise:
+\begin{enumerate}[label=G\arabic*.]
+\item \textbf{Unrestricted geodesic initial-value uniqueness.}  Task~20 proves uniqueness only for geodesics constrained to the real two-plane generated by their initial position and velocity.  A general manifold/ambient ODE uniqueness theorem is not formalized.
+\item \textbf{Piecewise-$C^1$ path-length packaging.}  Task~21 proves the lower bound and path-distance theorem for its explicit $C^1$ admissible class.  The standard piecewise-$C^1$ extension is not packaged in Lean.
+\item \textbf{Uniqueness of minimizing segments.}  Existence and global minimality of the canonical segment are proved; uniqueness is not.
+\item \textbf{Geodesic completeness.}  The explicit Task-20 formula exists for every real parameter and every tangent initial datum, but no formal project theorem packages this as geodesic completeness, and unrestricted geodesic uniqueness remains absent.  The source therefore correctly records \code{NOT_YET_FORMALIZED} rather than promoting the standard interpretation.
+\item \textbf{Hopf--Rinow and properness.}  Task~23 proves metric completeness directly and uses only compactness of ambient finite-dimensional closed balls.  It does not install \code{ProperSpace} on $(\Hshell,\dH)$ and does not formalize Hopf--Rinow.
+\item \textbf{Curvature.}  No Riemann tensor, sectional curvature, Ricci curvature, scalar curvature, or theorem $\sec=-1$ is present.  These remain natural next questions on the shell branch.
+\item \textbf{Standard hyperbolic-space comparison.}  The formulas now coincide with the familiar hyperboloid-model formulas, but no formal identification with standard $H^3$ is used or claimed.  Such an identification would be a downstream comparison theorem.
+\item \textbf{Smooth homogeneous-space upgrade.}  The set-level shell quotient $\Hshell\simeq\GL/K$ remains to be upgraded to a smooth/Riemannian homogeneous-space statement, and $\GL$ itself is not yet packaged as a smooth Lie group.
+\item \textbf{Intrinsic spin-kernel converse and branch exhaustivity.}  These Version-14 boundaries are unaffected by Tasks~20--23.
+\end{enumerate}
+
+The field-theory branch retains the separate boundaries isolated through Task~19:
+\begin{enumerate}[label=F\arabic*.]
+\item exhaustivity of the corrected derivative ansatz $D=d+\Lambda$;
+\item general endomorphism-valued curvature $\Omega=d\Gamma+\Gamma\wedge\Gamma$ and an associated $\nabla^2$ theorem;
+\item intrinsic phase-algebra reduction, which is explicitly not forced by the compatibility criteria tested in Task~19;
+\item local exactness/Poincar\'e lemma for closed 2-forms;
+\item dynamical selection of $d\star F=0$;
+\item integration and Euler--Lagrange calculus for a full action;
+\item intrinsic spinor-module selection and a Hodge--spinor phase relation;
+\item mass selection;
+\item null little-group/helicity structure;
+\item positive frequency, Hilbert/Fock completion, CAR/CCR, states and quantized fields.
+\end{enumerate}
+
+Missing formal layers are kept distinct from genuine negative theorems.  In particular, metric completeness is now proved, whereas geodesic completeness, Hopf--Rinow, properness and curvature are only \code{NOT_YET_FORMALIZED}; none is classified as requiring a new model primitive.
+
+\section{Explicit nonclaims and interpretation of the Version-23 frontier}
+
+Version~23 closes a substantial intrinsic metric-geometric package on the future unit shell, but it does not identify that package with every standard theorem usually associated with hyperbolic geometry.  The exact formal claims are those in the consolidated status table above.
+
+For the shell branch, the following are \emph{not} yet established:
+\begin{itemize}
+\item unrestricted uniqueness for all geodesics with fixed initial data;
+\item uniqueness of globally minimizing segments;
+\item a project-level geodesic-completeness theorem;
+\item Hopf--Rinow or a \code{ProperSpace} instance for the intrinsic metric shell;
+\item a curvature tensor or sectional curvature $-1$;
+\item a formal isometry/diffeomorphism with standard hyperbolic $H^3$ or with a Poincar\'e model;
+\item a smooth Riemannian homogeneous-space identification $\Hshell\simeq\GL/K$.
+\end{itemize}
+
+Two formalization boundaries deserve special emphasis.  First, \eqref{eq:v23-pathdist} is the infimum of the project-local admissible $C^1$ shell curves.  It should not be silently advertised as a separately instantiated general-purpose Mathlib Riemannian-distance object over all standard piecewise-smooth curve classes.  Second, Task~20's projected connection is proved metric compatible and torsion free, but the abstract uniqueness clause of the fundamental theorem of Riemannian geometry is not separately formalized in this branch.
+
+For the field branch, the nonclaims of Version~19 remain unchanged: the development does not derive the full source-free Maxwell system, a unique Maxwell action, a principal $U(1)$ theory, a general connection-curvature theorem, physical charge or minimal coupling, an intrinsically selected electron/spinor module or mass, a photon/helicity interpretation, positive-frequency splitting, Fock space, operator-valued distributions, or interacting quantum field theory.
+
+The methodological point of Version~23 is therefore not that a standard hyperbolic model has been rediscovered and inserted.  Rather, the previously derived Lorentz form and future component now suffice, inside the formal repository, to generate a canonical positive tangent metric, a projected torsion-free metric connection, explicit geodesics, an intrinsic globally minimizing $C^1$ path metric, the correct manifold topology, and metric completeness.  Standard hyperbolic terminology may be used as a later comparison, but it is not an input to these proofs.
+
+\section{Conclusion}
+
+Version~23 preserves the earlier branching results and closes one of the original Task-10 branches through metric completeness.  The starting data of this branch are not a hyperbolic manifold or a preselected distance function.  They are the already derived Lorentz carrier $(\Sspin,\NS,\BS)$, its selected future unit shell, and the Task-11 theorem that $g=-B$ is positive definite on $T\Hshell$.
+
+Task~20 derives the tangent projection
+\[
+P_xz=z-\BS(x,z)x
+\]
+and uses it to project the canonical ambient derivative.  The resulting derivative satisfies the connection laws needed in the development and is proved metric compatible and torsion free.  The geodesic equation is then solved explicitly for arbitrary tangent initial data:
+\[
+\gamma_{x,v}(t)=\cosh(at)x+\frac{\sinh(at)}{a}v,
+\qquad a^2=g_x(v,v),
+\]
+with the zero-velocity case represented by the constant curve.  The curve stays in the selected future shell, has constant speed $a$, and has normal ambient acceleration $a^2\gamma$.  Plane-restricted uniqueness is proved; unrestricted uniqueness is not.
+
+Task~21 derives rather than assumes the separation law.  The inequalities $B(x,y)\ge1$ and $B(x,y)=1\iff x=y$ make
+\[
+\dH(x,y)=\operatorname{arcosh}B(x,y)
+\]
+a well-defined candidate, and tangent-space Cauchy--Schwarz yields its triangle inequality.  The canonical unit tangent \eqref{eq:v23-joinDir} produces a unit-speed segment reaching $y$ at parameter $\dH(x,y)$.  More importantly, a direct $\varepsilon$-regularized integral estimate proves that every admissible $C^1$ shell curve joining the same endpoints has length at least $\dH(x,y)$.  Consequently
+\[
+\operatorname{shellPathDist}(x,y)=\dH(x,y)
+\]
+and the canonical segment is globally minimizing within the formalized curve class.
+
+Task~22 proves that this metric is not merely another distance on the same underlying set.  The identity point map from the $\dH$-metric shell to the original Task-11 shell is a homeomorphism, so the intrinsic metric and the pre-existing smooth manifold have exactly the same topology.  The proof respects the actual product/sup norm used by Lean and proves comparison estimates instead of changing that norm.  The ambient and intrinsic metrics are explicitly shown to be unequal.
+
+Task~23 then resolves metric completeness by the Cauchy criterion.  Intrinsic Cauchy sequences are shown to be ambient bounded; finite-dimensional compactness supplies a convergent subsequence; continuity of $N$ and of the future coordinate keeps the limit on the shell; Task~22 transports the subsequence convergence back to $\dH$; and the Cauchy property upgrades it to convergence of the full sequence.  The result is a genuine \code{CompleteSpace} instance.
+
+The consolidated shell branch is therefore
+\[
+\boxed{
+\begin{array}{c}
+\R^3+\text{positive Euclidean form}\\
+\Downarrow\\
+\text{derived Lorentz norm, form, and future cone}\\
+\Downarrow\\
+\text{smooth future unit shell }\Hshell\\
+\Downarrow\\
+T_x\Hshell=x^{\perp_B},\quad g=-B\\
+\Downarrow\\
+\text{projected torsion-free metric connection}\\
+\Downarrow\\
+\text{explicit geodesics}\\
+\Downarrow\\
+\dH(x,y)=\operatorname{arcosh}B(x,y)\\
+\Downarrow\\
+\text{globally minimizing $C^1$ path geometry}\\
+\Downarrow\\
+\text{metric topology}=\text{Task-11 manifold topology}\\
+\Downarrow\\
+(\Hshell,\dH)\text{ complete.}
+\end{array}}
+\]
+
+This closure is deliberately narrower than the full standard theory of hyperbolic space.  Geodesic completeness as a packaged theorem, Hopf--Rinow, properness, curvature $-1$, smooth homogeneous-space structure and standard $H^3$ comparison all remain downstream.  Their absence is a formalization boundary, not evidence that new primitive physical or geometric input is required.
+
+The field-theory branch of Versions~15--19 remains logically separate and unchanged.  There the development reaches local phase compensation and a conditional abelian curvature sector but encounters explicit reduction and dynamical boundaries.  Version~23 therefore illustrates both outcomes of the branching programme: one branch reaches a long intrinsic closure with no new continuous geometric input, while another reaches precise theorem-level obstructions before the desired gauge-theoretic target is forced.
+
+\printbibliography
+\end{document}

@@ -1,0 +1,497 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=25mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Intrinsic Branching from a Derived Lorentz Structure - Version 28},
+  pdfauthor={Jan Seeck; OpenAI ChatGPT; Aristotle (Harmonic)},
+  pdfsubject={Second-generation structural search: formal cross-branch probes and unresolved consistency audit},
+  pdfkeywords={Lorentz structure, dependency graph, cross-branch structure, causal order, Hodge star, Lie group, formal verification, Lean 4}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\AtBeginBibliography{\small\sloppy}
+\addbibresource{Intrinsic_Branching_from_a_Derived_Lorentz_Structure_v28.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\theoremstyle{definition}
+\newtheorem{status}{Status statement}
+\newtheorem{auditquestion}{Unresolved audit question}
+\theoremstyle{plain}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Sspin}{\mathcal S}
+\newcommand{\NS}{N_{\mathcal S}}
+\newcommand{\BS}{B_{\mathcal S}}
+\newcommand{\Cone}{\mathcal C_{\mathcal S}}
+\newcommand{\GL}{G_L}
+\newcommand{\GP}{G_P}
+\newcommand{\Hshell}{\mathcal H}
+\newcommand{\gB}{\mathfrak g_B}
+\newcommand{\Lam}{\Lambda^2\mathcal S}
+\newcommand{\LamC}{\Lambda^2_{\mathbb C}\mathcal S}
+\newcommand{\LamP}{\Lambda^2_+}
+\newcommand{\LamM}{\Lambda^2_-}
+\urlstyle{tt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\title{\textbf{Intrinsic Branching from a Derived Lorentz Structure}\\[0.45em]
+\large Second-generation structure search: proved cross-branch couplings, candidate towers, and an unresolved consistency frontier\\[0.35em]
+\normalsize Version 28}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{30 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Versions~10--27 followed a deliberately restrictive programme: begin with one selected Lorentz-type mathematical structure, expose its internal dependency tower down to a positive real three-dimensional Euclidean datum, reconstruct the Lorentz structure from that reduced interface, and then examine the principal branches made visible by the reconstruction.  The resulting formal graph contains substantially more explicit mathematical structure than the original compact Lorentz description: an affine group and smooth action, causal and chronological order, a complete intrinsic metric geometry on the future unit shell, a bivector Lie algebra, a Hodge complex structure, complex Hodge sectors, and several theorem-level reconvergences between branches \cite{AristotleTask9_2026,SeeckV10_2026,AristotleTask24_2026,AristotleTask25_2026,AristotleTask26_2026,AristotleTask27_2026}.
+
+Task~28 changes the question.  It no longer selects one branch or one desired target.  Instead it treats the accumulated derived structure as a new inventory and asks which additional structures become available when previously separate outputs are allowed to interact.  Three small cross-branch probes are formally closed.  First, the affine Poincar\'e action permutes chronological diamonds, so continuity of each fixed affine transformation can be recovered through the Alexandrov topology.  Second, the intrinsic Lorentz group acts on the Hodge sectors by bracket-preserving complex linear maps, while determinant-$-1$ bilinear-form-preserving automorphisms exchange the two sectors.  Third, transporting the Hodge operator through the previously proved Lie equivalences gives an operator on $\operatorname{Lie}(G_L)$ satisfying $J^2=-I$ and the two centroid identities for the group Lie bracket.  These are genuine second-generation results: each consumes structures whose original derivation paths were separate.
+
+The broad Task-28 synthesis also proposes further reconvergences and new derivation towers.  This paper does \emph{not} silently promote those proposals to established results.  The global report contains several apparent tensions with earlier frozen status ledgers and with some of its own classifications.  They concern, among other points, the deepest dependency baseline, the status of the square cone, scale language, a proposed reconstruction of $B_{\mathcal S}$ from shell distance, the claimed frontier for integrability of the transported complex structure, the distinction between obstruction and unformalized work, the relation among orientation $\mathbb Z_2$ data, and the meaning of ``complete'' structural inventory.  Version~28 records these tensions rather than resolving them editorially.
+
+This recurrence is methodologically important.  The first broad branching sweep in Version~10 produced valuable new mathematics but also report-level overstatements and boundary ambiguities; Task~11 was subsequently required to harden terminology, dependencies, and status classifications \cite{SeeckV10_2026,AristotleTask11_2026}.  Task~28 exhibits the same characteristic under a still broader search space: useful structural discoveries coexist with synthesis statements that require a separate consistency pass.  Task~29 is therefore commissioned as a dedicated hardening audit.  It will not receive proposed corrections; it is asked to determine independently whether the apparent conflicts are different abstraction levels, stale status language, report overreach, unproved implications, or genuine mathematical contradictions.  Until that audit is complete, the three Lean probes are accepted, while the global Task-28 closure claims remain provisional.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz structure; dependency graph; intrinsic derivation; cross-branch reconstruction; causal topology; Lie group; Hodge structure; formal verification; Lean 4; consistency audit.
+
+\section{Purpose of the experiment}
+
+The experiment does not begin from a claim that a Lorentz structure is ontologically fundamental.  It begins from a selected mathematical object and asks what becomes visible when its dependencies are made explicit and then reused constructively.  The methodological direction is
+\begin{equation}
+\begin{array}{c}
+\text{selected compact structure}\longrightarrow\text{dependency reduction}\longrightarrow\text{reconstruction}\\[0.25em]
+\longrightarrow\text{branching}\longrightarrow\text{recombination}
+\end{array}
+\label{eq:experiment}
+\end{equation}
+The word ``derived'' throughout this paper is therefore a statement about the formal dependency graph of the project.  It is not an ontological statement.
+
+Task~9 identified the deepest current real input of the Lorentz-side reduction as a three-dimensional real vector space $V$ with a positive-definite symmetric bilinear form; the spin-factor carrier and its Jordan product are then built from this datum, and the Lorentz quadratic form, its polarization, and the square cone are derived downstream \cite{AristotleTask9_2026}.  Schematically,
+\begin{equation}
+\boxed{
+V=\R^3+\langle\cdot,\cdot\rangle_{+}
+}
+\longrightarrow
+\Sspin=\R\oplus V
+\longrightarrow
+\NS
+\longrightarrow
+\BS
+\longrightarrow
+\Cone
+\longrightarrow
+\GL.
+\label{eq:tower}
+\end{equation}
+Version~10 then treated the Lorentz endpoint as a branching node rather than as a terminal structure \cite{SeeckV10_2026,AristotleTask10_2026}.
+
+\begin{boundary}[No maximality claim]
+Neither the upstream tower nor the branch collection is claimed to be a mathematically exhaustive closure.  The formal project records structures that were explicitly derived and tested.  The search space of all constructions available from them is open-ended.
+\end{boundary}
+
+\section{First-generation branch structure before Task 28}
+
+Five principal branches were exposed in Version~10.  Later tasks deepened them selectively.
+
+\subsection{Affine/Poincar\'e branch}
+
+The additive carrier and intrinsic Lorentz group give
+\begin{equation}
+T=(\Sspin,+),
+\qquad
+\GP=T\rtimes\GL,
+\end{equation}
+with affine action
+\begin{equation}
+(a,L)\cdot x=a+Lx.
+\end{equation}
+Tasks~25--26 later construct the intrinsic smooth Lie-group structure and prove
+\begin{equation}
+\operatorname{Lie}(\GL)\simeq_{\mathrm{Lie}}\gB.
+\label{eq:lie-reconv}
+\end{equation}
+The standard Poincar\'e group remains a downstream identification, not construction input \cite{AristotleTask25_2026,AristotleTask26_2026}.
+
+\subsection{Causal-order branch}
+
+The square cone induces causal and chronological relations.  Task~24 constructs the Alexandrov topology from chronological diamonds and proves exact equality with the existing finite-dimensional topology,
+\begin{equation}
+\tau_{\mathrm{Alex}}=\tau_{\Sspin}.
+\label{eq:alex}
+\end{equation}
+This is a reconstruction theorem inside the concrete carrier, not an imported Minkowski-space theorem \cite{AristotleTask24_2026}.
+
+\subsection{Future-unit-shell branch}
+
+The shell
+\begin{equation}
+\Hshell=\{x\in\Sspin:\NS(x)=1,\ x\in\Cone\}
+\end{equation}
+acquires a $\GL$-action, tangent geometry, a projected metric-compatible torsion-free connection, explicit geodesics, the intrinsic metric
+\begin{equation}
+d_H(x,y)=\operatorname{arcosh}\BS(x,y),
+\end{equation}
+and metric completeness.  This branch was developed in Tasks~20--23 and is logically independent of the later affine and Hodge closures.
+
+\subsection{Bivector/Lie and Hodge branches}
+
+The bivector branch produces
+\begin{equation}
+\Lam\simeq_{\mathrm{Lie}}\gB,
+\end{equation}
+while the Hodge branch produces
+\begin{equation}
+\star:\Lam\to\Lam,
+\qquad
+\star^2=-I.
+\end{equation}
+Task~27 proves the centroid identities
+\begin{equation}
+\star[x,y]=[\star x,y]=[x,\star y]
+\label{eq:centroid}
+\end{equation}
+and the complex-sector split
+\begin{equation}
+\LamC=\LamP\oplus\LamM,
+\qquad
+[\LamP,\LamM]=0,
+\end{equation}
+with both sectors packaged as complex Lie ideals \cite{AristotleTask27_2026}.
+
+\section{Task 28: a second-generation search rather than another branch}
+
+Task~28 deliberately broadens the search.  It inventories structures already available across the project and asks which new constructions become possible only after outputs from previously separate paths are combined \cite{AristotleTask28_2026}.  The supplied report contains 45 inventory entries, nine candidate constructions, eight reconvergence diagrams, eleven reassessed frontier entries, and four proposed towers.
+
+The novelty criterion is not whether an object has a familiar standard name.  A high-value second-generation result should consume more than one previously separate branch and should create a new operation, action, invariant, decomposition, reconstruction, or downstream construction opportunity.
+
+\begin{status}[Editorial status of Task 28]
+The three Lean probes described below are accepted as formal results.  The wider candidate matrix and synthesis report are treated as a research audit containing a mixture of proved results, high-confidence proposals, plausible proposals, and several unresolved consistency tensions.  Version~28 does not collapse these levels.
+\end{status}
+
+\section{Formal probe I: causal order recovers continuity of the affine action}
+
+The affine action was already known algebraically to preserve chronology.  Task~28 combines this fact with the independently recovered Alexandrov topology.
+
+For $g\in\GP$, the map $x\mapsto g\cdot x$ permutes chronological diamonds.  The formal endpoints include
+\begin{center}
+\code{Task28.pact_preimage_alexandrovInterval}
+\end{center}
+and
+\begin{center}
+\code{Task28.pact_image_alexandrovInterval}.
+\end{center}
+Since the Alexandrov topology is generated by these diamonds, every fixed affine transformation is continuous in that topology.  Task~24 then supplies \eqref{eq:alex}, yielding continuity in the existing carrier topology and a homeomorphism endpoint
+\begin{center}
+\code{Task28.pactHomeo}.
+\end{center}
+The packaged probe is
+\begin{center}
+\code{Task28.task28_affine_causal_continuity}.
+\end{center}
+
+This is a genuine reconvergence:
+\begin{equation}
+\begin{array}{ccc}
+\text{affine group/action} & & \text{chronological order}\\
+&\searrow\quad\swarrow&\\[-0.2em]
+&\text{diamond permutation}&\\
+&\downarrow&\\[-0.2em]
+&\text{continuity through }\tau_{\mathrm{Alex}}.&
+\end{array}
+\end{equation}
+The precise foundational interpretation of the phrase ``continuity from order alone'' is one of the points left for Task~29; the theorem itself is not in dispute.
+
+\section{Formal probe II: the Lorentz group acts on the Hodge Lie sectors}
+
+Task~28 next combines the group, bivector/Lie, and Hodge branches.  For every $\BS$-preserving linear equivalence $L$, the induced map on bivectors preserves the intrinsic Lie bracket.  The proof is based on the intrinsic endomorphism map $\Phi_0$ and establishes the conjugacy relation underlying
+\begin{center}
+\code{Task28.wedgeMap_bracketL}.
+\end{center}
+After complex scalar extension, Task~28 obtains a bracket-preserving map on $\LamC$ and proves that every $L\in\GL$ preserves both Hodge eigenspaces,
+\begin{equation}
+L(\LamP)\subseteq\LamP,
+\qquad
+L(\LamM)\subseteq\LamM.
+\end{equation}
+The principal endpoints include
+\begin{center}
+\code{Task28.lamCMap_lie}\\
+\code{Task28.lamCMap_mem_lamPlus}\\
+\code{Task28.lamCMap_mem_lamMinus}
+\end{center}
+
+A second result concerns orientation reversal.  A $\BS$-preserving automorphism with determinant $-1$ sends one Hodge sector to the other.  Task~28 proves both directions by combining the already established Hodge anti-equivariance with the complexified induced action.  The formal statements include
+\begin{center}
+\code{Task28.lamCMap_lamPlus_to_lamMinus}
+\end{center}
+and its minus-to-plus counterpart.
+
+The packaged probe is
+\begin{center}
+\code{Task28.task28_GL_acts_on_hodge_sectors}.
+\end{center}
+This creates an explicit bridge between the automorphism group and the two commuting complex Lie ideals found in Task~27.  Whether the current code already packages the full sector action as a genuine group representation, rather than proving the required properties pointwise, is deliberately left to the Task-29 audit.
+
+\section{Formal probe III: Hodge complex structure on the actual group Lie algebra}
+
+The strongest Task-28 probe combines two prior reconvergences.  Task~26 gives \eqref{eq:lie-reconv}; Task~11 gives the Lie equivalence between bivectors and $\gB$.  Chaining them yields
+\begin{equation}
+\operatorname{Lie}(\GL)\simeq_{\mathrm{Lie}}\Lam.
+\label{eq:group-bivector}
+\end{equation}
+Task~28 transports the Hodge operator through \eqref{eq:group-bivector} and defines
+\begin{equation}
+J_L:\operatorname{Lie}(\GL)\to\operatorname{Lie}(\GL).
+\end{equation}
+The Lean definition is \code{Task28.hodgeLie}.  It satisfies
+\begin{equation}
+J_L^2=-I
+\label{eq:JLsq}
+\end{equation}
+and
+\begin{equation}
+J_L[X,Y]=[J_LX,Y]=[X,J_LY].
+\label{eq:JLcentroid}
+\end{equation}
+The packaged endpoint is
+\begin{center}
+\code{Task28.task28_lieGL_complex_structure}.
+\end{center}
+
+This is a clear second-generation structure.  The smooth-group branch supplied the actual group Lie algebra but no Hodge operator.  The bivector/Hodge branch supplied $\star$ but not on the group tangent algebra.  Their proved equivalences now allow the operator to migrate between the branches.
+
+\begin{boundary}[What Probe III does and does not yet establish]
+Equations~\eqref{eq:JLsq}--\eqref{eq:JLcentroid} are formal results.  Broader statements about a complex-analytic Lie-group structure on $G_L$ are not part of the Task-28 Lean endpoint.  Task~28 itself proposes such a tower and marks its later steps as unformalized.  Whether the proved centroid identities already settle part of that proposed frontier is an explicit Task-29 consistency question.
+\end{boundary}
+
+\section{Candidate reconvergences and towers: retained as proposals}
+
+Beyond the three formal probes, Task~28 proposes further constructions.  Version~28 preserves them as research candidates, not conclusions.
+
+\begin{longtable}{p{0.08\textwidth}p{0.30\textwidth}p{0.29\textwidth}p{0.22\textwidth}}
+\toprule
+ID & Candidate & Inputs combined & Task-28 status \\
+\midrule
+\endhead
+P4 & Complex invariant bilinear form on the Hodge/Lie structure & invariant bivector pairing + $\star$ + Lie bracket & HIGH-CONFIDENCE DERIVABLE \\
+P5 & Smooth homogeneous-space packaging of $\Hshell$ & smooth $G_L$ + shell transitivity/stabilizer + shell metric geometry & PLAUSIBLE / REQUIRES FORMALIZATION \\
+P6 & Relation between complexified shell tangent spaces and a Hodge sector & shell tangent geometry + bivectors + $\star$ sectors & PLAUSIBLE / REQUIRES FORMALIZATION \\
+P7/R8 & Reconstruction of $\BS$ from shell distance & $d_H$ + shell + cone/scaling & HIGH-CONFIDENCE DERIVABLE \\
+P8 & Rigidity of chronological automorphisms & causal order + affine group + Task-28 probe I & PLAUSIBLE / REQUIRES FORMALIZATION \\
+P9 & Left-invariant complex structure on $G_L$ and possible complex-analytic continuation & Probe III + smooth $G_L$ & PLAUSIBLE / REQUIRES FORMALIZATION \\
+\bottomrule
+\end{longtable}
+
+Four tower sketches are then proposed: a complex-structure tower on the group, an order/affine-rigidity tower, a smooth homogeneous-shell tower, and a sector-module/shell-geometry tower.  These proposals are valuable because they identify new directions created by recombination rather than by importing a predetermined target.  They are nevertheless not theorem-level closure statements.
+
+\section{The unresolved synthesis frontier}
+
+The broad Task-28 report contains several statements that do not obviously align with earlier frozen reports or with other statements in Task~28 itself.  Version~28 does not decide whether these are genuine mathematical contradictions.  Each is recorded as an audit question for Task~29.
+
+\subsection{Deepest input versus Task-28 dependency compression}
+
+Task~9 states that the deepest current real Lorentz-side input is the positive three-dimensional Euclidean datum and that the spin-factor norm, bilinear form, and square cone are derived from it \cite{AristotleTask9_2026}.  Task~28's own inventory likewise labels the square cone as \code{DERIVED}.  Its effective dependency-compression section, however, lists a carrier with quadratic form, the square cone, and an orientation datum as ``genuinely independent inputs.''
+
+\begin{auditquestion}
+Are these merely descriptions at different abstraction levels, or does the Task-28 compression conflict with the established upstream dependency ledger?
+\end{auditquestion}
+
+\subsection{Scale language appears in multiple statuses}
+
+Task~16 contains a dedicated hardened status for mass/scale questions \cite{AristotleTask16_2026}.  Task~28's obstruction table classifies the mass-scale item as ``not relevant to current closure'', while its final frontier paragraph groups scale with structures said to require genuinely additional independent input.  Tower~B also proposes a possible later reconstruction of affine/linear structure and scale from chronological order, conditional on a rigidity theorem.
+
+\begin{auditquestion}
+Do these statements use ``scale'' in the same sense and under the same hypotheses?  If so, are their classifications compatible?
+\end{auditquestion}
+
+\subsection{Proposed reconstruction of the bilinear form from shell distance}
+
+Task~28 labels as high-confidence the claim that $\BS$ can be recovered from $d_H$, using
+\begin{equation}
+\BS(x,y)=\cosh d_H(x,y)
+\end{equation}
+on the unit shell and then positive scaling of causal rays.
+
+\begin{auditquestion}
+Does the proposed extension cover the exact cone and null-sector definitions used by the project, and does it establish reconstruction on the whole carrier?  The current Task-28 artifact contains no formal proof of this candidate.
+\end{auditquestion}
+
+\subsection{Integrability as an open frontier after the centroid theorem}
+
+Probe~III establishes \eqref{eq:JLsq}--\eqref{eq:JLcentroid}.  The Task-28 tower nevertheless places integrability of the associated left-invariant almost-complex structure at the first unresolved step toward a complex-analytic group.
+
+\begin{auditquestion}
+Is integrability genuinely still independent of the already proved bracket identities, or does the formal result settle more than the prose frontier acknowledges?
+\end{auditquestion}
+
+\subsection{Obstruction versus unformalized work}
+
+The Task-28 obstruction table places several entries under ``STILL ACTIVE'' even when their original status is \code{NOT_YET_FORMALIZED}; one entry explicitly states that it is not an obstruction, only unformalized.  The final verdict then aggregates several kinds of frontier under the language of genuinely necessary new input.
+
+\begin{auditquestion}
+Does the final taxonomy preserve the project's strict distinction among proved obstruction, nonuniqueness, noncanonicity, open downstream formalization, and genuine new-input necessity?
+\end{auditquestion}
+
+\subsection{One orientation \texorpdfstring{$\mathbb Z_2$}{Z2} or canonically linked but distinct data?}
+
+Task~11 records an orientation bridge using the status \code{CANONICALLY_LINKED_BUT_DISTINCT} \cite{AristotleTask11_2026}.  Tasks~27--28 prove additional sector-exchange and automorphism statements.  The Task-28 reconvergence table then states that only one $\mathbb Z_2$ choice occurs in the whole graph.
+
+\begin{auditquestion}
+Do the later theorems formally upgrade the earlier relation from linked-but-distinct to identity, or is the Task-28 wording stronger than the actual bridge?
+\end{auditquestion}
+
+\subsection{Completeness of the structural inventory}
+
+Task~28 calls its 45-entry inventory ``complete for current active source'', while the same report explicitly disclaims maximality and describes the construction search as broad but non-exhaustive.
+
+\begin{auditquestion}
+What precisely is complete: a curated list of active structures, the declarations selected by the inventory procedure, branch coverage, or closure under available mathematical constructions?
+\end{auditquestion}
+
+\subsection{Representation packaging and logical dependency language}
+
+The Task-28 report describes the Hodge sectors as complex $G_L$-modules and says continuity of the affine action is recoverable from chronological order without independent analytic input.  The new Lean probes establish substantial pieces of both claims.
+
+\begin{auditquestion}
+Which parts are already packaged as genuine representation/action structures, and what exact dependency statement is justified by the order-topology proof chain?  The answer must be read from declarations rather than inferred from familiar mathematics.
+\end{auditquestion}
+
+\section{Why this resembles Version 10 followed by Task 11}
+
+The current situation is not unprecedented in this project.  Version~10 was itself a broad branching search.  It successfully exposed five important directions, but theorem-level inspection also revealed that parts of the synthesis had moved faster than the formal boundaries.  The Version-10 paper explicitly records several such corrections: requested branch closure was not exhaustive closure; the chronological relation had been described too loosely as the strict part of causal order; standard topology and smooth structure had been classified too aggressively as possible new primitives; a shell-transitivity proof contained a comparison-assisted step; and the bivector equivalence still required genuine Lie-algebra packaging \cite{SeeckV10_2026}.  Task~11 was then used to harden these statements, repair proof leaks, and establish precise status language and dependency audits \cite{AristotleTask11_2026}.
+
+Task~28 is broader than Task~10 in a different sense.  Instead of opening several first-generation branches from one node, it searches over combinations of an already large graph.  The number of possible pairings, reconvergences, and candidate towers grows rapidly.  The formal probes show that this breadth is productive: cross-branch structures really do appear.  At the same time, the global synthesis again contains claims whose status is less secure than the Lean endpoints supporting the search.
+
+\begin{status}[Methodological interpretation]
+The recurrence of the Version-10/Task-11 pattern is itself part of the experimental record.  Broad structure search is useful for discovery, but the breadth increases the risk of conflating theorem, plausible construction, inherited status, and global dependency claim.  A separate hardening pass is therefore not an afterthought; it is part of the method.
+\end{status}
+
+\section{Task 29: independent consistency hardening}
+
+Task~29 is commissioned as the final audit of the experiment.  It is deliberately not given a list of corrections.  Instead it receives the apparent tensions above and must classify each one independently by tracing exact source declarations, proof closures, reports, and, where decisive, a small direct Lean probe.
+
+The permitted outcomes include:
+\begin{itemize}[leftmargin=2em]
+\item consistent statements made at different abstraction levels;
+\item consistency after a scope refinement;
+\item stale status language;
+\item report-level overreach;
+\item a formally refuted statement;
+\item a genuine formal contradiction;
+\item an unresolved implication requiring proof.
+\end{itemize}
+A genuine contradiction would be scientifically valuable and must not be hidden by redefining objects or rewriting frozen earlier sources.  Conversely, Task~29 must not manufacture a contradiction from two prose descriptions that use different hypotheses or levels of abstraction.
+
+Task~29 is not allowed to continue the candidate towers of Task~28.  Its job is solely to decide the consistency frontier.  A separate machine-readable task statement accompanies this paper.
+
+\section{Status ledger for Version 28}
+
+\begin{longtable}{p{0.31\textwidth}p{0.25\textwidth}p{0.34\textwidth}}
+\toprule
+Result or claim & Version-28 status & Boundary \\
+\midrule
+\endhead
+Affine maps permute chronological diamonds & PROVED & Task-28 Lean probe I \\
+Continuity/homeomorphism of fixed affine maps through Alexandrov topology & PROVED & Uses Task-24 topology equality \\
+$B$-preserving induced bivector maps preserve Lie bracket & PROVED & Task-28 Lean probe II \\
+$G_L$ preserves $\LamP$ and $\LamM$ & PROVED & Pointwise sector preservation is formal \\
+Determinant-$-1$ $B$-preserving maps exchange sectors & PROVED & Task-28 Lean probe II \\
+$J_L^2=-I$ on $\operatorname{Lie}(G_L)$ & PROVED & Task-28 Lean probe III \\
+$J_L$ lies in the Lie-bracket centroid & PROVED & Task-28 Lean probe III \\
+Complex invariant form candidate & CANDIDATE & Not formalized \\
+Smooth homogeneous-shell assembly & CANDIDATE & Not formalized \\
+Shell tangent/Hodge-sector bridge & CANDIDATE & Not formalized \\
+Reconstruction of $B$ from $d_H$ & CONTESTED CANDIDATE & Task-29 audit required \\
+Causal rigidity / affine reconstruction & CANDIDATE & Substantial converse unproved \\
+Integrability frontier for transported $J_L$ & CONTESTED FRONTIER & Task-29 audit required \\
+Task-28 effective dependency compression & PROVISIONAL SYNTHESIS & Tensions with earlier ledgers must be audited \\
+Task-28 obstruction-map aggregate & PROVISIONAL SYNTHESIS & Status categories require audit \\
+``Structural inventory complete'' & SCOPE UNRESOLVED & Not a maximality theorem \\
+\bottomrule
+\end{longtable}
+
+\section{Engineering provenance}
+
+The Task-28 archive adds exactly four Lean modules:
+\begin{verbatim}
+Task28CausalAffine.lean
+Task28HodgeGL.lean
+Task28LieHodge.lean
+Task28Final.lean
+\end{verbatim}
+Direct archive comparison against the supplied Task-27 archive finds 141 previous Lean files and 145 Task-28 Lean files, with no modified or deleted earlier Lean source.  The four modules above are the only additions.
+
+The supplied Task-28 report states that the complete project build is green with 8171 jobs and that the eighteen audited Task-28 endpoints report exactly
+\begin{verbatim}
+[propext, Classical.choice, Quot.sound]
+\end{verbatim}
+under \code{\#print axioms}.  It records failed attempts involving topology notation, noncommutative ring normalization, and typeclass synthesis before the successful proofs.  As in the preceding versions, this paper distinguishes source-level editorial inspection from an independently repeated local build; the build statement here is the result reported by the supplied Aristotle artifact \cite{AristotleTask28_2026}.
+
+\section{Conclusion}
+
+Task~28 validates the central experimental mechanism at least at the level of explicit examples.  Structures that were exposed on different branches can become inputs to one another and produce new canonical results.  Three such second-generation couplings are now formal:
+\begin{equation}
+\boxed{
+\text{affine action}+\text{chronology}+\text{Alexandrov recovery}
+\longrightarrow
+\text{order-derived continuity}
+}
+\end{equation}
+\begin{equation}
+\boxed{
+G_L+\text{bivector Lie algebra}+\star
+\longrightarrow
+\text{sector-preserving bracket automorphisms}
+}
+\end{equation}
+\begin{equation}
+\boxed{
+\operatorname{Lie}(G_L)+\gB+\Lam+\star
+\longrightarrow
+J_L^2=-I\text{ with centroid compatibility}
+}
+\end{equation}
+These results would be difficult to see if the original Lorentz structure were kept as one opaque object rather than decomposed into its dependency graph.
+
+The broader Task-28 synthesis is intentionally left less settled.  Its candidate towers are retained as hypotheses for future mathematical work, but its global compression and frontier language contains apparent tensions that have not yet been adjudicated.  Version~28 therefore does not present a polished maximal closure.  It presents the actual state of the experiment: successful second-generation formal discoveries plus an unresolved synthesis layer.
+
+The constructive search itself stops here.  Task~29 is a final consistency-hardening pass, analogous in role to Task~11 after the first broad Version-10 search.  It is explicitly instructed not to continue a new tower and not to receive editorial answers in advance.  If the tensions disappear under precise scope distinctions, that is a result.  If they reveal stale or overstrong prose, that is a result.  If one of them is a genuine formal contradiction, that is also a result and will be preserved as such.
+
+\begin{status}[Version-28 endpoint]
+\textbf{TASK 28 FORMAL PROBES: ACCEPTED.}\\
+\textbf{TASK 28 GLOBAL SYNTHESIS: PROVISIONAL / CONSISTENCY AUDIT REQUIRED.}\\
+\textbf{SECOND-GENERATION STRUCTURE SEARCH: CONSTRUCTIVE PHASE CLOSED.}\\
+\textbf{TASK 29: FINAL CONSISTENCY HARDENING COMMISSIONED.}\\
+\textbf{MAXIMALITY: NOT CLAIMED.}
+\end{status}
+
+\printbibliography
+
+\end{document}

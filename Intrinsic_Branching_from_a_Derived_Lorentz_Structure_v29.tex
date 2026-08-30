@@ -1,0 +1,851 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=24mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Intrinsic Branching from a Derived Lorentz Structure - Version 29 Final},
+  pdfauthor={Jan Seeck; OpenAI ChatGPT; Aristotle (Harmonic)},
+  pdfsubject={Final report of the dependency-reduction, branching, recombination, and consistency-hardening experiment},
+  pdfkeywords={Lorentz structure, split-complex algebra, dependency graph, Hodge structure, Lie algebra, causal order, shell geometry, formal verification, Lean 4, AI-assisted mathematics}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\AtBeginBibliography{\small\sloppy}
+\addbibresource{Intrinsic_Branching_from_a_Derived_Lorentz_Structure_v29.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\theoremstyle{definition}
+\newtheorem{status}{Status statement}
+\newtheorem{method}{Methodological finding}
+\theoremstyle{plain}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Sspin}{\mathcal S}
+\newcommand{\NS}{N_{\mathcal S}}
+\newcommand{\BS}{B_{\mathcal S}}
+\newcommand{\Cone}{\mathcal C_{\mathcal S}}
+\newcommand{\GL}{G_L}
+\newcommand{\GP}{G_P}
+\newcommand{\Hshell}{\mathcal H}
+\newcommand{\gB}{\mathfrak g_B}
+\newcommand{\Lam}{\Lambda^2\mathcal S}
+\newcommand{\LamC}{\Lambda^2_{\mathbb C}\mathcal S}
+\newcommand{\LamP}{\Lambda^2_+}
+\newcommand{\LamM}{\Lambda^2_-}
+\newcommand{\Clthree}{\mathrm{Cl}_{3,0}(\R)}
+\newcommand{\SpinP}{\operatorname{Spin}^{+}(1,3)}
+\newcommand{\SLtwoC}{SL(2,\C)}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\dH}{d_{\mathcal H}}
+\urlstyle{tt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\statusword}[1]{\textsc{#1}}
+
+\title{\textbf{Intrinsic Branching from a Derived Lorentz Structure}\\[0.45em]
+\large Final experiment report: dependency reduction, five branch closures, second-generation reconvergences, and consistency hardening\\[0.35em]
+\normalsize Version 29 -- Final}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{30 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This paper closes a 29-task formal experiment in dependency analysis and AI-assisted mathematical structure search.  The experiment did not begin by claiming a new physical ontology.  It began from a deliberately selected split-complex/Lorentz mathematical structure suggested by an informal kinematic picture, removed the picture and its physical labels, and asked which parts of the selected structure were assumptions, which could be reconstructed from weaker data, which new structures became visible after the dependencies were exposed, and which further structures appeared when previously independent branches were recombined.
+
+Tasks~1--9 progressively reduced the selected construction.  The first stages formalized the reciprocal idempotent sectors of the split-complex algebra and identified their norm-one action with the proper orthochronous $1+1$ Lorentz boost group.  The construction was then extended through the Hermitian $2\times2$ carrier and congruence action to the proper $3+1$ Lorentz group, after which determinant, positivity, trace, cone and standard Lorentz objects were successively removed from the construction layer.  Task~9 reached the deepest continuous real interface used by the experiment:
+\[
+V=\R^3\quad\text{with a positive-definite symmetric bilinear form}.
+\]
+From this datum the project builds the real spin factor $\Sspin=\R\oplus V$ with its Jordan product, derives its trace, Lorentz quadratic norm $\NS$, polarization $\BS$, square/future cone $\Cone$, intrinsic proper norm-and-cone automorphism group $\GL$, and independently constructs the real Clifford algebra $\Clthree$.  Its central pseudoscalar $\omega$ satisfies $\omega^2=-1$ and yields the exact centre $\R\oplus\R\omega\cong\C$ up to the sign $\omega\leftrightarrow-\omega$.  Thus the originally selected Lorentz structure is recovered through a nontrivial tower rather than retained as an opaque primitive.
+
+Task~10 then changed the question from reduction to branching.  Five principal first-generation branches were exposed: affine/Poincar\'e structure, causal order, future-unit-shell geometry, bivector/Lie structure, and the Hodge structure.  Tasks~11--27 hardened and selectively closed these branches.  Among the principal results are: the smooth shell as a three-manifold with positive tangent metric; a genuine bivector Lie algebra equivalent to the algebra of $\BS$-skew endomorphisms; a Hodge operator $\star$ with $\star^2=-I$ and its Clifford intertwining; an intrinsic spin cover; a precise field-accessibility boundary; a projected shell connection, explicit geodesics, the intrinsic distance $\dH(x,y)=\operatorname{arcosh}\BS(x,y)$, equality of metric and inherited shell topologies, and metric completeness; equality of the Alexandrov topology generated by chronology with the canonical carrier topology; an intrinsic smooth Lie-group structure on $\GL$ and on the affine semidirect product; the exact Lie equivalence $\operatorname{Lie}(\GL)\simeq\gB$; and the Hodge-sector decomposition of the complexified bivector Lie algebra into two commuting complex Lie ideals.
+
+Task~28 deliberately widened the search again.  It treated the accumulated derived structures as a new inventory and searched for second-generation cross-branch constructions.  Three formal probes survived the later audit: the chronological diamonds recover continuity of fixed affine transformations; the Lorentz group preserves the Hodge Lie sectors and determinant-$-1$ form-preserving transformations exchange them; and the Hodge complex structure transports to the actual group Lie algebra.  The broad Task-28 synthesis, however, also repeated a phenomenon already observed after Task~10: productive local discoveries were accompanied by overstrong global classification statements.  Version~28 therefore preserved those tensions rather than editing them away.
+
+Task~29 is a dedicated consistency-hardening pass.  Eleven disputed issues were traced to declarations and earlier reports, and five focused Lean probes were added.  No formal contradiction survives.  Task~29 proves that positive dilations preserve chronology while rescaling $\BS$, so causal order fixes no absolute normalization; proves, by a different argument than Task~28 proposed, that the unit shell spans $\Sspin$ and hence that the shell distance determines $\BS$ uniquely among bilinear forms; proves that the transported complex structure on $\operatorname{Lie}(\GL)$ satisfies the algebraic Nijenhuis condition; packages genuine complex $\GL$-representations on both Hodge sectors; and constructs a complex structure $J^2=-I$ distinct from $\pm\star$, refuting the claim that the equation $J^2=-I$ has only the tracked orientation $\mathbb Z_2$ ambiguity.  Task~29 also restores the earlier status distinctions for mass/scale, positive frequency, spinorial comparison data, and the two distinct orientation/pseudoscalar sign freedoms.
+
+The final result is not a maximality theorem and not a claim that all physical structure follows from Lorentz symmetry.  It is a documented dependency experiment.  A compact selected object, once decomposed and reconstructed, exposed a substantially larger graph of canonical operations, relations, actions, decompositions and discrete choices.  Those outputs could themselves be recombined to generate further theorem-level structure.  At the same time, the Task~10\,$\to$\,11 and Task~28\,$\to$\,29 pairs show a reproducible methodological limitation: broad open AI searches can be highly productive locally while becoming unreliable in global synthesis unless the search is followed by a narrower declaration-level hardening pass.  Version~29 records both sides of that result and closes the experiment without opening Task~30.
+\end{abstract}
+
+\noindent\textbf{Keywords:} split-complex algebra; Lorentz structure; dependency graph; Jordan algebra; Clifford algebra; causal order; future unit shell; Hodge operator; Lie group; Lie algebra; formal verification; Lean 4; AI-assisted mathematics.
+
+\tableofcontents
+\newpage
+
+\section{Experimental question and the deliberately hidden heuristic}
+
+The experiment originated from an informal picture involving two oppositely running perforated bands and light pulses required to continue meeting holes under longitudinal changes of the emitter.  The heuristic suggested reciprocal stretching and contraction of two sectors while a local clock-like process remained unchanged.  That picture was \emph{not} formalized.  The bands, holes, pulses, clock language and any intended ontology were discarded before the mathematical programme began.
+
+What remained was a selected mathematical structure whose simplest $1+1$ realization is naturally expressed in a split-complex algebra: two complementary idempotent sectors are scaled reciprocally, their product is invariant, and ordinary linear coordinates recover Lorentz kinematics.  This selection is the central experimental input.  The project never claims to derive the reason why such a Lorentz-type structure should have been selected in the first place.  In particular, the heuristic premise corresponding to an invariant local clock is not itself derived by the subsequent algebraic reduction.
+
+The actual question is more limited and more precise:
+\begin{quote}
+If one deliberately selects a Lorentz-type mathematical object, how much additional mathematical structure is already forced by its internal dependencies, how far can those dependencies be reduced, and what further canonical structures become available after the exposed outputs are allowed to interact?
+\end{quote}
+
+This leads to four phases:
+\begin{equation}
+\begin{aligned}
+\boxed{\text{selection}}
+&\longrightarrow
+\boxed{\text{dependency reduction}}\\[-0.1em]
+&\longrightarrow
+\boxed{\text{reconstruction and branching}}
+\longrightarrow
+\boxed{\text{recombination and hardening}}.
+\end{aligned}
+\label{eq:fourphases}
+\end{equation}
+The word ``derived'' in this paper always concerns this formal dependency graph.  It is not an ontological assertion.
+
+\begin{boundary}[Conservation of difficulty]
+A target structure is not considered derived merely because it has been rewritten in equivalent notation.  Every claimed reduction must move the construction boundary to weaker data or prove that an apparently independent datum is a theorem of already available structure.  Conversely, a standard identification performed after an intrinsic object exists does not retroactively become construction input.
+\end{boundary}
+
+\section{Evidential policy and status vocabulary}
+
+The cumulative formal development uses Lean~4.28.0 and a pinned Mathlib revision.  Aristotle's final Task-29 artifact contains 151 Lean modules in \code{RequestProject}.  Relative to the preserved Task-28 artifact, exactly six Task-29 modules are new and every common Lean source is byte-identical.  Aristotle reports a green full build of 8177 jobs.  The Task-29 modules contain no mathematical use of \code{sorry}, \code{admit}, project-specific \code{axiom}, \code{unsafe}, \code{native_decide}, or \code{implemented_by}.  The central Task-29 endpoints report at most \code{[propext, Classical.choice, Quot.sound]}; the generic Nijenhuis lemma uses only \code{[propext]} \cite{AristotleTask29_2026}.
+
+The present editorial environment does not contain executables \code{lean} or \code{lake}; therefore no independent rebuild of the cumulative project is claimed here.  The final archive was inspected directly for source retention, theorem statements, reports and policy tokens.  The public GitHub branch through Version~28 was separately inspected through the connected repository interface at tree SHA \code{ac033c2e45b5f8013de2f7e35968e098c7395647} \cite{ProjectRepo2026}.
+
+The status vocabulary is intentionally stricter than ordinary prose:
+\begin{center}
+\begin{tabularx}{0.95\textwidth}{>{\bfseries}l X}
+\toprule
+Status & Meaning \\
+\midrule
+PRIMITIVE & inserted datum at the stated dependency level \\
+DERIVED & theoremically follows from prior data \\
+CANONICAL\_CONSTRUCTION & functorial construction from prior data \\
+CANONICAL\_INSTANCE & standard structure canonically available on the already fixed carrier \\
+DISCRETE\_CHOICE & finite choice whose effect is tracked exactly \\
+COMPARISON\_ASSISTED & intrinsic object exists, but the current proof uses a standard comparison layer \\
+STANDARD\_IDENTIFICATION & standard named model identified only after intrinsic construction \\
+NONCANONICAL & the tested invariance/selection criterion does not select a unique object \\
+NOT\_YET\_FORMALIZED & no mathematical no-go is claimed; the formal proof/package is missing \\
+NEW\_INPUT\_REQUIRED & used only when an explicit obstruction proves that the tested requirement cannot follow from the stated available data \\
+OPEN & unresolved question with no stronger classification \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The distinction
+\[
+\boxed{\text{NOT\_YET\_FORMALIZED}\neq\text{NEW\_INPUT\_REQUIRED}}
+\]
+is one of the central lessons of Tasks~11, 16 and 29.
+
+\section{The final reconstructed trunk}
+
+The deepest continuous real interface reached by Task~9 is
+\begin{equation}
+V=\R^3,
+\qquad
+\langle\cdot,\cdot\rangle_V>0.
+\label{eq:primitiveV}
+\end{equation}
+From it, the spin factor is constructed as
+\begin{equation}
+\Sspin=\R\oplus V,
+\qquad
+(a,u)\circ(b,v)=\bigl(ab+\langle u,v\rangle_V,\;av+bu\bigr).
+\end{equation}
+Its derived Lorentz data are
+\begin{equation}
+\NS(a,u)=a^2-\langle u,u\rangle_V,
+\end{equation}
+\begin{equation}
+\BS((a,u),(b,v))=ab-\langle u,v\rangle_V,
+\end{equation}
+and the square cone
+\begin{equation}
+\Cone=\{x\in\Sspin:\exists y,\;x=y\circ y\}.
+\end{equation}
+The intrinsic proper Lorentz group is then the appropriate determinant-$+1$ norm-and-cone automorphism group \(\GL\).  The key dependency direction is therefore
+\begin{equation}
+\boxed{(\R;V=\R^3;\langle\cdot,\cdot\rangle_+)}
+\to
+(\Sspin,\circ)
+\to
+(\NS,\BS,\Cone)
+\to
+\GL.
+\label{eq:trunk}
+\end{equation}
+The standard identification with \(\SOplus\) is downstream and does not define \(\GL\).
+
+From the same Euclidean datum, the real Clifford algebra \(\Clthree\) is formed.  With the frozen sign convention used by the project, its pseudoscalar \(\omega\) is central and satisfies
+\begin{equation}
+\omega^2=-1,
+\qquad
+Z(\Clthree)=\R\oplus\R\omega\cong\C.
+\end{equation}
+The sign \(\omega\leftrightarrow-\omega\) remains a discrete datum.  Task~29 confirms that this pseudoscalar sign is not literally the same datum as the later Hodge orientation sign.
+
+\begin{status}[Final primitive statement]
+At the Task-9 reduction level, \(\Sspin\), \(\NS\), \(\BS\) and \(\Cone\) are not primitive.  They are derived from \eqref{eq:primitiveV}.  The cone becomes independent only if the available structure is deliberately weakened to the pair \((\Sspin,\NS)\): Task~29 proves that \(x\mapsto-x\) preserves \(\NS\) while exchanging the future and opposite cones.  Thus ``cone derived'' and ``norm alone does not determine cone'' are consistent statements at different dependency levels.
+\end{status}
+
+\section{Tasks 1--9: reducing the selected Lorentz construction}
+
+\subsection{Tasks 1--3: the split two-sector core}
+
+Task~1 formalized the deliberately selected split-complex witness \(A=\R[\varepsilon]/(\varepsilon^2-1)\), the canonical idempotents \(e_\pm\), their unique sector decomposition, reciprocal scaling
+\[
+u\mapsto e^\eta u,\qquad v\mapsto e^{-\eta}v,
+\]
+and invariance of \(uv\).  Under \(u=ct+x\), \(v=ct-x\), the invariant becomes \(c^2t^2-x^2\) and the induced coordinate map is the ordinary $1+1$ Lorentz boost.  The paper explicitly records that the split carrier and the scale \(c\) are inputs and that no physical realization is derived \cite{SeeckV1_2026}.
+
+Task~2 moves the assumption boundary.  Instead of assuming \(\varepsilon^2=1\) and the split multiplication table, it assumes a two-dimensional commutative unital real algebra with two nonzero complementary orthogonal idempotents.  The algebra is then forced to be \(\R\times\R\), \(\varepsilon=p-q\) is derived, the sector-exchanging involution and multiplicative norm are derived, and the positive norm-one branch forces reciprocal exponentials.  Two-dimensionality is proved load-bearing \cite{SeeckV2_2026}.
+
+Task~3 asks whether this carrier merely reproduces hyperbolic formulas or actually realizes the full proper orthochronous $1+1$ boost group.  An independently defined \(SO_0(1,1)\)-type group is shown to have a unique rapidity parametrization, and the regular action of the positive norm-one units is proved to be a faithful group equivalence.  Thus the group identification is a theorem, not an analogy \cite{SeeckV3_2026}.
+
+\subsection{Tasks 4--6: the Hermitian \texorpdfstring{$3+1$}{3+1} realization and its assumption audit}
+
+Task~4 chooses the Hermitian carrier \(\operatorname{Herm}_2(\C)\) and the congruence action of \(SL(2,\C)\).  The determinant gives the $3+1$ Lorentz quadratic form, the congruence action realizes the proper orthochronous Lorentz group through the classical double cover, and the earlier split $1+1$ construction is recovered exactly on the diagonal subcarrier rather than by analogy \cite{SeeckV4_2026}.
+
+Task~5 removes the primitive choice of \(SL(2,\C)\) from the acting group.  Starting from the full invertible complex-matrix group, it defines the subgroup whose congruence action preserves the Hermitian determinant.  The scalar phase kernel is identified, normalized \(SL(2,\C)\) representatives are constructed, and the quotient is identified with the proper Lorentz group \cite{SeeckV5_2026}.
+
+Task~6 performs a broad dependency audit around the Hermitian realization.  It characterizes the Hermitian carrier as the fixed real form of the involution, identifies the intrinsic positive cone, proves conditional rigidity of two-sided congruence actions, develops the Jordan product and determinant polarization, and reconstructs the full matrix algebra from abstract matrix-unit data under explicit generation hypotheses.  It also records which ingredients remain primitive at this stage: complex scalars, the ambient associative algebra, the involution/real form, sector/cross-channel data and the distinguished determinant problem.  This is a conditional reconstruction layer rather than a claim that all those data have already been eliminated \cite{SeeckV6_2026}.
+
+\subsection{Tasks 7--9: Jordan reduction, intrinsic cone, and the Euclidean root}
+
+Task~7 achieves the first substantial assumption reductions below the Hermitian carrier.  Trace and determinant are reconstructed from the regular/Jordan multiplication, the Lorentz bilinear form is obtained by polarization, and the positive cone is identified with the square cone of the Jordan algebra.  Counterexamples sharply delimit what has \emph{not} yet been reduced: the associative product is not determined by the Jordan product, star uniqueness is conditional, and the complex scalar structure is not yet obtained from the sector data alone \cite{SeeckV7_2026}.
+
+Task~8 moves determinant, matrix positivity and the standard Lorentz group entirely out of the intrinsic construction layer.  It defines an intrinsic Jordan trace, intrinsic quadratic norm, polarization, square cone and the group of norm-and-cone automorphisms before any matrix determinant, PSD predicate or standard Lorentz group is invoked.  Only afterward are these objects identified with their familiar matrix counterparts.  Orientation is shown not to follow from norm and cone preservation alone; an explicit determinant-$-1$ reflection survives the wide group \cite{SeeckV8_2026}.
+
+Task~9 completes the downward reduction by rebuilding the Lorentz carrier directly from \eqref{eq:primitiveV}.  In parallel, the real Clifford envelope yields the central pseudoscalar with square $-1$.  The task's final answer is therefore that the complex structure appearing in the Clifford centre is not a primitive continuous input at this level: it is derived from purely real Euclidean data, canonically only up to conjugation/sign.  The last continuous real datum in this reduction is the positive Euclidean three-space itself, plus separately tracked discrete component/orientation information \cite{SeeckV9_2026}.
+
+\section{Task 10: the Lorentz endpoint becomes a branching node}
+
+Version~10 deliberately stops reducing and instead asks what structures become available downstream from the reconstructed Lorentz carrier \cite{SeeckV10_2026}.  Five principal branches are exposed:
+\begin{equation}
+\begin{array}{rcl}
+(\Sspin,+)+\GL &\longrightarrow& \text{affine/Poincar\'e branch},\\[0.25em]
+(\Sspin,+)+\Cone &\longrightarrow& \text{causal-order branch},\\[0.25em]
+\NS+\Cone+\GL &\longrightarrow& \text{future-unit-shell branch},\\[0.25em]
+(\Sspin,\BS) &\longrightarrow& \Lam\longrightarrow\gB,\\[0.25em]
+\Lam+\BS+\text{orientation} &\longrightarrow& \star,\quad\star^2=-I.
+\end{array}
+\label{eq:fivebranches}
+\end{equation}
+The affine branch forms \(\GP=(\Sspin,+)\rtimes\GL\).  The cone defines causal and chronological relations.  The future unit shell
+\[
+\Hshell=\{x:\NS(x)=1,\ x\in\Cone\}
+\]
+is shown to be a homogeneous \(\GL\)-space at the set/action level.  The bivector branch constructs the \(\BS\)-skew endomorphism algebra \(\gB\), and the Hodge branch obtains a square-$-1$ operator after an orientation choice.
+
+Task~10 is also the first broad open search in the project.  It found the correct five-branch architecture, but its initial prose and some proof routes mixed intrinsic claims, comparison-assisted claims and not-yet-formalized boundaries.  This is why the next stage is hardening rather than immediate further breadth.
+
+\section{Tasks 11--14: first hardening cycle and branch-ready freeze}
+
+Tasks~11--13 are best understood as one cumulative Task-11 hardening programme rather than three independent mathematical theories.  The final Version-14 paper states this explicitly: execution continued through multiple phases and checkpoints, with the final source state authoritative over intermediate status files \cite{SeeckV14_2026}.
+
+The programme makes several important repairs and closures.  It distinguishes chronology from the strict part of the full causal order; replaces a comparison-assisted shell-transitivity step by a direct real proof; strengthens dependency auditing from definition inspection to theorem proof-closure and import-boundary checks; transports the commutator bracket to \(\Lam\) and packages a genuine Lie equivalence with \(\gB\); instantiates the canonical topology and smooth structure on the real carrier; proves the shell is a smooth three-manifold with tangent space \(x^{\perp_{\BS}}\) and positive metric \(-\BS\); proves Hodge equivariance for the proper group and anti-equivariance for determinant-$-1$ transformations; and obtains the complex eigenspace split \(\LamC=\LamP\oplus\LamM\), each sector of complex dimension three.
+
+The same hardening block builds the even-Clifford bridge and proves, with the frozen conventions,
+\begin{equation}
+\iota(\star\alpha)=-(\omega\,\iota(\alpha)).
+\label{eq:hodgecliff}
+\end{equation}
+It also constructs an intrinsic spin cover of \(\GL\); the later equivalence with \(SL(2,\C)\) remains a standard comparison identification rather than construction input.
+
+Task~14 is a repository closure/freeze, not a new mathematics task.  It adds no Lean theorem and modifies no mathematical source.  It audits active modules, proof closures, imports, placeholders and axioms, preserves historical Task-11 phase checkpoints, and designates \code{REPORT_TASK11_FINAL.md} plus the freeze manifest as authoritative.  Version~14 is therefore the consolidated paper for Tasks~10--14.
+
+\section{Tasks 15--19: how far the frozen kinematics propagates toward field structure}
+
+\subsection{Task 15: broad accessibility search}
+
+Task~15 asks how much local differential structure is available without postulating a field theory.  The four-dimensional smooth carrier is already canonical, differential forms and the exterior derivative are available, and \(d^2=0\) yields
+\[
+F=dA\quad\Longrightarrow\quad dF=0,
+\qquad
+A\mapsto A+d\chi\quad\Longrightarrow\quad F\text{ unchanged}.
+\]
+An explicit exact field with \(d\star F\neq0\) proves that the second source-free Maxwell-type equation is not a kinematical identity of these data.  Two linearly independent invariant quadratic densities prove that the existing structure does not select a unique quadratic action density.  The global Hodge circle action can be localized only at the price of a derivative obstruction.  A Clifford-module interface yields a Dirac-type operator once a module is supplied, and a null direction yields an intrinsic two-dimensional transverse quotient.  Version~16 later preserves the valid theorems while correcting several overstrong Task-15 frontier labels \cite{SeeckV16_2026}.
+
+\subsection{Task 16: frontier hardening}
+
+Task~16 tests three claims that Task~15 had described too strongly.  First, the tested dilation argument does \emph{not} prove that a mass coefficient is new input: the dilations are not automorphisms of the frozen Jordan/Lorentz structure, a nonzero invariant scalar already exists, and every real mass value is realized in the tested equation.  The correct status is \statusword{NONCANONICAL UNDER THE TESTED CRITERION}, not a global non-derivability theorem.
+
+Second, for corrected first-order derivatives \(D_\Lambda=d+\Lambda\), no comparison datum held fixed restores local phase covariance.  Comparison data must transform, but the compensator is nonunique and need not yet be a connection.  Third, positive frequency is classified as premature/not yet formalized because the necessary solution-space pairing/energy structure has not been constructed.  Task~16 thereby formalizes the distinction between an actual obstruction and an unfinished mathematical question.
+
+\subsection{Task 17: provenance gap, not a hidden theorem}
+
+There is no frozen \code{Task17*.lean} development.  The Task-16 report explicitly states that Task~17 had not begun, and the Task-18 report records that run~17 introduced no Lean source.  Version~29 therefore preserves Task~17 as a provenance gap rather than inventing an intermediate result.
+
+\subsection{Tasks 18--19: connection closure and failed phase reduction}
+
+Task~18 asks when the Task-16 compensator becomes connection data.  Direction linearity in the tangent argument is exactly the additional condition needed to package it as a Koszul-type connection; covariance alone does not force this property.  For constant \(J\), \(J\)-compatibility is equivalent to \(\Gamma J=J\Gamma\), but an explicit counterexample proves
+\[
+J\text{-compatibility}\not\Rightarrow\Gamma=aJ.
+\]
+Only after imposing the additional phase-valued restriction does the familiar abelian transformation \(a\mapsto a-d\theta\) follow, with curvature \(f=da\), invariance of \(f\), and \(df=0\).  This curvature sector is proved to coincide with the exact Task-15 two-form sector, not with all smooth two-forms \cite{SeeckV19_2026}.
+
+Task~19 then tests whether metric compatibility removes the remaining freedom.  On the concrete six-real-dimensional two-form module, the canonical Lorentz-induced pairing makes the Hodge operator self-adjoint rather than skew.  The centralizer of \(J\) contains additional skew operators, and an explicit operator/connection lies outside \(\R J\) while satisfying the tested compatibility conditions.  Thus the existing metric and complex data do not intrinsically reduce the connection to the one-dimensional phase-valued subclass.  Version~19 consolidates Tasks~18--19 and leaves the selection of a suitable lower-dimensional positive-definite \(J\)-invariant sector as an unresolved dependency.
+
+\section{Tasks 20--24: intrinsic geometry and causal topology}
+
+Tasks~20--23 return to the future-unit-shell branch, deliberately without using the field-theory work of Tasks~15--19 \cite{SeeckV23_2026}.
+
+Task~20 derives the canonical tangent projection
+\begin{equation}
+P_xz=z-\BS(x,z)x
+\end{equation}
+and the projected ambient derivative \(\nabla_XY=P_x(DY\cdot X)\).  The connection is tangent-valued, metric compatible and torsion free in the precise sense proved.  For arbitrary tangent initial data, the explicit curve
+\begin{equation}
+\gamma(t)=\cosh(at)x+\frac{\sinh(at)}{a}v
+\end{equation}
+remains on the future shell and satisfies the geodesic equation.  A non-affine reparametrization supplies a direct falsification of the idea that norm preservation alone implies geodesicity.
+
+Task~21 derives the intrinsic separation
+\begin{equation}
+\dH(x,y)=\operatorname{arcosh}\BS(x,y)
+\end{equation}
+as a genuine metric.  It proves the triangle inequality intrinsically, constructs the canonical joining geodesic, and proves by an explicit lower-bound argument that every admissible $C^1$ shell curve has length at least \(\dH(x,y)\).  Thus the canonical segment is globally minimizing within the formalized curve class.
+
+Task~22 proves that the \(\dH\)-metric topology is exactly the pre-existing subtype topology of the smooth shell, using both an explicit basepoint formula and coordinate recovery from distance functions.  Task~23 proves metric completeness by showing that every \(\dH\)-Cauchy sequence is bounded in the ambient finite-dimensional carrier, possesses a convergent subsequence, has a limit remaining on the future unit shell, and converges in \(\dH\).  Geodesic completeness, Hopf--Rinow, curvature, properness and unrestricted minimizer/geodesic uniqueness remain \statusword{NOT\_YET\_FORMALIZED}, not obstructions.
+
+Task~24 returns to the causal-order branch and asks whether chronology reconstructs the topology of the carrier.  It defines chronological futures/pasts and Alexandrov diamonds directly from the intrinsic future relation, proves the diamonds are canonically open, constructs sufficiently small diamonds inside arbitrary metric balls, and obtains the exact equality
+\begin{equation}
+\boxed{\tau_{\mathrm{Alex}}=\tau_{\Sspin}}.
+\label{eq:alexfinal}
+\end{equation}
+No general strong-causality theorem or standard Minkowski-space result is imported for this identification \cite{SeeckV24_2026}.
+
+\section{Tasks 25--27: closing the affine and bivector/Lie branches}
+
+\subsection{Tasks 25--26: intrinsic smooth affine group and its Lie algebra}
+
+Task~25 returns to the affine/Poincar\'e branch from Task~10.  It realizes \(\GL\) intrinsically as a subgroup of units in the continuous endomorphism algebra, defines the \(\BS\)-adjoint, and identifies the tangent model
+\begin{equation}
+\mathfrak{gl}_{\BS}=\{A:A^\dagger=-A\}.
+\end{equation}
+A Cayley parametrization
+\begin{equation}
+\operatorname{cay}(A)=(1-A)^{-1}(1+A)
+\end{equation}
+is used to construct an intrinsic smooth atlas and Lie-group structure on \(\GL\).  The affine semidirect product \(\GP=\Sspin\rtimes\GL\) is then a Lie group and its joint affine action on \(\Sspin\) is smooth.  No standard \(SO^+(1,3)\) Lie-group structure is imported to define the result \cite{SeeckV26_2026}.
+
+Task~26 compares this independently constructed group tangent algebra with the previously constructed \(\gB\).  It computes the \emph{actual} Mathlib group Lie bracket in the Task-25 Cayley coordinates and obtains the normalization
+\begin{equation}
+[v,w]_{\operatorname{Lie}(\GL)}=2(vw-wv).
+\label{eq:cayleynorm}
+\end{equation}
+The factor is derived, not prescribed.  Consequently the ambient infinitesimal identification carries the corresponding factor two and packages an exact Lie equivalence
+\begin{equation}
+\boxed{\operatorname{Lie}(\GL)\simeq_{\mathrm{Lie}}\gB}.
+\label{eq:liebridge}
+\end{equation}
+Version~26 consolidates Tasks~25--26.
+
+\subsection{Task 27: Hodge sectors are commuting complex Lie ideals}
+
+Task~27 returns to the independently opened bivector/Hodge branch.  Its central real theorem is the centroid property
+\begin{equation}
+\boxed{\star[x,y]=[\star x,y]=[x,\star y]}.
+\label{eq:centroidfinal}
+\end{equation}
+After complexification, the already existing eigenspaces
+\begin{equation}
+\LamP=\ker(\star_{\C}-iI),
+\qquad
+\LamM=\ker(\star_{\C}+iI)
+\end{equation}
+are each closed under the Lie bracket, and the mixed bracket vanishes:
+\begin{equation}
+[\LamP,\LamM]=0.
+\end{equation}
+Both sectors are packaged as complex Lie ideals.  Orientation reversal exchanges their labels but leaves the unordered decomposition intact.  No identification with \(\mathfrak{sl}_2(\C)\) is used or claimed \cite{SeeckV27_2026}.
+
+\section{Task 28: second-generation recombination and the return of broad-search error}
+
+Task~28 is qualitatively different from Tasks~20--27.  It does not select one unresolved branch.  It treats the accumulated structures themselves as a new input inventory and searches for canonical recombinations.  The report inventories 45 active structures, nine candidate constructions, eight reconvergence diagrams and eleven previously stated boundaries.  Three small Lean probes are genuinely successful \cite{SeeckV28_2026}.
+
+\paragraph{Probe A: causal/affine reconvergence.}
+The affine action preserves chronology and therefore permutes chronological diamonds.  Since Task~24 has independently proved \eqref{eq:alexfinal}, fixed affine transformations can be recovered as homeomorphisms through the order-generated topology.  This is a second proof route to continuity, not a claim that the affine action was previously unavailable.
+
+\paragraph{Probe B: group/Hodge/Lie reconvergence.}
+Every \(\BS\)-preserving automorphism acts on bivectors by a bracket-preserving map.  Elements of \(\GL\) preserve each Hodge eigenspace, while determinant-$-1$ \(\BS\)-preserving maps exchange the two sectors.  This connects the automorphism branch to the two commuting complex ideals from Task~27.
+
+\paragraph{Probe C: Hodge structure on the actual group Lie algebra.}
+Combining \(\Lam\simeq\gB\) with \eqref{eq:liebridge} transports the Hodge operator to \(\operatorname{Lie}(\GL)\), where it squares to \(-I\) and satisfies the same centroid identities.  This is best classified as a reconvergence/transport of one intrinsic datum across independently obtained equivalent carriers, not as three unrelated new complex structures.
+
+The broad synthesis around these correct local probes was less reliable.  Task~28 reintroduced statuses already withdrawn in Task~16, called the inspected inventory complete, proposed scale recovery from chronology, flattened distinct $\mathbb Z_2$ data into one choice, treated algebraic integrability as a later frontier despite stronger identities already being available, and used an incomplete scaling argument to suggest recovery of \(\BS\) from the shell metric.  Version~28 intentionally preserved these statements as historical output and commissioned Task~29 rather than silently editing them away.
+
+\section{Task 29: final consistency hardening}
+
+Task~29 is a forensic audit, not another search.  Eleven disputed issues A--K are traced to exact earlier declarations and exact Task-28 prose.  Five small Lean probes decide the mathematically sharp points \cite{AristotleTask29_2026}.
+
+\subsection{No formal contradiction survives}
+
+The headline result is
+\begin{equation}
+\boxed{\text{FORMAL CONTRADICTIONS}=0}.
+\end{equation}
+No pair of Lean propositions \(P\) and \(\neg P\) was found under the same hypotheses.  The apparent contradictions all arose because theorem-level results were compared with broader prose claims, or because two statements concerned different dependency levels.
+
+Task~29 classifies the eleven issues as one consistent-different-level case, one stale-status case, nine Task-28 report-overclaim groups, zero earlier-report overclaims, and one unresolved consistency question: whether chronology determines the affine structure up to the already demonstrated positive dilation freedom.
+
+\subsection{Probe 1: chronology determines no absolute scale}
+
+For every \(\lambda>0\), positive dilation preserves both chronology and causal order:
+\begin{equation}
+x\ll y\iff \lambda x\ll\lambda y.
+\end{equation}
+But bilinearity gives
+\begin{equation}
+\BS(\lambda x,\lambda y)=\lambda^2\BS(x,y).
+\end{equation}
+Taking \(\lambda=2\) yields an explicit chronological automorphism that does not preserve \(\BS\).  Therefore
+\begin{equation}
+\boxed{\text{chronological order}\not\Rightarrow\text{absolute normalization of }\BS}.
+\end{equation}
+The Task-28 tower step claiming recovery of scale from order is formally refuted.  Whether the chronological order determines the affine structure up to positive dilation remains open in this development.
+
+The same probe resolves the cone-level ambiguity precisely: \(x\mapsto-x\) preserves \(\NS\) but exchanges the two cones, while the Jordan product itself determines \(\Cone\) definitionally as its square cone.
+
+\subsection{Probe 2: the shell metric really does determine the bilinear form}
+
+Task~28's proposed proof was incomplete: positive scaling of shell points covers only the open future timelike cone and does not reach null, spacelike, past-directed or zero vectors.  Task~29 does not preserve that argument.  Instead it proves
+\begin{equation}
+\boxed{\operatorname{span}_{\R}\Hshell=\Sspin}.
+\label{eq:shellspan}
+\end{equation}
+On the shell, Task~21 already gives
+\begin{equation}
+\BS(x,y)=\cosh\dH(x,y).
+\end{equation}
+Any real bilinear form agreeing with this value on \(\Hshell\times\Hshell\) therefore agrees with \(\BS\) on a spanning set in each argument, hence everywhere.  Thus
+\begin{equation}
+\boxed{\dH\text{ uniquely determines }\BS\text{ among bilinear forms}.}
+\label{eq:dhB}
+\end{equation}
+This is an instructive hardening outcome: the Task-28 conclusion survives, but only after the proposed argument is discarded and replaced by a stronger structural fact.
+
+\subsection{Probe 3: the algebraic Nijenhuis condition is automatic}
+
+Let \(J\) denote the Hodge structure transported to \(\operatorname{Lie}(\GL)\).  Task~28 had already proved
+\begin{equation}
+J^2=-I,
+\qquad
+J[X,Y]=[JX,Y]=[X,JY].
+\end{equation}
+Task~29 substitutes these identities into the algebraic Nijenhuis expression and proves
+\begin{equation}
+\boxed{N_J(X,Y)=0\quad\text{for all }X,Y.}
+\label{eq:nijenhuis}
+\end{equation}
+The algebraic integrability condition was therefore not a genuine later frontier.  What remains is the manifold-level packaging of the corresponding left-invariant almost-complex structure and the appropriate integrability theorem in the smooth category; that status is \statusword{NOT\_YET\_FORMALIZED}.
+
+\subsection{Probe 4: the Hodge-sector actions are genuine representations}
+
+Task~28 proved the pointwise ingredients for a \(\GL\)-action on each complex Hodge sector but spoke as if the representation object had already been packaged.  Task~29 closes exactly that gap by constructing
+\begin{equation}
+\rho_+:\GL\to\operatorname{Aut}_{\C}(\LamP),
+\qquad
+\rho_-:\GL\to\operatorname{Aut}_{\C}(\LamM),
+\end{equation}
+with the induced maps preserving the intrinsic Lie bracket.  The current statement may therefore legitimately call the two sectors complex \(\GL\)-representations.
+
+\subsection{Probe 5: \texorpdfstring{$J^2=-I$}{J squared equals minus I} has more freedom than the tracked orientation sign}
+
+Task~16 had proved only that the square-$-1$ condition was underdetermined.  Task~28 incorrectly strengthened this to the claim that its ambiguity was exactly \(\star\leftrightarrow-\star\).  Task~29 constructs explicitly another real-linear complex structure
+\begin{equation}
+J_{\mathrm{alt}}^2=-I,
+\qquad
+J_{\mathrm{alt}}\neq\star,
+\qquad
+J_{\mathrm{alt}}\neq-\star.
+\end{equation}
+Hence
+\begin{equation}
+\boxed{J^2=-I\text{ alone has strictly more freedom than the Hodge orientation }\mathbb Z_2.}
+\end{equation}
+This does \emph{not} say that \(J_{\mathrm{alt}}\) is canonical, \(\GL\)-invariant or centroid-compatible.  It refutes only the stronger uniqueness statement that Task~28 had made from the equation \(J^2=-I\) alone.
+
+\subsection{Corrected Task-28 statuses}
+
+Task~29 restores four status regressions:
+\begin{center}
+\begin{tabularx}{0.94\textwidth}{>{\bfseries}l X}
+\toprule
+Question & Final Task-29 status \\
+\midrule
+mass / scale selection & NONCANONICAL UNDER THE TESTED CRITERION; global non-derivability not proved \\
+positive frequency & NOT\_YET\_FORMALIZED / premature at the available carrier level \\
+spinor module & COMPARISON\_ASSISTED \\
+orientation versus Clifford pseudoscalar signs & CANONICALLY LINKED structures exist, but the Hodge orientation sign and pseudoscalar sign are DISTINCT data \\
+\bottomrule
+\end{tabularx}
+\end{center}
+It also corrects the phrase ``structural inventory complete'' to an inventory of inspected active declarations and rejects the idea of one globally established zero-new-input frontier.
+
+\section{Task-by-task chronicle: Tasks 1--29}
+
+The following table records the actual formal chronology.  It deliberately does not manufacture independent mathematics for Task labels that were continuation or provenance-only runs.
+
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{7.9cm} >{\raggedright\arraybackslash}p{2.0cm}}
+\caption{Task chronology and paper milestones.}\label{tab:tasks}\\
+\toprule
+\textbf{Task} & \textbf{Role} & \textbf{Principal result / status} & \textbf{Paper} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Task} & \textbf{Role} & \textbf{Principal result / status} & \textbf{Paper} \\
+\midrule
+\endhead
+1 & Split-complex witness & Formalizes the selected split-complex carrier, idempotent sectors, reciprocal boost, invariant product and dual pairings; recovers $1+1$ Lorentz formulas. & v1 \\
+2 & Assumption refinement & Replaces the split multiplication table by complementary orthogonal idempotents in dimension two; derives $A\cong\R\times\R$, involution, norm and reciprocal positive norm-one action. & v2 \\
+3 & Exact group identification & Proves that the positive norm-one unit group acts faithfully and is group-equivalent to the independently defined proper orthochronous $1+1$ Lorentz boost group. & v3 \\
+4 & Hermitian $3+1$ extension & On the chosen Hermitian $2\times2$ complex carrier, proves the congruence realization of $SO^+(1,3)$ and exact recovery of the $1+1$ diagonal sector. & v4 \\
+5 & Remove primitive $SL(2,\C)$ actor & Defines the determinant-preserving subgroup of $GL(2,\C)$, identifies the $U(1)$ kernel and normalized representatives, and obtains the quotient Lorentz group. & v5 \\
+6 & Broad carrier/action audit & Characterizes Hermitian real form and positive cone, proves conditional two-sided-action rigidity, develops Jordan/determinant structure and matrix-unit reconstruction; records remaining primitives. & v6 \\
+7 & First deep assumption reduction & Derives trace/determinant from Jordan multiplication, Lorentz form by polarization and positive cone as Jordan squares; supplies counterexamples for unreduced product/star/complex claims. & v7 \\
+8 & Intrinsic Jordan--cone layer & Removes determinant, matrix positivity and standard Lorentz objects from the definition layer; constructs intrinsic norm/form/cone/automorphism group before comparison. & v8 \\
+9 & Euclidean root and Clifford closure & Rebuilds spin factor, Lorentz structure and cone from positive Euclidean $\R^3$; derives central $\omega^2=-1$ and exact Clifford centre $\R\oplus\R\omega\cong\C$ up to sign. & v9 \\
+10 & First broad branching search & Opens affine/Poincar\'e, causal-order, unit-shell, bivector/Lie and Hodge branches from the reconstructed Lorentz endpoint. & v10 \\
+11 & Cumulative hardening programme & Corrects causal terminology; closes smooth shell/tangent metric, Lie bivectors, Hodge equivariance and eigenspaces, Clifford--Hodge bridge and intrinsic spin-cover obligations; strengthens dependency auditing. & v14 \\
+12 & Task-11 continuation provenance & Continuation run/phase of the same Task-11 hardening programme; no independent final Task-12 theory or frozen \code{Task12*.lean} layer. & v14 \\
+13 & Task-11 continuation provenance & Further continuation/closure phase of Task 11; final Task-11 source and report supersede the historical checkpoints. & v14 \\
+14 & Freeze / repository closure & Adds no mathematics; verifies active source tree, placeholders, axioms and proof-closure boundaries; freezes the branch-ready baseline. & v14 \\
+15 & Broad local-field accessibility search & Derives flat differential-form consequences and gauge redundancy; proves $d\star F=0$ and unique quadratic action do not follow; explores Hodge phase, Dirac interface and null quotient. & v16 \\
+16 & Frontier hardening & Corrects mass, phase-localization and positive-frequency statuses; proves compensating comparison data must transform in the tested ansatz but are nonunique. & v16 \\
+17 & No formal source & Run 17 introduced no Lean source; Task 18 explicitly starts from the Task-15/16 baseline.  No hidden Task-17 theorem is inferred. & -- \\
+18 & Connection/curvature closure & Direction linearity exactly packages the compensator as connection data; $J$-compatibility does not force $\Gamma=aJ$; restricted phase-valued branch yields abelian curvature and exact-sector bridge. & v19 \\
+19 & Phase-reduction falsification & Metric compatibility and centralizer constraints still do not reduce the concrete six-dimensional module to the one-dimensional phase-valued connection subclass. & v19 \\
+20 & Shell geodesics & Derives projection, torsion-free metric connection properties, explicit shell geodesics and plane-constrained uniqueness; refutes ``on-shell implies geodesic''. & v23 \\
+21 & Intrinsic shell distance & Proves $\dH=\operatorname{arcosh}\BS$ is a metric and the path-distance infimum; canonical segment is globally minimizing in the formalized curve class. & v23 \\
+22 & Shell topology bridge & Proves equality of the $\dH$-metric topology and inherited smooth shell topology; Lorentz action is isometric/homeomorphic. & v23 \\
+23 & Metric completeness & Proves a genuine \code{CompleteSpace} for the shell metric; leaves geodesic completeness, curvature, Hopf--Rinow and unrestricted uniqueness unformalized. & v23 \\
+24 & Causal topology recovery & Proves the Alexandrov topology generated by intrinsic chronology equals the canonical carrier topology. & v24 \\
+25 & Affine smooth closure & Constructs an intrinsic Cayley atlas and Lie-group structure on $\GL$ and $\GP$, with smooth affine action. & v26 \\
+26 & Lorentz Lie-algebra recovery & Computes the genuine group Lie bracket with Cayley factor $+2$ and proves $\operatorname{Lie}(\GL)\simeq_{\mathrm{Lie}}\gB$. & v26 \\
+27 & Hodge-sector Lie closure & Proves $\star$ lies in the Lie centroid; $\LamP$ and $\LamM$ are commuting complex Lie ideals, exchanged by orientation reversal. & v27 \\
+28 & Second-generation broad search & Finds three formal cross-branch probes, but the global synthesis overclaims several statuses and proposed reconstructions; Version 28 remains deliberately provisional. & v28 \\
+29 & Final consistency hardening & Audits issues A--K; five focused probes settle scale, shell-form reconstruction, algebraic Nijenhuis, sector representations and excess $J^2=-I$ freedom; finds zero formal contradictions and closes the experiment. & v29 Final \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Paper chronology and consolidation policy}
+
+Paper versions are not in one-to-one correspondence with Task numbers.  Versions~1--10 follow the early task sequence directly.  Later papers are cumulative editorial milestones: intermediate task reports remain formal provenance even when no separately numbered PDF was issued.
+
+\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.4cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{8.0cm}}
+\caption{Published paper milestones in the inspected GitHub branch, plus the present final version.}\label{tab:papers}\\
+\toprule
+\textbf{Version} & \textbf{Principal title/subtitle} & \textbf{Consolidated scope} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Version} & \textbf{Principal title/subtitle} & \textbf{Consolidated scope} \\
+\midrule
+\endhead
+v1 & A Minimal Split-Complex Witness for $1+1$ Lorentz Kinematics & Task 1: selected split carrier and reciprocal sectors. \\
+v2 & From Complementary Idempotents to $1+1$ Lorentz Kinematics & Task 2: assumption refinement below the split multiplication table. \\
+v3 & Intrinsic Realization of the Proper Orthochronous $1+1$ Lorentz Boost Group & Task 3: exact group-level identification. \\
+v4 & From a Split $1+1$ Sector to the Full Hermitian $3+1$ Lorentz Representation & Task 4: Hermitian $3+1$ extension and exact diagonal restriction. \\
+v5 & Intrinsic Determinant-Preserving Hermitian Congruences and the Lorentz Group & Task 5: determinant-preserving actor and phase quotient. \\
+v6 & Canonical Hermitian Carrier, Positive Cone, and Conditional Congruence Rigidity & Task 6: broad carrier/action dependency audit. \\
+v7 & Jordan Trace, Intrinsic Norm Formula, and Square-Cone Orientation & Task 7: first genuine reductions below the Hermitian carrier. \\
+v8 & Intrinsic Jordan--Cone Reconstruction of Lorentz Kinematics & Task 8: intrinsic norm/cone/group construction before standard comparison. \\
+v9 & From a Real Euclidean Three-Space to Lorentz Kinematics and Complex Structure & Task 9 final reduction to the positive Euclidean $\R^3$ datum and real Clifford closure. \\
+v10 & Intrinsic Branching from a Derived Lorentz Structure & Task 10: five first-generation branches. \\
+v14 & Causal and smooth closure, Hodge--Clifford intertwining, spin cover, and a branch-ready formal baseline & Tasks 10--14, including cumulative Task-11 hardening and Task-14 freeze. \\
+v16 & Local field accessibility, Maxwell boundary, phase localization, and the pre-quantization frontier & Tasks 15--16; broad accessibility search followed by frontier correction. \\
+v19 & Connection closure, conditional curvature sector, and the obstruction to intrinsic phase reduction & Tasks 18--19; run 17 created no Lean source. \\
+v23 & Intrinsic shell geometry: projected connection, geodesics, path distance, topology, and metric completeness & Tasks 20--23. \\
+v24 & Intrinsic shell geometry and causal-order topology recovery & Task 24 added to the retained shell development. \\
+v26 & Affine/Poincar\'e branch: intrinsic Lie-group closure and recovery of the Lorentz Lie algebra & Tasks 25--26, restarting from the v10 affine branch rather than continuing v24. \\
+v27 & Bivector/Lie branch: Hodge centroid and the intrinsic split into commuting complex Lie ideals & Task 27, restarting from the v10 bivector/Hodge branch. \\
+v28 & Second-generation structure search: proved cross-branch couplings, candidate towers, and an unresolved consistency frontier & Task 28; intentionally un-hardened global synthesis. \\
+v29 & Final experiment report: dependency reduction, five branch closures, second-generation reconvergences, and consistency hardening & Task 29 plus the complete Tasks 1--29 retrospective; final document. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+All repository paper files through Version~28 are available in the public branch \cite{ProjectRepo2026}.  The absence of PDFs with every intermediate number is therefore intentional provenance, not missing mathematical content: Tasks~11--13 share the Version-14 hardening paper, Tasks~15--16 share Version~16, Tasks~18--19 share Version~19, Tasks~20--23 share Version~23, and Tasks~25--26 share Version~26.
+
+\section{Final dependency graph after Task 29}
+
+The strongest currently justified graph is branch-sensitive and does not claim minimality:
+\begin{equation}
+\begin{array}{c}
+\boxed{(\R;\;V=\R^3;\;\langle\cdot,\cdot\rangle_+)}\\[0.3em]
+\downarrow\\[-0.1em]
+\boxed{(\Sspin,\circ)}\\[0.3em]
+\downarrow\\[-0.1em]
+\boxed{\NS,\;\BS,\;\Cone}\\[0.3em]
+\downarrow\\[-0.1em]
+\boxed{\GL}\qquad\boxed{\text{causal/chronological order}}\qquad\boxed{\Hshell}\qquad\boxed{\Lam\simeq\gB}
+\end{array}
+\label{eq:coregraph}
+\end{equation}
+with the downstream closures
+\begin{equation}
+\begin{array}{rcl}
+\GL+(\Sspin,+)&\to&\GP\to\text{smooth affine action},\\
+\text{chronology}&\to&\tau_{\mathrm{Alex}}=\tau_{\Sspin},\\
+\Hshell&\to&\nabla,\;\text{geodesics},\;\dH,\;\text{metric topology},\;\text{completeness},\\
+\Lam&\to&\gB\simeq\operatorname{Lie}(\GL),\\
+\Lam+\text{orientation}&\to&\star\to\LamP\oplus\LamM.
+\end{array}
+\end{equation}
+The second-generation reconvergences that survive Task~29 are:
+\begin{equation}
+\boxed{\text{chronology}+\GP\to\text{affine homeomorphisms through }\tau_{\mathrm{Alex}}},
+\end{equation}
+\begin{equation}
+\boxed{\dH\to\BS\quad\text{(uniquely among bilinear forms, using }\operatorname{span}\Hshell=\Sspin)},
+\end{equation}
+\begin{equation}
+\boxed{\star\text{ on }\Lam\to\star\text{ on }\gB\to J\text{ on }\operatorname{Lie}(\GL)},
+\end{equation}
+\begin{equation}
+\boxed{\GL\curvearrowright\LamP,\LamM\quad\text{by packaged complex representations}},
+\end{equation}
+and
+\begin{equation}
+\boxed{J^2=-I+\text{centroid property}\to N_J=0\quad\text{algebraically}}.
+\end{equation}
+
+The causal order does \emph{not} recover an absolute scale.  The square cone is derived from the Jordan product but not from the quadratic norm alone.  The Hodge orientation sign and Clifford pseudoscalar sign are distinct discrete data.  The equation \(J^2=-I\) alone has more solutions than \(\pm\star\).
+
+\section{What is proved, what is noncanonical, and what remains open}
+
+\subsection{Unquestionably theorem-supported within the current formal graph}
+
+The following categories are closed at theorem level in the cumulative source:
+\begin{itemize}[leftmargin=1.7em]
+\item the spin-factor/Jordan/Lorentz carrier, form and square cone from the positive Euclidean three-space;
+\item the intrinsic Lorentz automorphism group and the standard identifications only afterward;
+\item the real Clifford pseudoscalar complex centre up to its sign;
+\item the affine semidirect product and smooth affine action;
+\item causal and chronological order, Alexandrov diamonds and topology recovery;
+\item future-shell tangent geometry, projected connection properties, explicit geodesics, metric, topology bridge and metric completeness;
+\item the bivector Lie algebra, the $\BS$-skew algebra and the actual group Lie algebra as equivalent Lie carriers;
+\item the Hodge square-$-1$ operator, its Clifford bridge and Lie-centroid compatibility;
+\item two commuting complex Hodge-sector Lie ideals, their Lorentz-group representations and determinant-$-1$ exchange;
+\item shell-distance determination of \(\BS\) among bilinear forms;
+\item algebraic vanishing of the Nijenhuis tensor for the transported group-Lie-algebra complex structure;
+\item the negative results that chronology fixes no scale, norm alone fixes no cone orientation, and \(J^2=-I\) alone has more freedom than the Hodge $\mathbb Z_2$.
+\end{itemize}
+
+\subsection{Genuinely noncanonical under tested criteria}
+
+The formal project proves nonuniqueness/nonselection only relative to specified criteria.  Examples include the quadratic action density in the Task-15 field audit, the general compensating connection under local phase covariance, the complex line/plane and positive-definite invariant pairing sought in the Task-19 reduction, the mass/scale value under the tested automorphism criterion, and the square-$-1$ complex structure when only \(J^2=-I\) is imposed.
+
+None of these statements should be rewritten as a theorem of absolute non-derivability from every possible future combination of the entire current graph.
+
+\subsection{Proved new-input boundaries in the tested field-theoretic problems}
+
+The strongest genuine obstruction statements are local to the exact questions tested.  An explicit exact field with \(d\star F\neq0\) proves that the second source-free Maxwell-type equation is not a consequence of \(F=dA\) and \(d^2=0\).  Likewise, in the tested first-order local-phase setup, holding comparison data fixed cannot restore local covariance; transforming comparison data are required.  These results justify \statusword{NEW\_INPUT\_REQUIRED} for those tested arrows, not a global theorem that no later intrinsic structure could ever supply the missing data.
+
+\subsection{Genuine open frontiers at experiment closure}
+
+The experiment closes with several mathematically meaningful but deliberately unpursued questions:
+\begin{enumerate}[leftmargin=1.8em]
+\item whether chronological order determines the affine structure up to positive dilation; the scale component is already refuted;
+\item manifold-level packaging and integrability of the left-invariant almost-complex structure on \(\GL\); the algebraic Nijenhuis condition is settled;
+\item smooth homogeneous-space assembly for \(\Hshell\), and downstream geodesic completeness, Hopf--Rinow, sectional curvature and unrestricted minimizer/geodesic uniqueness;
+\item the invariant complex pairing proposed between Hodge sectors and further cross-branch constructions from the Task-28 candidate matrix;
+\item field-theoretic selection questions not settled by the exact obstruction/noncanonicity theorems.
+\end{enumerate}
+These are recorded as open or not yet formalized.  No Task~30 is opened.
+
+\section{Methodological result: what the experiment says about AI-assisted structure search}
+
+The mathematical content and the AI-workflow content should be distinguished.  The project does not prove a general theorem about artificial intelligence.  It does, however, provide a concrete controlled case study with two repeated search/hardening cycles.
+
+\subsection{The productive regime}
+
+The strongest results arose when the admissible input was tightly delimited but the target was not predetermined.  Examples include:
+\begin{itemize}[leftmargin=1.7em]
+\item asking what follows from complementary idempotents rather than asking to reproduce a known Lorentz formula;
+\item asking what is intrinsic in the Jordan carrier before allowing standard matrix/Lorentz comparison;
+\item asking which branches are available from the reconstructed Lorentz endpoint;
+\item asking whether a specific frontier claim such as ``mass is new input'' or ``the Hodge sectors commute'' survives direct theorem-level testing;
+\item asking whether independently derived objects reconverge, as in \(\gB\simeq\operatorname{Lie}(\GL)\).
+\end{itemize}
+In this regime, the search space is constrained by explicit dependencies and falsification obligations, but the answer is not encoded in the prompt.
+
+\subsection{The broad-search failure mode}
+
+Task~10 and Task~28 exhibit the same pattern at different scales.  A broad search can find correct local structures while the subsequent global synthesis becomes unreliable.  The failure is not primarily that Lean accepts false local theorems; rather, the report layer begins to conflate:
+\begin{equation}
+\begin{gathered}
+\text{derivation},\quad
+\text{reconstruction},\quad
+\text{packaging},\quad
+\text{standard recognition},\\
+\text{status change},\quad
+\text{obstruction},\quad
+\text{speculative tower}.
+\end{gathered}
+\end{equation}
+After Task~10, Task~11 had to separate and harden those categories.  After Task~28, Task~29 had to do the same on a much larger graph.  The second cycle is stronger evidence because Task~29 was not given the intended corrections: it was given the conflicting claims and required to decide them from the source.
+
+\begin{method}[Task 10 $\to$ 11 and Task 28 $\to$ 29]
+Breadth increased structural recall but degraded global precision.  Narrow, declaration-level hardening restored status accuracy and, in several cases, found better mathematics than either the broad report or the editorial criticism anticipated.  The shell-distance reconstruction of \(\BS\) is the clearest example: the original Task-28 argument was invalid, yet Task~29 independently proved the conclusion through the new theorem \(\operatorname{span}_{\R}\Hshell=\Sspin\).
+\end{method}
+
+\subsection{Human steering remains part of the demonstrated method}
+
+The experiment therefore does not support a claim that the AI system autonomously traversed the mathematical search space.  Human intervention selected the initial formal object, imposed proof and dependency boundaries, rejected ontology-driven interpretation, selected when to broaden or narrow the search, noticed report-level tensions, and commissioned the hardening passes.  Aristotle supplied substantial theorem search and formal proof inside those constraints; ChatGPT assisted with task design, cross-run auditing and paper consolidation.
+
+A cautious empirical conclusion from this project is therefore:
+\begin{quote}
+Current AI-assisted mathematical search can expose nontrivial dependencies and cross-structure relations when the admissible input and evidential rules are sharply controlled.  The same systems can overgeneralize when the active structural inventory becomes broad enough that derivation, packaging, analogy and obstruction are all synthesized at once.  A separate hardening pass is not optional in that regime.
+\end{quote}
+This is an observation about this workflow, not a universal performance theorem for all AI architectures.
+
+\section{Final experimental verdict}
+
+The original selected Lorentz-type structure was not left intact as an opaque primitive.  Its construction was progressively decomposed until the current continuous real root became the positive Euclidean three-space.  Reconstructing upward produced the Lorentz carrier again, but with its internal dependencies exposed.  Treating that reconstructed endpoint as a branching node then made additional structures available: affine symmetry, causal order, shell geometry, bivector Lie algebra and Hodge structure.  Selectively developing those branches exposed still more structure, including topology recovery, metric completeness, smooth Lie-group structure and complex Lie ideals.  Finally, recombining outputs from different branches produced second-generation results that were not explicit in the compact starting object.
+
+The experiment therefore demonstrates a recursive mathematical pattern:
+\begin{equation}
+\begin{aligned}
+\text{available structure}
+&\longrightarrow
+\text{exposed canonical degrees of freedom}\\
+&\longrightarrow
+\text{new compatible constructions}
+\longrightarrow
+\text{new available structure}.
+\end{aligned}
+\end{equation}
+It does \emph{not} show that this process has a maximal closure, nor that the selected Lorentz object is physically or ontologically fundamental.  It shows that decomposing a compact mathematical structure can reveal a much larger dependency graph whose newly visible outputs can themselves become inputs to subsequent constructions.
+
+Task~29 closes the experiment with the following final status:
+\begin{center}
+\begin{tabularx}{0.94\textwidth}{>{\bfseries\raggedright\arraybackslash}p{8.1cm} X}
+\toprule
+TASK 29 FORMAL PROBES & ACCEPTED WITH SCOPE CORRECTIONS \\
+APPARENT CONTRADICTIONS INVESTIGATED & 11 \\
+FORMAL CONTRADICTIONS & 0 \\
+TASK-28 REPORT OVERCLAIM GROUPS & 9 \\
+STATUS REGRESSIONS CORRECTED & 4 \\
+NEW TASK-29 FOCUSED PROBES & 5, all closed \\
+GLOBAL ZERO-NEW-INPUT FRONTIER & NOT ESTABLISHED \\
+MAXIMALITY & NOT CLAIMED \\
+NEXT TASK & NONE -- experiment closed \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{status}[Final closure]
+Version~29 supersedes the provisional global synthesis of Version~28 while preserving Version~28 unchanged as historical evidence of the broad search.  Earlier papers remain the authoritative provenance for their own task stages.  No Task~30 is commissioned.  The final deliverable is the dependency graph, the theorem-supported branch and cross-branch results, the corrected status ledger, and the documented methodological contrast between broad discovery and narrow hardening.
+\end{status}
+
+\appendix
+\section{Authoritative report and source map}
+
+The cumulative Task-29 archive contains the following principal final reports for the mathematical task stages:
+\begin{center}
+\small
+\begin{tabularx}{0.96\textwidth}{l X}
+\toprule
+Tasks & Authoritative report / provenance \\
+\midrule
+1 & \code{REPORT.md} \\
+2 & \code{REPORT_REFINEMENT.md} \\
+3 & \code{REPORT_GROUP_IDENTIFICATION.md} \\
+4 & \code{REPORT_SPIN_LORENTZ.md} \\
+5 & \code{REPORT_DET_PRESERVING_GROUP.md} \\
+6 & \code{REPORT_TASK6.md} \\
+7 & \code{REPORT_TASK7.md} \\
+8 & \code{REPORT_TASK8.md} \\
+9 & \code{REPORT_TASK9_FINAL.md} \\
+10 & \code{REPORT_TASK10_BRANCHING.md} \\
+11--14 & \code{REPORT_TASK11_FINAL.md}, \code{TASK11_FREEZE_MANIFEST.md}, historical phase checkpoints \\
+15 & \code{REPORT_TASK15_LOCAL_FIELD_ACCESSIBILITY.md} \\
+16 & \code{REPORT_TASK16_FRONTIER_HARDENING.md} \\
+17 & no independent Lean source/report; absence recorded by Tasks 16 and 18 \\
+18 & \code{REPORT_TASK18_CONNECTION_CURVATURE.md} \\
+19 & \code{REPORT_TASK19_PHASE_REDUCTION.md} \\
+20 & \code{REPORT_TASK20_SHELL_GEODESICS.md} \\
+21 & \code{REPORT_TASK21_SHELL_DISTANCE.md} \\
+22 & \code{REPORT_TASK22_SHELL_TOPOLOGY_BRIDGE.md} \\
+23 & \code{REPORT_TASK23_SHELL_METRIC_COMPLETENESS.md} \\
+24 & \code{REPORT_TASK24_ALEXANDROV_TOPOLOGY.md} \\
+25 & \code{REPORT_TASK25_AFFINE_SMOOTH_CLOSURE.md} \\
+26 & \code{REPORT_TASK26_INTRINSIC_LIE_ALGEBRA.md} \\
+27 & \code{REPORT_TASK27_HODGE_LIE_SECTORS.md} \\
+28 & \code{REPORT_TASK28_SECOND_GENERATION.md} plus machine-readable inventory/candidate/reconvergence/obstruction tables \\
+29 & \code{REPORT_TASK29_CONSISTENCY_AUDIT.md} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The six Task-29 Lean modules added to the preserved Task-28 source tree are:
+\begin{center}
+\begin{minipage}{0.82\textwidth}
+\code{Task29ScaleProbe.lean}\\
+\code{Task29ShellFormProbe.lean}\\
+\code{Task29NijenhuisProbe.lean}\\
+\code{Task29RepresentationProbe.lean}\\
+\code{Task29ComplexStructureProbe.lean}\\
+\code{Task29Final.lean}
+\end{minipage}
+\end{center}
+No pre-existing Lean file differs bytewise between the supplied Task-28 and Task-29 archives.
+
+\section{Task-29 endpoint summary}
+
+The final packaging theorem \code{Task29.task29_audit_endpoints} bundles five decided points:
+\begin{enumerate}[leftmargin=1.8em]
+\item a positive dilation exists that is a chronological automorphism and changes \(\BS\);
+\item the norm alone does not determine the future cone, whereas the Jordan square construction does;
+\item \(\operatorname{span}_{\R}\Hshell=\Sspin\), and any bilinear form agreeing with \(\cosh\dH\) on \(\Hshell\times\Hshell\) equals \(\BS\);
+\item the algebraic Nijenhuis tensor of the Task-28 transported Hodge complex structure on \(\operatorname{Lie}(\GL)\) vanishes;
+\item there exists a square-$-1$ complex structure on \(\Lam\) different from both \(\star\) and \(-\star\).
+\end{enumerate}
+The separate representation probe packages the two complex \(\GL\)-representations on \(\LamP\) and \(\LamM\).
+
+\section{Nonclaims}
+
+For clarity, Version~29 does not claim any of the following:
+\begin{itemize}[leftmargin=1.7em]
+\item that the initial perforated-band/light-pulse heuristic is physically correct or uniquely implies the selected algebra;
+\item that Lorentz symmetry is ontologically fundamental;
+\item that the positive Euclidean $\R^3$ datum has itself been derived from weaker mathematics in this project;
+\item that the five Task-10 branches exhaust all canonical downstream constructions;
+\item that every familiar physical theory or parameter follows from the reconstructed Lorentz structure;
+\item that Task-29 establishes a global zero-new-input frontier;
+\item that the two Hodge sectors have been intrinsically identified with standard $\mathfrak{sl}_2(\C)$ factors;
+\item that the algebraic Nijenhuis result has already been packaged as a manifold-level complex Lie-group theorem;
+\item that shell metric completeness implies the still-unproved geodesic-completeness/Hopf--Rinow/curvature results in the current formal source;
+\item that a current AI system would reproduce this programme without human selection, steering, falsification and hardening.
+\end{itemize}
+
+\printbibliography
+\end{document}

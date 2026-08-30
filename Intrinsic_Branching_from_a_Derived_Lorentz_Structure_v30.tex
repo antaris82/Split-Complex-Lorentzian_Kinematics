@@ -1,0 +1,646 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=23mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{pdflscape}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Intrinsic Branching from a Derived Lorentz Structure - Version 30},
+  pdfauthor={Jan Seeck; OpenAI ChatGPT; Aristotle (Harmonic)},
+  pdfsubject={Final comparative null test against established mathematics, conservation of difficulty, and methodological closure of the experiment},
+  pdfkeywords={Lorentz structure, dependency graph, conservation of difficulty, null test, benchmark, Jordan algebra, Clifford algebra, Hodge star, Lie theory, formal verification, AI-assisted mathematics}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\AtBeginBibliography{\small\sloppy}
+\addbibresource{Intrinsic_Branching_from_a_Derived_Lorentz_Structure_v30.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\theoremstyle{definition}
+\newtheorem{status}{Status statement}
+\newtheorem{method}{Methodological finding}
+\theoremstyle{plain}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Sspin}{\mathcal S}
+\newcommand{\NS}{N_{\mathcal S}}
+\newcommand{\BS}{B_{\mathcal S}}
+\newcommand{\Cone}{\mathcal C_{\mathcal S}}
+\newcommand{\GL}{G_L}
+\newcommand{\GP}{G_P}
+\newcommand{\Hshell}{\mathcal H}
+\newcommand{\gB}{\mathfrak g_B}
+\newcommand{\Lam}{\Lambda^2\mathcal S}
+\newcommand{\LamC}{\Lambda^2_{\mathbb C}\mathcal S}
+\newcommand{\LamP}{\Lambda^2_+}
+\newcommand{\LamM}{\Lambda^2_-}
+\newcommand{\Clthree}{\mathrm{Cl}_{3,0}(\R)}
+\newcommand{\ClLor}{\mathrm{Cl}_{1,3}(\R)}
+\newcommand{\SpinP}{\operatorname{Spin}^{+}(1,3)}
+\newcommand{\SLtwoC}{SL(2,\C)}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\SOone}{SO^{+}(1,1)}
+\newcommand{\dH}{d_{\mathcal H}}
+\urlstyle{tt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\statusword}[1]{\textsc{#1}}
+
+\title{\textbf{Intrinsic Branching from a Derived Lorentz Structure}\\[0.45em]
+\large Final comparative null test: conservation of difficulty and the same established mathematics under a different dependency ordering\\[0.35em]
+\normalsize Version 30 -- Comparative Final}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{30 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Version~29 closed a thirty-stage dependency experiment except for one final control question: when the project's intrinsic constructions are overlaid with the corresponding established constructions, do they produce different mathematics, and if not, where exactly do the construction paths differ?  Task~30 performs that comparison without opening a new branch.  Forty-seven structures are compared independently against standard constructions drawn from split-complex algebra, Euclidean Jordan algebras and symmetric cones, Lorentzian geometry, hyperbolic geometry, bivector/Hodge theory, Clifford and spin geometry, Lie theory, de~Rham theory, and abelian gauge theory \cite{Yaglom1968,JordanVonNeumannWigner1934,FarautKoranyi1994,PenroseRindler1984,LawsonMichelsohn1989,ONeill1983,Hall2015,BottTu1982,Bleecker1981}.
+
+The central result is deliberately non-novel: among the 47 comparisons, Task~30 finds no genuinely different mathematical structure.  Nineteen rows use the same standard construction, twelve are connected by canonical equivalences already formalized in the project, two differ only by an explicitly located normalization or convention, eleven differ in presentation or in which equivalent data are treated as primitive, two are restricted fragments of stronger standard theories, and five comparison statements remain formally open.  The mathematically substantive difference is therefore almost entirely a difference of \emph{dependency order}.  Relative to a common relativity-first presentation, the project pushes the Minkowski form, future cone, Lorentz group and later spin-group identification downstream of a positive Euclidean three-space and a spin-factor/Jordan construction.  Relative to the established Jordan and Clifford literature, however, much of that apparently unusual route is itself standard mathematics.  Thus the correct statement is not that the project invented alternative Lorentz, spin, Hodge or hyperbolic structures.  It reorganized known constructions into an explicit dependency DAG and then reused the intermediate nodes as independent inputs for later branch and cross-branch tests.
+
+Task~30 also isolates the remaining convention-level discrepancies.  The factor $2$ in the raw Cayley-coordinate bracket on $\operatorname{Lie}(G_L)$ is exactly the derivative normalization $D_0\operatorname{cay}=2\,\mathrm{id}$ and disappears under the ambient tangent identification.  The sign in the Hodge--Clifford bridge is fixed by the relative orientation convention between the Hodge volume form and the chosen Clifford pseudoscalar; changing the bivector-embedding sign or multiplying by the pseudoscalar on the opposite side does not remove it.  The $\pm i$ sector labels, rapidity sign and signature presentation are likewise convention or choice effects, not new structures.
+
+This outcome is the desired control result.  The experiment was performed on a formalism that is exceptionally mature and multiply represented in the literature.  In that sense it is a deliberate \emph{null test}: the expected novelty signal is zero, while the dependency reconstruction remains nontrivial.  That makes it possible to detect drift: if an AI-guided decomposition had generated genuinely incompatible replacement structures, the comparison layer would expose them.  Instead, the project repeatedly returns to established objects while making their hidden assumptions, intermediate constructions, discrete choices and normalization steps explicit.  This also gives operational content to the project's methodological principle of \emph{conservation of difficulty}: a compact formula does not eliminate the structural burden needed to construct it; the burden can instead be redistributed across an explicit dependency graph.  This validates the dependency-analysis workflow as a method of structural interrogation on this benchmark; it does not establish mathematical novelty.
+
+The methodological implication for less-developed subject areas is therefore conditional rather than triumphalist.  In peripheral topics, or in questions that are poorly charted or difficult to constrain empirically, the potential value of explicit dependency mapping may be larger because assumptions, reconvergences and obstructions are less thoroughly organized in advance.  But the verification problem is simultaneously harder because the dense external reference structure available here is absent.  The paired hardening cycles Task~10$\to$11 and Task~28$\to$29 therefore remain essential evidence: broad AI searches can reveal useful local structures, while narrow declaration-level audits are required to prevent speculative synthesis from being mistaken for derivation.  Version~30 closes the experiment at that boundary.  It claims neither a new Lorentz formalism nor a general discovery method, but a formally documented example of how established mathematics can be decomposed, reconstructed, branched, recombined and finally checked against its standard formulations.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz structure; dependency graph; conservation of difficulty; null test; benchmark; split-complex algebra; spin factor; Euclidean Jordan algebra; Clifford algebra; Hodge theory; Lie group; hyperbolic geometry; formal verification; AI-assisted mathematics.
+
+\tableofcontents
+\newpage
+
+\section{Purpose of the final comparison}
+
+Version~29 is the consistency-hardened report of the construction experiment through Tasks~1--29 \cite{SeeckV29_2026}.  Task~30 changes no frozen mathematical object.  It asks only whether the project constructions coincide with the independently established constructions and, where their derivation trees differ, what exact choice of primitive, representation, convention, normalization or scope causes the divergence \cite{AristotleTask30_2026}.
+
+The distinction between endpoint and path is essential.  For example,
+\begin{equation}
+\GL\simeq\SOplus
+\end{equation}
+by itself says almost nothing about how the two objects entered their respective theories.  A common special-relativistic presentation begins with a Lorentzian bilinear form and defines its stabilizer.  The project instead reaches the same group only after the chain
+\begin{equation}
+(\R^3,\langle\cdot,\cdot\rangle_+)
+\longrightarrow
+\Sspin
+\longrightarrow
+\text{Jordan product}
+\longrightarrow
+\NS,\BS,\Cone
+\longrightarrow
+\GL.
+\label{eq:project-trunk}
+\end{equation}
+But this path is not alien to established mathematics: the spin factor and its Lorentz cone are standard objects in Euclidean Jordan algebra and symmetric-cone theory \cite{JordanVonNeumannWigner1934,FarautKoranyi1994}.  The final comparison must therefore be made against more than one ``standard presentation.''
+
+\begin{boundary}[No novelty by reordering]
+A different dependency ordering is not, by itself, a new mathematical structure.  Whenever the project reaches a standard object by a different route, Version~30 records the structural equivalence and then separately records the dependency difference.
+\end{boundary}
+
+\section{Why the non-novel outcome is the correct benchmark result}
+
+The Lorentz formalism is an unusually strong control domain for this experiment.  Its core structures are classical, appear in several mature mathematical languages, and are connected by well-known equivalences.  The same four-dimensional Lorentzian content can be described through matrices, Hermitian $2\times2$ matrices, spin factors, symmetric cones, Clifford algebras, spin groups, bivectors, Hodge duality, matrix Lie groups and the hyperboloid model \cite{PenroseRindler1984,LawsonMichelsohn1989,Porteous1995,Hestenes1966,ONeill1983}.
+
+That redundancy gives the experiment an external reference frame.  A broad AI-assisted derivation is not judged successful because it produces unfamiliar symbols.  It is judged first by whether independently constructed endpoints fall back onto the already established mathematical objects.  On this benchmark, a result of
+\begin{equation}
+\boxed{\text{genuinely different compared structures}=0}
+\end{equation}
+is therefore stronger evidence of structural fidelity than a claim of novelty would have been.
+
+\begin{method}[Benchmark interpretation]
+The experiment tests whether dependency reduction and recombination preserve mathematical identity while changing what is visible in the derivation graph.  The comparison layer functions as a falsification mechanism: unexpected objects must either be proved equivalent to standard ones, isolated as genuine scope differences, or left unresolved.
+\end{method}
+
+\subsection{Conservation of difficulty as a visibility principle}
+
+The phrase \emph{conservation of difficulty} appeared already in the earliest stages of the project.  It is not a theorem asserting a numerical conservation law for mathematical complexity.  It is a methodological prohibition against making a derivational problem disappear by moving the desired structure into an assumption, a representation, or an unnamed convention.  If a Lorentz metric is assumed in order to derive Lorentz kinematics, the mathematical burden has not been removed; it has been placed in the input.  If a spinor, orientation, connection, positive-frequency sector or normalization is required later, the same rule applies: the place at which the datum enters must remain visible.
+
+In the present experiment the principle becomes stronger when applied to an entire dependency graph.  The compact phrase ``Lorentz structure'' suppresses a large amount of internal organization.  Once the construction is decomposed, the apparent simplicity of the endpoint is redistributed into a network containing a positive Euclidean three-space, a spin factor, Jordan multiplication, quadratic and bilinear forms, a selected cone, component choices, exterior powers, Hodge duality, Clifford structure, group actions, topology, smooth structure, and normalization conventions.  None of this means that the original formalism is defective or insufficiently understood.  On the contrary, the mature literature already knows these structures and many of their equivalences.  The decomposition makes visible \emph{where the difficulty and complexity reside} and which pieces can be varied, reconstructed, compared or recombined independently.
+
+This is exactly why the Lorentz example is an appropriate first benchmark even though performing such a decomposition is unnecessary for ordinary work in relativity.  It functions as a \emph{null test}.  The target domain is so well understood that the method should not produce a positive novelty signal.  Its task is instead to recover the known structures, preserve their equivalences, expose their hidden dependency burden, and fail visibly if it drifts.  The Task-30 result---zero genuinely different mathematical structures among the 47 audited comparisons---is therefore not an absence of outcome.  It is the expected null result against which the method can be calibrated.
+
+The null-test character also gives a sharper interpretation to the broad-search failures seen at Tasks~10 and~28.  In a mature domain, overstatements can be detected because the surrounding mathematical map is dense enough to challenge them.  The subsequent hardening passes do not merely repair prose; they demonstrate that the workflow needs an explicit mechanism for returning local discoveries to a controlled dependency ledger.  In this sense, conservation of difficulty applies to the reasoning process itself: broadening the search does not remove the burden of discrimination, proof closure and status control; it moves that burden into the hardening stage.
+
+The comparison also clarifies what the experiment actually added.  It did not add a new Lorentz group, a new Hodge operator or a new spin group.  It made explicit that a compact starting object can be unpacked into a larger graph of intermediate structures and that those intermediates can then be interrogated independently.  The gain is primarily \emph{dependency transparency}.
+
+\section{Frozen project graph and comparison protocol}
+
+The final intrinsic trunk begins at the positive Euclidean datum
+\begin{equation}
+V=\R^3,\qquad \langle\cdot,\cdot\rangle_V>0,
+\end{equation}
+constructs the real spin factor $\Sspin=\R\oplus V$, and derives the Lorentz norm $\NS$, its polarization $\BS$, the square cone $\Cone$ and the proper norm-and-cone automorphism group $\GL$ \cite{SeeckV9_2026}.  Downstream branches contain the affine group $\GP$, causal and chronological relations, the Alexandrov topology, the future unit shell $\Hshell$, its metric geometry, the bivector algebra $\Lam$, the $\BS$-skew Lie algebra $\gB$, the Hodge operator, complex Hodge sectors, the Clifford/spin branch, smooth Lie-group structures and a limited local field/connection branch \cite{SeeckV29_2026}.
+
+Task~30 freezes this graph before comparison.  For each intrinsic object it then constructs the standard-side description independently from the literature rather than defining the ``standard'' object by transport along a project equivalence.  The principal standard reference traditions are:
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{>{\bfseries}p{0.25\textwidth} X}
+\toprule
+Reference tradition & Typical starting point and role in the comparison \\
+\midrule
+Relativity / matrix Lorentz theory & Lorentz form $\eta$, its orthogonal group, causal cones, hyperboloid model and matrix Lie algebra \\
+Hermitian / spinor presentation & $\operatorname{Herm}_2(\C)$, determinant and the $SL(2,\C)$ congruence action \\
+Jordan / symmetric-cone theory & Euclidean space $V$, spin factor $\R\oplus V$, Jordan determinant and Lorentz cone \\
+Clifford / spin geometry & real quadratic space, Clifford algebra, pseudoscalar, even subalgebra and spin cover \\
+Differential geometry / Lie theory & smooth subgroups, tangent Lie algebras, induced metrics, Levi--Civita connections and geodesics \\
+De Rham / gauge theory & differential forms, $d^2=0$, bundle connections and curvature \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+This plurality matters.  A route can be unusual relative to a relativity textbook while being exactly standard relative to Jordan or Clifford theory.
+
+\section{Headline comparison result}
+
+Task~30 compares 47 structures.  After editorial hardening of the labels, the result is:
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Comparison class & Count \\
+\midrule
+Same standard definition / construction & 19 \\
+Canonical equivalence already formalized & 12 \\
+Different only by convention or normalization & 2 \\
+Same mathematics, different presentation or primitive placement & 11 \\
+Project proves only a restricted fragment of the standard theory & 2 \\
+Formally unresolved comparison statements & 5 \\
+Genuinely different mathematical structures & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The rows are not mutually summarized by the last three diagnostic counts used in Aristotle's report.  Eight particularly important cases exhibit a verified dependency-order difference relative to the chosen standard presentation; six places make dependency facts unusually explicit; and six broader standard theories extend beyond the project's formal scope \cite{AristotleTask30_2026}.
+
+\section{Split-complex and $1+1$ Lorentz structure}
+
+The earliest project carrier is the standard split-complex algebra.  In its first presentation one assumes a generator $\varepsilon$ with $\varepsilon^2=1$; in the later assumption audit the two-dimensional commutative unital real algebra with complementary orthogonal idempotents is taken as the structural input, from which the usual split table is recovered.  This is established split/hyperbolic-number mathematics \cite{Yaglom1968}.
+
+The idempotents
+\begin{equation}
+e_\pm=\frac{1\pm\varepsilon}{2}
+\end{equation}
+are the usual null-sector projectors.  A positive norm-one unit has the form
+\begin{equation}
+g_\eta=e^\eta e_+ + e^{-\eta}e_-,
+\end{equation}
+and ordinary multiplication gives reciprocal scaling of the two sectors.  In the $(T,X)$ basis this is the ordinary proper orthochronous $1+1$ boost.  The project and standard construction therefore differ mainly in which object is defined first:
+\begin{equation}
+\begin{array}{c@{\qquad\qquad}c}
+\textbf{Project} & \textbf{Common matrix presentation}\\[0.2em]
+\text{positive norm-one split units} & \eta=\mathrm{diag}(1,-1)\\
+\downarrow & \downarrow\\
+\text{reciprocal sector action} & SO^+(1,1)\\
+\downarrow & \downarrow\\
+SO^+(1,1) & \text{rapidity parametrization}
+\end{array}
+\end{equation}
+The endpoint is the same; the dependency explanation differs.
+
+\section{Hermitian $2\times2$, Jordan, and spin-factor routes}
+
+The Hermitian $2\times2$ realization used in the middle stages is the standard correspondence between Minkowski four-vectors and Hermitian complex matrices, with determinant equal to the Lorentz quadratic form and $SL(2,\C)$ acting by congruence \cite{PenroseRindler1984}.  The project initially uses this familiar representation and then deliberately removes it from the primitive layer.
+
+The important final trunk is the spin-factor route.  Starting from the positive Euclidean three-space, the project constructs
+\begin{equation}
+\Sspin=\R\oplus V,
+\qquad
+(a,u)\circ(b,v)=\bigl(ab+\langle u,v\rangle,\;av+bu\bigr),
+\end{equation}
+then derives
+\begin{equation}
+\NS(a,u)=a^2-\langle u,u\rangle,
+\qquad
+\BS((a,u),(b,v))=ab-\langle u,v\rangle.
+\end{equation}
+This is the standard spin factor of Euclidean Jordan algebra theory, and its cone of squares is the standard Lorentz cone \cite{JordanVonNeumannWigner1934,FarautKoranyi1994}.
+
+Hence the phrase ``Lorentz form derived from $\R^3$ through a spin factor'' must be read carefully.  It is a real dependency difference relative to a metric-first relativity presentation, but it is not a new construction relative to established Jordan theory.  The project contribution is to use this standard construction as a dependency reduction of the originally selected Lorentz object and then retain each intermediate node for later branching.
+
+\section{Lorentz and Poincar\'e groups}
+
+The project defines $\GL$ intrinsically as the proper linear automorphisms preserving the derived norm and selected cone.  Standard relativity commonly starts from a Lorentzian form and defines $\SOplus$ by the corresponding orthogonality, determinant and time-orientation conditions.  The project later proves the canonical group identification
+\begin{equation}
+\GL\simeq\SOplus.
+\end{equation}
+Thus the group is not different; the metric and cone occur at different levels of the dependency graph.
+
+The affine group is even closer to the standard presentation:
+\begin{equation}
+\GP=(\Sspin,+)\rtimes\GL
+\end{equation}
+versus
+\begin{equation}
+\R^{1,3}\rtimes\SOplus.
+\end{equation}
+The semidirect-product construction is the same.  The only substantive distinction is the prior history of the two factors and the fact that the project later formalizes the smooth structure separately.
+
+\section{Causal order and topology}
+
+The project's causal relation is the cone order
+\begin{equation}
+x\preceq y\quad\Longleftrightarrow\quad y-x\in\Cone,
+\end{equation}
+with chronology defined by the interior future sector.  In general Lorentzian geometry, causality is formulated by future-directed causal curves and depends on the global manifold structure \cite{BeemEhrlichEasley1996,HawkingEllis1973}.  On the present flat vector-space carrier the two descriptions agree.
+
+The project then constructs Alexandrov diamonds from chronology and proves directly that the generated topology equals the already available finite-dimensional topology.  Standard Lorentzian geometry treats the equality of Alexandrov and manifold topologies in the appropriate causality class; in Minkowski space the equality is classical \cite{Zeeman1964}.  The project result is therefore not a new topology.  It is an independent reconstruction route to an existing one.
+
+Task~29 adds a useful boundary result: chronology does not determine an absolute scale, because positive dilations preserve the chronological order while rescaling $\BS$.  The project therefore does not conflate topology recovery with metric normalization.
+
+\section{Future unit shell and hyperbolic geometry}
+
+The shell
+\begin{equation}
+\Hshell=\{x\in\Sspin:\NS(x)=1,\ x\text{ future}\}
+\end{equation}
+is exactly the hyperboloid model of three-dimensional hyperbolic space after standard identification.  The project tangent form $-\BS$, tangential projection, projected ambient connection, plane-section geodesics and distance
+\begin{equation}
+\dH(x,y)=\operatorname{arcosh}\BS(x,y)
+\end{equation}
+are the standard hyperboloid constructions up to the chosen signature convention \cite{ONeill1983,KobayashiNomizu1963}.
+
+The difference lies in proof policy.  Rather than import the standard identification with $H^3$ and then inherit theorems, Tasks~20--23 reprove the metric, minimizing and completeness facts needed by the branch.  The established theory remains stronger: the project has not formalized the full curvature-$-1$ theory, unrestricted geodesic uniqueness, Hopf--Rinow/properness or all standard smooth comparison results.  Version~30 therefore classifies the branch as the same geometry with a deliberately narrower proof closure.
+
+\section{Bivectors, the Lorentz Lie algebra, and Hodge sectors}
+
+The project constructs the $\BS$-skew endomorphism algebra
+\begin{equation}
+\gB=\{A:\BS(Ax,y)+\BS(x,Ay)=0\}
+\end{equation}
+with the ordinary commutator and proves an intrinsic equivalence
+\begin{equation}
+\Lam\simeq_{\mathrm{Lie}}\gB.
+\end{equation}
+Under a frame identification this is the standard Lorentz algebra of $\eta$-skew matrices.  The difference is representation: the project's carrier is basis-free until the later comparison.
+
+With an orientation choice, the project defines the Lorentzian Hodge operator on bivectors and proves
+\begin{equation}
+\star^2=-I.
+\end{equation}
+After complexification it obtains
+\begin{equation}
+\LamC=\LamP\oplus\LamM,
+\end{equation}
+where the two sectors are complex Lie ideals and
+\begin{equation}
+[\LamP,\LamM]=0.
+\end{equation}
+These are the familiar self-dual and anti-self-dual complex bivector sectors, with the $+$/$-$ labels exchanged by orientation reversal \cite{PenroseRindler1984}.  The project intentionally stops before formally identifying the two factors with $\mathfrak{sl}_2(\C)$, so standard complex-Lie-algebra classification remains stronger.
+
+\section{Clifford algebra, pseudoscalar, and spin cover}
+
+From the same positive Euclidean $V$, the project constructs the real Clifford algebra
+\begin{equation}
+\Clthree=\mathrm{Cl}_{3,0}(\R)
+\end{equation}
+and its volume element $\omega=e_0e_1e_2$, satisfying
+\begin{equation}
+\omega^2=-1.
+\end{equation}
+The centre contains the real two-plane $\R\oplus\R\omega$, which is a complex algebra after choosing $\omega\leftrightarrow i$.  The accurate conclusion is therefore not that the global scalar field $\C$ of the entire project has been derived.  Rather, a canonical internal complex algebra, up to conjugation $\omega\leftrightarrow-\omega$, appears in the centre of the real Clifford algebra.  This is standard Clifford algebra structure \cite{LawsonMichelsohn1989,Porteous1995}.
+
+The project also constructs the even Lorentz-Clifford bridge and the spin cover before identifying the resulting spin group with $SL(2,\C)$.  Again, this is established Clifford/spin mathematics: the relevant even Clifford algebras are isomorphic, and $\SpinP$ is the double cover of $\SOplus$ with kernel $\{\pm1\}$ \cite{LawsonMichelsohn1989}.  The dependency-order distinction is that $SL(2,\C)$ is a downstream standard identification rather than an initial acting group.
+
+\section{The exact Hodge--Clifford convention difference}
+
+The frozen bridge has the form
+\begin{equation}
+\iota(\star\alpha)=-(\omega\,\iota(\alpha)).
+\label{eq:hodge-clifford-sign}
+\end{equation}
+Task~30 adds one convention-probe module to determine why this differs in sign from common textbook shorthand.  The probes establish three facts:
+\begin{enumerate}[leftmargin=2em]
+\item replacing the project's bivector embedding by the textbook-normalized embedding $\iota_{\mathrm{std}}=-\iota$ leaves the minus sign unchanged;
+\item left versus right multiplication by $\omega$ is irrelevant because $\omega$ is central in the relevant algebra;
+\item reversing the Hodge orientation, $\star\mapsto-\star$, reverses the comparison sign.
+\end{enumerate}
+The precise conclusion is therefore relative: the sign in \eqref{eq:hodge-clifford-sign} records the orientation convention of the Hodge volume form \emph{relative to the chosen pseudoscalar} $\omega=e_0e_1e_2$.  Replacing $\omega$ itself by $-\omega$ would of course reverse the same relative sign.  The difference is conventional, not structural.
+
+\section{Smooth Lie groups and the Cayley factor $2$}
+
+Task~25 constructs a smooth Lie-group structure on $\GL$ using Cayley coordinates rather than importing a general matrix closed-subgroup theorem.  The local map is
+\begin{equation}
+\operatorname{cay}(A)=(1-A)^{-1}(1+A).
+\end{equation}
+Its ambient derivative at the origin is
+\begin{equation}
+D_0\operatorname{cay}=2\,\mathrm{id}.
+\end{equation}
+Consequently, in the raw Cayley tangent coordinates the Mathlib group-Lie bracket becomes
+\begin{equation}
+[v,w]_{\operatorname{Lie}(\GL)}=2(vw-wv).
+\end{equation}
+The standard matrix Lie algebra uses the unscaled commutator.  Task~26 proves that the map $v\mapsto2v$ gives the exact Lie equivalence with $\gB$.  Hence the factor $2$ is not a new Lie algebra; it is a chart normalization artifact.  An exponential chart, or equivalently the rescaled Cayley parameter $A\mapsto\operatorname{cay}(A/2)$ at first order, removes it \cite{Hall2015,Lee2013}.
+
+The project has not separately formalized uniqueness of this smooth structure or an explicit equivalence with the standard matrix-Lie-group atlas.  Those comparison statements remain open even though the substantive mathematical object is expected to be the same.
+
+\section{Differential forms, field equations, and gauge-like structure}
+
+On the already smooth finite-dimensional carrier, the project instantiates differential forms and the exterior derivative.  Thus
+\begin{equation}
+d^2=0,
+\qquad
+F=dA\Longrightarrow dF=0,
+\end{equation}
+which is ordinary de~Rham theory \cite{BottTu1982}.  The important comparison is logical rather than algebraic: the availability of the Hodge operator does \emph{not} imply the second source-free Maxwell equation.  The project contains an explicit exact field with
+\begin{equation}
+dF=0,
+\qquad
+d\star F\neq0.
+\end{equation}
+Therefore $d\star F=0$ is an additional field equation, not a kinematic identity of the Lorentz/Hodge structure.
+
+Likewise, the global circle action generated by $\star$ is mathematically a $U(1)$-type action, but its localization is not automatically the ordinary electromagnetic gauge symmetry.  Localizing the phase produces a derivative obstruction and requires transforming comparison data.  Under the additional restriction $\Gamma=aJ$, the familiar abelian transformation and curvature formulas appear,
+\begin{equation}
+a\mapsto a-d\theta,
+\qquad
+f=da,
+\qquad
+df=0,
+\end{equation}
+but Task~19 proves that $\Gamma=aJ$ is not forced by the preceding intrinsic data.  Standard principal-bundle gauge theory therefore remains a stronger and conceptually different framework \cite{Bleecker1981}.
+
+One Task-30 prose regression is corrected here using the Task-16 and Task-29 hardening.  A mass/scale parameter is \emph{not} currently classified as globally \statusword{NEW INPUT REQUIRED}.  The correct final status is that the tested intrinsic symmetry/selection criteria do not canonically select a mass value; general non-derivability from all accumulated structure was not proved.  Positive-frequency selection is likewise \statusword{NOT YET FORMALIZED}, not a proved no-go.
+
+\section{What actually differs: three levels}
+
+\subsection{Level I: identical established mathematics}
+
+A large part of the project is the same mathematics under the same standard construction: split-complex idempotents and norm, the Hermitian determinant model, the spin factor, Jordan trace/determinant, Hodge operator, hyperboloid metric and distance, Clifford pseudoscalar, de~Rham identity and abelian curvature.  No novelty claim is appropriate here.
+
+\subsection{Level II: dependency-order differences relative to a chosen presentation}
+
+The strongest differences concern where familiar objects occur in the DAG.  Relative to a typical metric-first special-relativity presentation, the project places the following downstream:
+\begin{enumerate}[leftmargin=2em]
+\item the Lorentz quadratic form and polarization, after the spin-factor construction;
+\item the future cone, as the cone of Jordan squares;
+\item the proper Lorentz group, after the norm and cone;
+\item $SL(2,\C)$, after an intrinsic Clifford spin-group construction;
+\item the complex structure on the Lorentz Lie algebra, after the Hodge and Lie-equivalence branches;
+\item topology, in two places, as independently recoverable from causal order and shell distance.
+\end{enumerate}
+Yet the first four items are themselves standard in Jordan or Clifford traditions.  Hence the correct label is
+\begin{center}
+\boxed{\text{dependency-order difference relative to the chosen standard presentation}}
+\end{center}
+rather than ``new construction.''
+
+\subsection{Level III: convention, normalization and scope}
+
+The remaining differences are local and explicit:
+\begin{itemize}[leftmargin=2em]
+\item the Hodge--Clifford sign is the relative orientation/pseudoscalar convention;
+\item the Cayley factor $2$ is a chart derivative normalization;
+\item $\pm i$ sector labels reverse with orientation;
+\item rapidity and null-sector labels reverse under $\eta\mapsto-\eta$ or sector exchange;
+\item signature conventions alter signs and Clifford labels but not the relevant isomorphism class;
+\item several project branches are deliberately weaker special cases of stronger standard theories.
+\end{itemize}
+
+\section{What the established theory still contains beyond the project}
+
+Reaching a familiar object does not mean reconstructing the full surrounding theory.  Task~30 records at least six important gaps:
+\begin{enumerate}[leftmargin=2em]
+\item full constant-curvature and Hopf--Rinow theory for the hyperbolic shell;
+\item unrestricted geodesic uniqueness and properness;
+\item uniqueness/equivalence of the explicit Cayley Lie-group atlas with the standard matrix subgroup structure;
+\item the full classification $\mathfrak{so}(1,3)_\C\cong\mathfrak{sl}_2(\C)\oplus\mathfrak{sl}_2(\C)$ and simplicity of the factors;
+\item general Lorentzian causal theory beyond the flat carrier;
+\item principal-bundle gauge theory, holonomy, characteristic classes, Yang--Mills and variational field dynamics.
+\end{enumerate}
+The comparison therefore guards against a second kind of overclaim: an intrinsic reconstruction of a local object is not a reconstruction of every theorem normally associated with its standard name.
+
+\section{What the project makes unusually explicit}
+
+The comparison also identifies features that are mathematically classical but unusually visible in the project's proof graph:
+\begin{enumerate}[leftmargin=2em]
+\item two independent topology reconvergences: causal order recovers the carrier topology and shell distance recovers the inherited shell topology;
+\item proof-closure audits that separate intrinsic construction modules from standard comparison modules;
+\item explicit tracking of orientation, pseudoscalar sign, frame and sector-label choices;
+\item an independently constructed group Lie algebra meeting the earlier bivector/skew-endomorphism algebra, including the exact normalization;
+\item negative dependency results such as $d\star F=0$ not following from the available kinematics, $\Gamma=aJ$ not being forced, causal order not fixing scale, and the norm alone not fixing the chosen cone;
+\item the distinction between \statusword{NOT YET FORMALIZED}, \statusword{NONCANONICAL} and an actual no-go theorem requiring new input.
+\end{enumerate}
+These points are best described as dependency transparency rather than new mathematics.
+
+\section{Methodological interpretation: a control experiment on mature mathematics}
+
+The outcome of Task~30 is especially useful because the test domain is not obscure.  Lorentz kinematics and its surrounding Jordan, Clifford, spin, Hodge, hyperbolic and Lie structures are exceptionally well studied.  There are many independent established routes to the same objects.  That allows the final comparison to function as a stringent control experiment.
+
+The observed pattern is:
+\begin{equation}
+\begin{aligned}
+\text{selected compact object}
+&\longrightarrow \text{dependency decomposition}
+\longrightarrow \text{branch search}\\
+&\longrightarrow \text{recombination}
+\longrightarrow \text{standard mathematics again}.
+\end{aligned}
+\end{equation}
+with no genuinely different mathematical endpoint among the 47 audited comparisons.
+
+This matters because an AI system can produce formally plausible but conceptually misclassified statements.  The experiment contains two clear examples.  The broad Task~10 search required Task~11 to harden causal terminology, proof boundaries and choice structure.  The much broader Task~28 search produced genuine cross-branch results but also status regressions and overstrong synthesis; Task~29 then found no kernel-level contradiction while correcting those global claims and proving several sharper local results.  The lesson is not that broad AI search is useless.  It is that its most reliable role is exploratory, followed by a narrower proof- and dependency-level audit.
+
+\begin{method}[Conditioned search spaces]
+The strongest results occurred when the admissible input structures and the next dependency question were sharply constrained, while the output structure itself was not prescribed.  This sits between two failure modes: a prompt so narrow that it encodes the desired theorem, and a search space so broad that derivation, recognition, packaging and speculation are easily conflated.
+\end{method}
+
+\section{Why the potential may be larger in less-charted domains -- and why the risk is larger too}
+
+The present benchmark has an unusual asymmetry: the structural search is difficult, but the final validation problem is comparatively easy because the surrounding mathematics is mature.  This is precisely the setting in which a null test is informative.  The decomposition is allowed to expose complexity, but the established theory provides an external check that this complexity is being redistributed rather than invented.  Once the project constructs a candidate spin factor, Lorentz cone, Hodge split or spin cover, there is a dense established literature against which the result can be compared.
+
+In a peripheral mathematical topic, or in a theoretical-physics problem whose relevant regime is poorly explored or difficult to access empirically, the situation may be reversed.  There the same visibility principle could be more fruitful precisely because the location of the difficulty is less well mapped.  A compact accepted formalism, approximation scheme or collection of phenomenological rules may conceal assumptions and intermediate structures whose mutual dependence has never been made explicit.  Decomposing them cannot guarantee a new result, but it can reveal where the unresolved burden actually sits.  The potential value of explicit dependency analysis can therefore be larger for three reasons:
+\begin{enumerate}[leftmargin=2em]
+\item assumptions that are traditionally bundled together may not yet have been systematically separated;
+\item intermediate structures from different subfields may admit reconvergences that are not visible in the standard presentation;
+\item formal obstruction statements can distinguish ``not yet derived'' from ``cannot follow from these inputs,'' even when empirical guidance is weak.
+\end{enumerate}
+This is a methodological opportunity, not evidence that the present workflow will discover correct new physics or mathematics in such domains.
+
+The validation problem becomes harder at exactly the same time.  If the reference literature is sparse, there is no Task-30-style overlay capable of checking 47 endpoints against a densely mapped formalism.  The v10$\to$v11 and v28$\to$v29 episodes therefore become more, not less, important in frontier applications.  A plausible future use would require at least:
+\begin{itemize}[leftmargin=2em]
+\item strict provenance and status ledgers;
+\item independent construction of comparison objects where possible;
+\item explicit counterexample and no-go probes;
+\item narrow hardening passes after broad searches;
+\item human control over the question boundary and interpretation layer;
+\item a refusal to treat formal consistency as empirical confirmation.
+\end{itemize}
+For empirically inaccessible questions in particular, a formal dependency graph can say what follows from chosen premises and where additional premises enter.  It cannot, by itself, tell whether those premises describe nature.
+
+\begin{boundary}[Transfer claim]
+Version~30 supports the claim that AI-assisted dependency analysis can faithfully reorganize and interrogate a mature mathematical formalism under strong proof discipline.  It does not prove that the same procedure will find new mathematics, and it does not convert formal derivability into empirical evidence.
+\end{boundary}
+
+\section{Final comparative verdict}
+
+The strongest conclusion supported by the experiment is:
+\begin{quote}
+The project reconstructs established mathematical structures through an explicitly audited dependency graph.  Its main difference from common relativity-first presentations is the ordering and visibility of the dependencies, not the mathematical identity of the endpoints.  When compared instead with the appropriate Jordan, Clifford, Hodge, spin and differential-geometric traditions, many of the apparently unusual construction steps are themselves standard.  The experiment's contribution is therefore primarily methodological: a compact formalism can be decomposed into reusable structural degrees of freedom, those degrees of freedom can be searched for further canonical couplings, and the entire result can subsequently be checked against independently established mathematics.
+\end{quote}
+
+\begin{status}[Task 30 final]
+\begin{verbatim}
+TASK 30 -- COMPARATIVE CONSTRUCTION AUDIT
+
+MAJOR STRUCTURES COMPARED:                         47
+SAME STANDARD DEFINITION / CONSTRUCTION:          19
+CANONICALLY EQUIVALENT:                           12
+CONVENTION / NORMALIZATION DIFFERENCE:              2
+SAME MATHEMATICS, PRESENTATION / INPUT SHIFT:      11
+RESTRICTED FRAGMENTS OF STRONGER STANDARD THEORY:  2
+FORMALLY UNRESOLVED COMPARISONS:                    5
+GENUINELY DIFFERENT MATHEMATICAL STRUCTURES:        0
+
+VERIFIED DEPENDENCY-ORDER DIFFERENCES
+RELATIVE TO THE CHOSEN STANDARD PRESENTATION:       8
+
+NEW MATHEMATICAL STRUCTURES CLAIMED:              NONE
+MAXIMALITY:                                       NOT CLAIMED
+PHYSICAL / ONTOLOGICAL INTERPRETATION:            NOT CLAIMED
+NEXT TASK:                                        NONE
+\end{verbatim}
+\end{status}
+
+The non-novel endpoint is not an embarrassment to be explained away.  It is what makes this particular experiment interpretable.  Because the benchmark is mature, the final comparison can show that the AI-assisted construction did not drift into an internally convenient substitute formalism.  It reached the same mathematics, exposed where the assumptions had moved, and made several otherwise implicit choices and dependencies explicit.  In the language used from the beginning of the project, the exercise did not remove the difficulty of the Lorentz formalism; it displayed how that difficulty is distributed across its construction.  As a first null test this is exactly the desired result.  Only after such a calibration does it become meaningful to ask whether the same technique can be fruitful where the dependency structure itself is poorly known---with the corresponding increase in the burden of proof, falsification and empirical restraint.  That is the controlled result on which any more speculative use of the method would have to build.
+
+\appendix
+\section{Master comparison table: all 47 structures}
+
+The following table is the editorially hardened version of the Task-30 master matrix.  ``Same endpoint'' concerns mathematical structure, not strict Lean definitional equality with a literature object.  Category labels are deliberately plain-language rather than the report's internal A--K codes.
+
+\begin{landscape}
+\footnotesize
+\renewcommand{\arraystretch}{0.90}
+\setlength{\tabcolsep}{2.6pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.03\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth} >{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.25\linewidth}}
+\toprule
+ID & Structure & Project construction & Established construction & Comparative status \\
+\midrule
+\endfirsthead
+\toprule
+ID & Structure & Project construction & Established construction & Comparative status \\
+\midrule
+\endhead
+1 & Two-sector carrier & 2D commutative real algebra with complementary idempotents; split table recovered & $\R[x]/(x^2-1)$ / split-complex table & Same object; primitive placement shifted \\
+2 & Idempotents $e_\pm$ & $(1\pm\varepsilon)/2$ & Standard light-cone idempotents & Same standard construction \\
+3 & Split norm & $X\bar X=uv$ & $a^2-b^2$ / null-coordinate product & Same standard construction \\
+4 & $1+1$ boost group & Positive norm-one units acting by multiplication & $SO^+(1,1)$ as Lorentz-form stabilizer & Canonically equivalent; different object defined first \\
+5 & Invariant sector pairings & Reciprocal dual-sector coefficients & Null-coordinate / dual-null pairings & Same standard construction \\
+6 & Hermitian model & Self-adjoint $M_2(\C)$ with determinant & $\operatorname{Herm}_2(\C)$ model & Same standard construction \\
+7 & Acting Hermitian group & Derived $|\det A|=1$ congruence group & $SL(2,\C)$ usually chosen & Same effective action after quotient; primitive shifted \\
+8 & Hermitian quotient & $G_{\det}/U(1)$ & $SL(2,\C)/\{\pm I\}$ & Canonically equivalent \\
+9 & Spin factor & $\R\oplus\R^3$ with Jordan product & Standard real spin factor & Same standard construction \\
+10 & Jordan trace/determinant & Derived rank-2 trace and $N$ & Standard spin-factor trace/determinant & Same standard construction; trace normalization explicit \\
+11 & Polarization $B$ & Polarization of $N$ & Associated Lorentz bilinear form & Same standard construction \\
+12 & Future cone & Set of Jordan squares & Lorentz cone / future cone & Same cone; derived versus commonly chosen \\
+13 & $G_L$ & Proper norm-and-cone automorphisms & $SO^+(1,3)$ & Canonically equivalent; dependency order differs \\
+14 & $G_P$ & $(\Sspin,+)\rtimes G_L$ & $\R^{1,3}\rtimes SO^+(1,3)$ & Canonically equivalent; same semidirect construction \\
+15 & Causal relations & Cone-difference order & Causal/chronological relation in flat Lorentz geometry & Same flat structure; project special case \\
+16 & Alexandrov topology & Chronological diamonds generate carrier topology & Standard Alexandrov topology theorem & Same flat topology; direct special-case proof \\
+17 & Unit shell & $N=1$ future sheet & Hyperboloid model $H^3$ & Same standard object \\
+18 & Shell metric & $-B$ on tangent spaces & Induced hyperbolic metric & Same standard construction \\
+19 & Shell connection & Tangential projection of ambient derivative & Hyperboloid Levi--Civita connection & Same standard construction \\
+20 & Shell geodesics & Explicit plane-section curves & Hyperboloid geodesics & Same curves; project proves narrower uniqueness facts \\
+21 & Shell distance & $\operatorname{arcosh}B$ and path-length equality & Hyperbolic distance formula & Same standard construction \\
+22 & Completeness & Direct metric completeness proof & Standard complete hyperbolic geometry & Same result locally; standard surrounding theory stronger \\
+23 & $\Lambda^2\Sspin\to\gB$ & Intrinsic bivector-to-skew-endomorphism map & $\Lambda^2V\cong\mathfrak{so}(V,q)$ & Same standard construction \\
+24 & $\gB$ & $B$-skew endomorphisms with commutator & $\mathfrak{so}(1,3)$ matrices & Canonically equivalent; representation differs \\
+25 & Hodge star & $B$ plus explicit orientation & Lorentzian metric plus orientation & Same standard construction \\
+26 & $\star^2=-I$ & Proved for bivectors & Standard Lorentzian Hodge identity & Same standard result \\
+27 & $\pm i$ sectors & Kernels of $\star_\C\mp i$ & Self-dual / anti-self-dual bivectors & Canonically equivalent; labels orientation-dependent \\
+28 & Sector Lie split & Centroid identity gives commuting ideals & $\mathfrak{so}(1,3)_\C\cong\mathfrak{sl}_2\oplus\mathfrak{sl}_2$ & Partial: intrinsic split proved; final standard classification open \\
+29 & $\Clthree$ & Real Clifford algebra of positive $\R^3$ & $\mathrm{Cl}_{3,0}(\R)$ & Same standard construction \\
+30 & Pseudoscalar & $\omega=e_0e_1e_2$, central, $\omega^2=-1$ & Clifford volume element & Same standard construction \\
+31 & Even bridge & Explicit $\mathrm{Cl}^0_{1,3}\simeq\mathrm{Cl}_{3,0}$ & Standard even-Clifford isomorphism & Same isomorphism class; proof route differs \\
+32 & Hodge--Clifford bridge & $\iota(\star\alpha)=-\omega\iota(\alpha)$ & Duality by pseudoscalar multiplication & Same structure; relative orientation convention fixes sign \\
+33 & Spin cover & Intrinsic Clifford spin group onto $G_L$ & $\operatorname{Spin}^+(1,3)\to SO^+(1,3)$ & Canonically equivalent \\
+34 & Spin vs $SL(2,\C)$ & $SL(2,\C)$ identified after spin construction & Standard isomorphism & Canonically equivalent; order of appearance differs \\
+35 & Smooth $G_L$ & Explicit Cayley atlas & Closed-subgroup / matrix Lie-group structure & Substantively same expected; formal smooth-structure comparison open \\
+36 & Smooth $G_P$ & Product/semidirect smooth structure and smooth action & Standard Poincar\'e Lie group & Substantively same expected; formal comparison open \\
+37 & $\operatorname{Lie}(G_L)$ & Raw Cayley bracket $2(vw-wv)$ & Matrix commutator & Same Lie algebra; chart-normalization factor $2$ \\
+38 & $\operatorname{Lie}(G_L)\simeq\gB$ & Cross-branch Lie equivalence & Tautological in matrix-first route & Canonically equivalent; dependency reconvergence explicit \\
+39 & Complex $J$ on $\operatorname{Lie}(G_L)$ & Transport of Hodge structure & Complex structure underlying $\mathfrak{sl}_2(\C)$ description & Expected same after orientation choice; final standard identification open \\
+40 & Forms and $d^2=0$ & Fr\'echet-calculus forms on $\Sspin$ & de~Rham complex & Same standard construction \\
+41 & $F=dA\Rightarrow dF=0$ & Exactness plus $d^2=0$ & de~Rham/Bianchi identity & Same standard result \\
+42 & $d\star F=0$ & Explicitly not implied by prior kinematics & Source-free Maxwell field equation & Different logical status; project correctly does not derive it \\
+43 & Global phase action & $\cos t\,I+\sin t\,\star$ & Electromagnetic duality-type rotation / abstract circle action & Same abstract action; physical role not identified \\
+44 & Localization obstruction & Local angle produces derivative term; comparison datum must transform & Connections supplied on bundles & Same local mechanism; project exposes necessity in restricted setting \\
+45 & $\Gamma=aJ$ & Additional restriction, formally not forced & Automatic only after choosing a $U(1)$ structure group & Project is a restricted fragment; not a derived standard gauge bundle \\
+46 & Abelian curvature & $f=da$, gauge invariant, $df=0$ under restriction & Standard abelian curvature & Same formula within the restricted branch \\
+47 & Topology reconvergences & Causal route and shell-distance route recover existing topologies & Classical causal and metric topology theorems & Same topologies; independent reconstruction routes \\
+\bottomrule
+\end{longtable}
+\renewcommand{\arraystretch}{1.0}
+\normalsize
+\end{landscape}
+
+\section{Task-30 formal probe and engineering provenance}
+
+Task~30 adds exactly one mathematical source file,
+\begin{center}
+\code{RequestProject/Task30ConventionProbe.lean},
+\end{center}
+and modifies no earlier Lean source.  Its six public theorem endpoints test only the convention behind the Hodge--Clifford sign.  The supplied artifact reports
+\begin{verbatim}
+lake build
+8178 jobs
+GREEN
+\end{verbatim}
+and the probe endpoints depend only on
+\begin{verbatim}
+[propext, Classical.choice, Quot.sound]
+\end{verbatim}
+according to the included \texttt{\#print axioms} audit.  The new source contains no \code{sorry}, \code{admit}, project-specific \code{axiom}, \code{unsafe}, \code{native_decide}, \code{implemented_by}, or \code{partial} declaration.  The present editorial environment does not contain the pinned Lean/Lake toolchain, so no independent full rebuild is claimed here; source-retention and theorem-level inspection were performed directly on the supplied cumulative Task-30 artifact.
+
+\section{Paper chronology and closure}
+
+The paper sequence records consolidation points rather than a one-to-one map from every Aristotle invocation.  The main published stages are:
+\begin{center}
+\begin{tabularx}{0.96\textwidth}{>{\bfseries}l X}
+\toprule
+Paper & Role in the experiment \\
+\midrule
+v1--v3 & split-complex witness, assumption audit and exact $1+1$ group identification \\
+v4--v6 & Hermitian $3+1$ realization and removal of chosen acting-group assumptions \\
+v7--v9 & Jordan/cone reduction and final reconstruction from positive Euclidean $\R^3$; Clifford complex structure \\
+v10 & broad five-branch search from the reconstructed Lorentz node \\
+v14 & cumulative Task-11 hardening/freeze of the branch-ready baseline \\
+v16 & local-field accessibility and frontier hardening \\
+v19 & connection/curvature closure and phase-reduction obstruction \\
+v23 & intrinsic future-shell metric geometry and completeness \\
+v24 & causal-order/Alexandrov topology recovery \\
+v26 & affine/Poincar\'e smooth Lie-group closure and $\operatorname{Lie}(G_L)\simeq\gB$ \\
+v27 & Hodge-centroid theorem and commuting complex Lie ideals \\
+v28 & broad second-generation recombination search, deliberately preserved as provisional \\
+v29 & consistency hardening, contradiction audit and final dependency/status correction \\
+v30 & comparison of all major constructions with established mathematics; methodological closure \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Version~30 is the final paper of this experiment.  No Task~31 is implied.
+
+\printbibliography
+\end{document}

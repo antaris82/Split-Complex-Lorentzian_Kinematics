@@ -1,0 +1,627 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=25mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Intrinsic Branching from a Derived Lorentz Structure - Version 27},
+  pdfauthor={Jan Seeck; OpenAI ChatGPT; Aristotle (Harmonic)},
+  pdfsubject={Bivector/Lie branch: Hodge centroid and commuting complex Lie ideals},
+  pdfkeywords={Lorentz structure, bivectors, Hodge star, Lie algebra, complexification, Lie ideals, formal verification, Lean 4}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\AtBeginBibliography{\small\sloppy}
+\addbibresource{Intrinsic_Branching_from_a_Derived_Lorentz_Structure_v27.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\theoremstyle{definition}
+\newtheorem{status}{Status statement}
+\theoremstyle{plain}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Sspin}{\mathcal S}
+\newcommand{\NS}{N_{\mathcal S}}
+\newcommand{\BS}{B_{\mathcal S}}
+\newcommand{\Lam}{\Lambda^2\mathcal S}
+\newcommand{\LamC}{\Lambda^2_{\mathbb C}\mathcal S}
+\newcommand{\LamP}{\Lambda^2_{+}}
+\newcommand{\LamM}{\Lambda^2_{-}}
+\newcommand{\gB}{\mathfrak g_B}
+\newcommand{\GL}{G_L}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\urlstyle{tt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\title{\textbf{Intrinsic Branching from a Derived Lorentz Structure}\\[0.45em]
+\large Bivector/Lie branch: Hodge centroid and the intrinsic split into commuting complex Lie ideals\\[0.35em]
+\normalsize Version 27}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{30 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Version~27 returns directly to the bivector/Lie branch opened in Version~10.  It is not a continuation of the causal-order paper Version~24 or the affine/Poincar\'e paper Version~26.  The branch-local starting data are the already derived Lorentz carrier $(\Sspin,\BS)$, its exterior square $\Lam$, the intrinsic $\BS$-skew endomorphism algebra
+\[
+\gB=\{A\in\operatorname{End}_{\R}(\Sspin):\BS(Ax,y)+\BS(x,Ay)=0\},
+\]
+and the orientation-dependent Hodge operator
+\[
+\star:\Lam\to\Lam,
+\qquad
+\star^2=-I.
+\]
+Version~10 constructs the linear equivalence $\Lam\simeq\gB$ and the Hodge operator from the derived Lorentz form plus one explicitly tracked discrete orientation datum.  The Task-11 hardening of the same branch transports the commutator bracket from $\gB$ back to $\Lam$, producing a genuine real Lie algebra and a Lie equivalence
+\[
+\Lam\simeq_{\mathrm{Lie}}\gB.
+\]
+Task~11 also complexifies the Hodge operator and proves the vector-space decomposition
+\[
+\LamC=\LamP\oplus\LamM,
+\qquad
+\star_{\C}|_{\LamP}=+i,
+\quad
+\star_{\C}|_{\LamM}=-i.
+\]
+What remained open was whether this Hodge splitting is respected by the independently constructed Lie bracket.
+
+Task~27 answers that question intrinsically.  The central real result is stronger than sector closure: the Hodge operator lies in the centroid of the bivector Lie algebra, with positive sign in both slots,
+\[
+\boxed{
+\star[x,y]=[\star x,y]=[x,\star y].
+}
+\]
+The proof does not pass through $\mathfrak{so}(1,3)$, $SL(2,\C)$, Pauli matrices, Clifford comparison, the affine Lie group of Tasks~25--26, or any standard self-dual decomposition.  Instead it computes the existing bracket and Hodge operator in the six intrinsic bivector coordinates of Version~10 and verifies the identities componentwise.
+
+After scalar extension, Mathlib's generic base-change Lie bracket on $\LamC=\C\otimes_{\R}\Lam$ is used rather than defining a complex bracket by hand.  The centroid identities extend to $\star_{\C}$ and imply
+\[
+[\LamP,\LamP]\subseteq\LamP,
+\qquad
+[\LamM,\LamM]\subseteq\LamM,
+\qquad
+\boxed{[\LamP,\LamM]=0}.
+\]
+In fact, one argument in either sector already forces the bracket back into that same sector, so both $\LamP$ and $\LamM$ are packaged as complex Lie ideals of the full complexified bivector Lie algebra.  Consequently
+\[
+\boxed{
+\LamC=\LamP\oplus\LamM
+}
+\]
+is not merely a decomposition into Hodge eigenspaces but a decomposition into two commuting complex Lie ideals.  Reversing the discrete orientation sends $\star\mapsto-\star$ and exchanges the two labels; the unordered pair of commuting ideals is unchanged.
+
+The supplied Task-27 artifact reports a green full repository build, no proof escapes in the new modules, and only \code{propext}, \code{Classical.choice}, and \code{Quot.sound} in the axiom reports of the principal endpoints.  Its declaration-level dependency audit contains only the intrinsic Task-9/10/11 bivector and Hodge modules plus the two Task-27 modules; Tasks~15--26 and all standard comparison modules are absent from the proof closure.  Direct archive comparison confirms that the 139 pre-Task-27 Lean files are byte-identical and exactly two new Lean modules are added.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz structure; bivectors; Hodge operator; Lie algebra; centroid; complexification; Lie ideals; formal verification; Lean 4.
+
+\section{Scope: return to the Version-10 bivector/Hodge fork}
+
+Version~10 turned the derived Lorentz structure into a branching node rather than continuing along a single predetermined target \cite{SeeckV10_2026,AristotleTask10_2026}.  Version~27 follows only the branch
+\begin{equation}
+(\Sspin,\BS)
+\longrightarrow
+\Lam
+\longrightarrow
+\gB
+\end{equation}
+together with the orientation-dependent Hodge construction
+\begin{equation}
+(\Lam,\BS,\text{orientation})
+\longrightarrow
+\star,
+\qquad
+\star^2=-I.
+\end{equation}
+Task~11 then hardens these same objects into the precise starting interface consumed by Task~27 \cite{AristotleTask11_2026}:
+\begin{equation}
+\begin{array}{rcl}
+\Lam&\longrightarrow&\text{genuine real Lie algebra},\\[0.3em]
+\Lam&\xrightarrow{\ \star\ }&\Lam,\quad \star^2=-I,\\[0.3em]
+\Lam&\longrightarrow&\LamC=\C\otimes_{\R}\Lam,\\[0.3em]
+\LamC&=&\LamP\oplus\LamM.
+\end{array}
+\label{eq:branchroot}
+\end{equation}
+
+\begin{boundary}[Branch-local consolidation]
+Version~24 belongs to the causal-order branch.  Version~26 belongs to the affine/Poincar\'e branch.  Neither is a mathematical predecessor of Version~27.  Likewise, the field-theory developments of Tasks~15--19 and the shell developments of Tasks~20--23 are present only as repository history.  Task numbers are engineering chronology; theorem and import dependencies determine the mathematical DAG.
+\end{boundary}
+
+The central question of this paper is therefore deliberately narrow:
+\begin{quote}
+Does the intrinsic Lie bracket already constructed on $\Lam$ respect the independently constructed Hodge complex structure strongly enough that the $\pm i$ eigenspaces become commuting complex Lie sectors?
+\end{quote}
+No standard answer is imported in advance.
+
+\section{Inherited Lorentz and bivector data}
+
+\subsection{The real carrier and Lorentz form}
+
+The frozen carrier is
+\begin{equation}
+\Sspin=\R\oplus\R^3
+\end{equation}
+with quadratic norm and polarization
+\begin{align}
+\NS(a,u)&=a^2-\langle u,u\rangle,\\
+\BS((a,u),(b,v))&=ab-\langle u,v\rangle.
+\end{align}
+The present branch uses $\BS$ as the invariant bilinear datum.  Standard Minkowski coordinates or a matrix $J=\operatorname{diag}(1,-1,-1,-1)$ are not used to define the objects below.
+
+\subsection{Bivectors and skew endomorphisms}
+
+For $u,v\in\Sspin$, Version~10 defines the skew endomorphism
+\begin{equation}
+K_{u,v}(x)=\BS(v,x)u-\BS(u,x)v.
+\label{eq:K}
+\end{equation}
+It satisfies
+\begin{equation}
+\BS(K_{u,v}x,y)+\BS(x,K_{u,v}y)=0.
+\end{equation}
+The full intrinsic skew algebra is
+\begin{equation}
+\gB=
+\left\{
+A\in\operatorname{End}_{\R}(\Sspin):
+\BS(Ax,y)+\BS(x,Ay)=0\ \forall x,y
+\right\}.
+\label{eq:gB}
+\end{equation}
+Version~10 proves commutator closure in $\gB$ and constructs an explicit six-parameter bijection
+\begin{equation}
+\Phi:\Lam\xrightarrow{\sim}\gB.
+\label{eq:Phi}
+\end{equation}
+This equivalence is direct; the dimension-six statement is a consequence rather than a substitute for injectivity or surjectivity.
+
+\section{Task 11: the precise pre-Task-27 interface}
+
+Task~27 does not work with a merely suggestive bivector algebra.  Task~11 upgrades the Version-10 construction to a genuine Lie algebra on $\Lam$ itself.  The bracket $[\cdot,\cdot]_\Lambda$ is transported so that
+\begin{equation}
+\Phi_0([\alpha,\beta]_\Lambda)
+=
+[\Phi_0(\alpha),\Phi_0(\beta)]_{\mathrm{comm}},
+\label{eq:transport}
+\end{equation}
+where the right-hand side is the ordinary endomorphism commutator.  The source also proves the direct intrinsic wedge formula
+\begin{align}
+[u\wedge v,x\wedge y]_\Lambda
+={}&\BS(v,x)\,u\wedge y
+-\BS(v,y)\,u\wedge x\nonumber\\
+&-\BS(u,x)\,v\wedge y
++\BS(u,y)\,v\wedge x.
+\label{eq:wedgebracket}
+\end{align}
+The main package is
+\begin{equation}
+\boxed{
+\Lam\simeq_{\mathrm{Lie}}\gB.
+}
+\label{eq:bivlie}
+\end{equation}
+Lean: \code{Task11.bivectorLieEquiv}.
+
+\begin{boundary}[Task 26 is not needed]
+Task~26 later proves that $\gB$ is also the Lie algebra of the intrinsically constructed Lorentz Lie group.  That is a separate cross-branch consistency theorem.  Task~27 does not use it.  The present proof tests only the older intrinsic pair consisting of the bivector Lie bracket and the Hodge operator.
+\end{boundary}
+
+\section{The Hodge complex structure}
+
+\subsection{One tracked discrete datum}
+
+The Hodge branch consumes one additional discrete datum: the sign of an orientation, represented in the formal development by the volume form \code{Task10.volS}.  Once this datum is fixed, the Hodge operator
+\begin{equation}
+\star:\Lam\to\Lam
+\end{equation}
+is determined by the intrinsic Hodge identity.  The source proves uniqueness, so no further continuous structure is hidden in the construction.
+
+With the conventions frozen by Task~10,
+\begin{equation}
+\boxed{\star^2=-I.}
+\label{eq:star2}
+\end{equation}
+Lean: \code{Task10.hodgeStar_star}.
+
+In the six coordinates $c=(c_0,\ldots,c_5)$ used by the Version-10 map \code{zmap}, the Hodge action is
+\begin{equation}
+H(c)=(-c_5,c_4,-c_3,c_2,-c_1,c_0).
+\label{eq:hodgecoord}
+\end{equation}
+The formal theorem \code{Task10.hodgeStar_zmap} states
+\begin{equation}
+\star(\operatorname{zmap}(c))=\operatorname{zmap}(H(c)).
+\end{equation}
+
+\subsection{Complexification and the pre-existing vector-space split}
+
+Task~11 extends the real operator to
+\begin{equation}
+\star_{\C}:\LamC\to_{\C}\LamC,
+\qquad
+\LamC:=\C\otimes_{\R}\Lam,
+\end{equation}
+with
+\begin{equation}
+\star_{\C}^2=-I.
+\end{equation}
+Define
+\begin{align}
+\LamP&=\ker(\star_{\C}-iI),\\
+\LamM&=\ker(\star_{\C}+iI).
+\end{align}
+Then Task~11 proves
+\begin{equation}
+\boxed{
+\LamC=\LamP\oplus\LamM,
+}
+\label{eq:vectorsplit}
+\end{equation}
+and separately $\dim_{\C}\LamP=\dim_{\C}\LamM=3$.
+
+At this stage \eqref{eq:vectorsplit} is a statement about the complexified vector space and the Hodge operator.  It does \emph{not} yet imply anything about the Lie bracket.  This is the unresolved edge addressed by Task~27.
+
+\section{Task 27: the Hodge operator lies in the Lie centroid}
+
+\subsection{Why the centroid identity is the right first obligation}
+
+A direct proof of same-sector closure would establish only a consequence.  Task~27 first tests the stronger real compatibility
+\begin{equation}
+\star[\alpha,\beta]
+\stackrel{?}{=}
+[\star\alpha,\beta]
+\stackrel{?}{=}
+[\alpha,\star\beta].
+\label{eq:centroidquestion}
+\end{equation}
+If true, $\star$ belongs to the centroid of the real Lie algebra: it may be moved through the bracket in either slot.
+
+The result is
+\begin{theorem}[Real Hodge--Lie centroid property]
+For all $\alpha,\beta\in\Lam$,
+\begin{equation}
+\boxed{
+\star[\alpha,\beta]
+=
+[\star\alpha,\beta]
+=
+[\alpha,\star\beta].
+}
+\label{eq:centroid}
+\end{equation}
+\end{theorem}
+Lean endpoints: \code{Task27.hodgeStar_lie_left} and \code{Task27.hodgeStar_lie_right}.  The sign is positive in both identities.  Neither the bracket nor the Hodge operator is renormalized to obtain this result \cite{AristotleTask27_2026}.
+
+\subsection{The six-coordinate computation}
+
+The proof is deliberately independent of every standard Lorentz matrix model.  Let $c,d:\operatorname{Fin}6\to\R$ denote the intrinsic six-coordinate vectors.  Task~27 derives an explicit bilinear map
+\begin{equation}
+\operatorname{brCoord}(c,d)=(b_0,\ldots,b_5)
+\end{equation}
+with
+\begin{align}
+b_0&=c_1d_3+c_2d_4-c_4d_2-c_3d_1,\\
+b_1&=c_2d_5-c_0d_3+c_3d_0-c_5d_2,\\
+b_2&=-c_0d_4-c_1d_5+c_5d_1+c_4d_0,\\
+b_3&=c_4d_5-c_5d_4-c_0d_1+c_1d_0,\\
+b_4&=c_5d_3-c_3d_5+c_2d_0-c_0d_2,\\
+b_5&=c_3d_4-c_4d_3-c_1d_2+c_2d_1.
+\end{align}
+The theorem \code{Task27.bracketL_zmap} proves
+\begin{equation}
+[\operatorname{zmap}(c),\operatorname{zmap}(d)]
+=
+\operatorname{zmap}(\operatorname{brCoord}(c,d)).
+\label{eq:brcoord}
+\end{equation}
+Combining \eqref{eq:hodgecoord} and \eqref{eq:brcoord}, the two finite coordinate identities are
+\begin{align}
+H(\operatorname{brCoord}(c,d))
+&=\operatorname{brCoord}(H(c),d),\\
+H(\operatorname{brCoord}(c,d))
+&=\operatorname{brCoord}(c,H(d)).
+\end{align}
+Each of the six components closes by polynomial ring normalization.  Surjectivity of \code{zmap} then lifts these coordinate identities to the coordinate-free theorem \eqref{eq:centroid}.
+
+\begin{remark}
+A first attempted proof through direct expansion of \eqref{eq:wedgebracket} was abandoned because reversed wedge orders, such as $e_2\wedge e_1$, were syntactically distinct atoms for the chosen algebraic tactic and the frozen source exposed no ready antisymmetry lemma in the needed form.  The six-coordinate proof is not a weakening: it reads the already intrinsic bracket through the already intrinsic bijective coordinate presentation.
+\end{remark}
+
+\section{Complex scalar extension of the Lie bracket}
+
+The complexified carrier $\LamC$ is equipped with Mathlib's generic extension-of-scalars Lie algebra structure \cite{Mathlib2026}.  No project-specific complex bracket is introduced.  On pure tensors the formal theorem is
+\begin{equation}
+[s\otimes x,t\otimes y]
+=
+(st)\otimes[x,y],
+\label{eq:tensorbracket}
+\end{equation}
+for $s,t\in\C$ and $x,y\in\Lam$.
+
+By tensor-product induction, the real centroid property extends to
+\begin{equation}
+\boxed{
+\star_{\C}[x,y]
+=
+[\star_{\C}x,y]
+=
+[x,\star_{\C}y]
+}
+\label{eq:complexcentroid}
+\end{equation}
+for all $x,y\in\LamC$.  Lean: \code{Task27.hodgeC_lie_left} and \code{Task27.hodgeC_lie_right}.
+
+This is the decisive structural bridge: the same operator whose square creates the $\pm i$ eigenspace decomposition also commutes with the complexified Lie bracket in either argument.
+
+\section{The two Hodge eigenspaces are Lie sectors}
+
+\subsection{Same-sector closure}
+
+Let $x\in\LamP$.  By definition
+\begin{equation}
+\star_{\C}x=ix.
+\end{equation}
+For arbitrary $y\in\LamC$, \eqref{eq:complexcentroid} gives
+\begin{equation}
+\star_{\C}[x,y]
+=[\star_{\C}x,y]
+=[ix,y]
+=i[x,y].
+\end{equation}
+Hence
+\begin{equation}
+[x,y]\in\LamP.
+\label{eq:plusideal}
+\end{equation}
+Similarly, if $x\in\LamM$ then
+\begin{equation}
+[x,y]\in\LamM.
+\label{eq:minusideal}
+\end{equation}
+These statements are stronger than the originally requested same-sector closures.  In particular,
+\begin{equation}
+[\LamP,\LamP]\subseteq\LamP,
+\qquad
+[\LamM,\LamM]\subseteq\LamM.
+\end{equation}
+Task~27 packages the sectors both as complex Lie subalgebras and as complex Lie ideals: \code{Task27.LamPlusLie}, \code{Task27.LamMinusLie}, \code{Task27.LamPlusIdeal}, and \code{Task27.LamMinusIdeal}.  Their underlying submodules are definitionally the already frozen Task-11 eigenspaces.
+
+\subsection{The cross bracket vanishes}
+
+The sharpest consequence uses both slots of the centroid identity.  Let
+\begin{equation}
+x\in\LamP,
+\qquad
+y\in\LamM.
+\end{equation}
+The left identity gives
+\begin{equation}
+\star_{\C}[x,y]
+=[ix,y]
+=i[x,y],
+\end{equation}
+whereas the right identity gives
+\begin{equation}
+\star_{\C}[x,y]
+=[x,-iy]
+=-i[x,y].
+\end{equation}
+Therefore
+\begin{equation}
+2i[x,y]=0.
+\end{equation}
+Since $2i\neq0$ in $\C$,
+\begin{equation}
+\boxed{[x,y]=0.}
+\label{eq:crosszero}
+\end{equation}
+Lean: \code{Task27.lamPlus_lamMinus_lie_eq_zero}.  The reverse order follows from skew symmetry.
+
+\section{Structural closure of the branch}
+
+Combining the old vector-space split \eqref{eq:vectorsplit} with the Task-27 ideal and cross-bracket results yields
+\begin{equation}
+\boxed{
+\LamC=\LamP\oplus\LamM,
+\qquad
+[\LamP,\LamM]=0,
+}
+\label{eq:liesplit}
+\end{equation}
+where both summands are complex Lie ideals.
+
+Equivalently, the complexified intrinsic bivector Lie algebra decomposes internally into two commuting Lie sectors.  This conclusion uses only structures that were already present in the branch:
+\begin{equation}
+\begin{array}{c}
+(\Sspin,\BS)\\
+\Downarrow\\
+\Lam\simeq_{\mathrm{Lie}}\gB\\
+\Downarrow\qquad\searrow\\
+\text{Lie bracket}\qquad \star^2=-I\\
+\Downarrow\\
+\LamC=\LamP\oplus\LamM\\
+\Downarrow\\
+\star_{\C}\text{ in Lie centroid}\\
+\Downarrow\\
+\boxed{\LamP,\LamM\text{ commuting complex Lie ideals}.}
+\end{array}
+\label{eq:closurechain}
+\end{equation}
+
+\begin{status}[Task-27 closure]
+The final formal status is
+\begin{center}
+\code{TASK 27 - BIVECTOR/LIE BRANCH: CLOSED}\\
+\code{HODGE_SECTOR_LIE_SPLIT: PROVED_INTRINSIC}.
+\end{center}
+The principal packaged theorem is \code{Task27.task27_hodge_sector_lie_split}; the stronger real centroid statement is packaged as \code{Task27.task27_hodge_lie_centroid}.
+\end{status}
+
+\section{Orientation boundary}
+
+The orientation datum is not erased by the Lie split.  Reversing the volume form negates the Hodge operator,
+\begin{equation}
+\star\longmapsto-\star.
+\end{equation}
+Hence after complexification the eigenspace labels are exchanged:
+\begin{equation}
+\LamP\longleftrightarrow\LamM.
+\label{eq:swap}
+\end{equation}
+Task~27 proves this explicitly in \code{Task27.orientation_reversal_swaps_sectors}.
+
+The invariant statement is therefore not that one labelled sector is absolutely preferred.  Rather, the orientation-independent content is the \emph{unordered pair} of complementary commuting complex Lie ideals.  Choosing the opposite orientation swaps their names and leaves the decomposition structure intact.
+
+\section{Theorem-level ledger}
+
+The branch closure can be stated without reference to later standard identifications.  The principal formal endpoints are:
+
+\begin{longtable}{p{0.34\textwidth}p{0.38\textwidth}p{0.20\textwidth}}
+\toprule
+\textbf{Result} & \textbf{Principal Lean declaration} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Result} & \textbf{Principal Lean declaration} & \textbf{Status}\\
+\midrule
+\endhead
+Bivector Lie algebra and equivalence with $\gB$ & \code{Task11.bivectorLieEquiv} & PROVED\_\allowbreak INTRINSIC\\
+Hodge square $\star^2=-I$ & \code{Task10.hodgeStar_star} & DERIVED\\
+Complex Hodge split $\LamC=\LamP\oplus\LamM$ & \code{Task11.hodge_complex_split} & PROVED\_\allowbreak INTRINSIC\\
+Real centroid, left slot & \code{Task27.hodgeStar_lie_left} & PROVED\_\allowbreak INTRINSIC\\
+Real centroid, right slot & \code{Task27.hodgeStar_lie_right} & PROVED\_\allowbreak INTRINSIC\\
+Complex centroid identities & \code{Task27.hodgeC_lie_left/right} & PROVED\_\allowbreak INTRINSIC\\
+$+i$ and $-i$ sectors are Lie ideals & \code{Task27.LamPlusIdeal}, \code{Task27.LamMinusIdeal} & PROVED\_\allowbreak INTRINSIC\\
+Cross bracket vanishes & \code{Task27.lamPlus_lamMinus_lie_eq_zero} & PROVED\_\allowbreak INTRINSIC\\
+Orientation reversal exchanges sectors & \code{Task27.orientation_reversal_swaps_sectors} & DISCRETE\_\allowbreak CHOICE\\
+Packaged Task-27 closure & \code{Task27.task27_hodge_sector_lie_split} & PROVED\_\allowbreak INTRINSIC\\
+\bottomrule
+\end{longtable}
+
+The table deliberately separates the discrete orientation label from the intrinsic unordered decomposition.  No row upgrades either sector to a standard $\mathfrak{sl}_2(\C)$ object.
+
+\section{Dependency and proof-boundary audit}
+
+The supplied Task-27 final module computes the transitive declaration-level project dependency closure of the two packaged endpoints.  The project modules occurring are exactly
+\begin{center}
+\begin{tabular}{l}
+\code{Task9SpinFactor}\\
+\code{Task10Base}\\
+\code{Task10Bivector}\\
+\code{Task10Lie}\\
+\code{Task10Hodge}\\
+\code{Task11BivectorLie}\\
+\code{Task11HodgeSplit}\\
+\code{Task27HodgeLieSectors}\\
+\code{Task27Final}.
+\end{tabular}
+\end{center}
+In particular the principal proof closure contains none of the following:
+\begin{itemize}[nosep]
+\item \code{Task10Compare} or \code{Task10LieCompare};
+\item \code{Task11Compare}, \code{Task11SL2}, \code{Task11CliffordIso}, or \code{Task11CliffordHodgeBridge};
+\item any Task~15--26 module;
+\item the affine/Poincar\'e smooth closure of Tasks~25--26;
+\item the causal-topology result of Task~24;
+\item a standard $\mathfrak{so}(1,3)$ or $\mathfrak{sl}_2(\C)$ decomposition.
+\end{itemize}
+
+A file-level historical nuance remains: \code{Task11HodgeSplit} imports a Task-9 Clifford module because it also records that the complex scalars may be interpreted through the already reconstructed pseudoscalar square root of $-1$.  The declaration-level closure of the Task-27 endpoints does not consume that comparison structure.  The stronger constant-level audit, rather than mere file adjacency, is therefore the relevant boundary statement.
+
+\section{Engineering provenance}
+
+Task~27 adds exactly two Lean modules: \code{RequestProject/Task27HodgeLieSectors.lean} and \code{RequestProject/Task27Final.lean}.
+Direct byte-level comparison of the supplied Task-26 and Task-27 archives gives
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+pre-Task-27 Lean files & 139\\
+Task-27 Lean files & 141\\
+modified older Lean files & 0\\
+deleted older Lean files & 0\\
+new Lean files & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+The new files are exactly the two modules listed above.
+
+The Task-27 report records two abandoned or initially failing proof routes.  The first direct wedge expansion was replaced by the intrinsic six-coordinate calculation after reversed wedge order blocked the algebraic tactic.  The first complexified proof attempt encountered a syntactic mismatch between generic Lie bilinearity lemmas and the elaborated base-change bracket instance; local restatements of the same Mathlib lemmas resolved this without changing the mathematical object.
+
+The supplied artifact reports:
+\begin{itemize}[nosep]
+\item full repository \texttt{lake build}: green;
+\item no \code{sorry}, \code{admit}, project \code{axiom}, \code{unsafe}, \code{native_decide}, or \code{implemented_by} in the new modules;
+\item every principal Task-27 axiom report: \code{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+The supplied Task-27 report has SHA-256
+\begin{center}
+\small\ttfamily
+329e381fd7d1d7154cd9ed2d6e47009d9e9d9ab1e10200c456738607d5116d46.
+\end{center}
+The editor-level archive comparison reported above was performed directly on the supplied Task-26 and Task-27 artifacts.  No independent local Lean rebuild is claimed in this paper.
+
+\section{What Version 27 does not establish}
+
+The decomposition \eqref{eq:liesplit} is intentionally not identified with a standard target.  Version~27 does \emph{not} prove
+\begin{equation}
+\LamP\simeq\mathfrak{sl}_2(\C),
+\qquad
+\LamM\simeq\mathfrak{sl}_2(\C),
+\end{equation}
+or
+\begin{equation}
+\mathfrak{so}(1,3)_{\C}
+\simeq
+\mathfrak{sl}_2(\C)\oplus\mathfrak{sl}_2(\C).
+\end{equation}
+It also does not derive a particle interpretation, chirality, helicity, Maxwell self-duality, a gauge field, a connection, quantization, or representation theory.
+
+The words ``$+i$ sector'' and ``$-i$ sector'' in this paper mean exactly the two eigenspaces of the already derived operator $\star_{\C}$.  Any standard name attached later to these sectors is a downstream identification, not part of the present construction.
+
+\section{Conclusion}
+
+Version~27 closes the structural question left open at the Version-10 bivector/Hodge branching point.  Two independent structures had been obtained from the same derived Lorentz carrier:
+\begin{enumerate}[nosep]
+\item the intrinsic real Lie algebra on bivectors, Lie-equivalent to the $\BS$-skew endomorphism algebra $\gB$;
+\item the orientation-dependent Hodge operator with $\star^2=-I$, whose complexification splits the bivector space into $\pm i$ eigenspaces.
+\end{enumerate}
+Task~27 proves that these structures are not merely compatible at the level of dimensions or representation labels.  The Hodge operator lies in the centroid of the actual intrinsic bracket.  As a consequence the already existing Hodge eigenspaces are complex Lie ideals, and their cross bracket vanishes identically:
+\begin{equation}
+\boxed{
+\LamC=\LamP\oplus\LamM,
+\qquad
+[\LamP,\LamM]=0.
+}
+\end{equation}
+
+This is an intrinsic closure statement rather than a standard-identification statement.  The familiar possibility of recognizing the two three-dimensional complex ideals as standard simple factors is deliberately left downstream.  What is established here is the prior fact needed before any such comparison is methodologically legitimate: the two commuting Lie sectors already exist inside the branch itself.
+
+\printbibliography
+
+\end{document}

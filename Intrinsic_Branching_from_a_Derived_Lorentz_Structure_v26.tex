@@ -1,0 +1,707 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{margin=25mm}
+\setlength{\emergencystretch}{3em}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Intrinsic Branching from a Derived Lorentz Structure - Version 26},
+  pdfauthor={Jan Seeck; OpenAI ChatGPT; Aristotle (Harmonic)},
+  pdfsubject={Intrinsic smooth affine group closure and Lie-algebra recovery},
+  pdfkeywords={Lorentz structure, Poincare group, Lie group, Cayley transform, Lie algebra, formal verification, Lean 4}
+}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=nyt,maxbibnames=20]{biblatex}
+\AtBeginBibliography{\small\sloppy}
+\addbibresource{Intrinsic_Branching_from_a_Derived_Lorentz_Structure_v26.bib}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newtheorem{boundary}{Proof boundary}
+\newtheorem{status}{Status statement}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sspin}{\mathcal S}
+\newcommand{\Cone}{\mathcal C_{\mathcal S}}
+\newcommand{\NS}{N_{\mathcal S}}
+\newcommand{\BS}{B_{\mathcal S}}
+\newcommand{\GL}{G_L}
+\newcommand{\GP}{G_P}
+\newcommand{\gB}{\mathfrak g_B}
+\newcommand{\gAlg}{\mathfrak g_{\mathrm{alg}}}
+\newcommand{\EndS}{\operatorname{End}_{c,\R}(\Sspin)}
+\newcommand{\Lie}{\operatorname{Lie}}
+\newcommand{\SOplus}{SO^{+}(1,3)}
+\newcommand{\Poincare}{\operatorname{ISO}^{+}(1,3)}
+\urlstyle{tt}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\newcommand{\mcode}[1]{\text{\ttfamily\detokenize{#1}}}
+
+\title{\textbf{Intrinsic Branching from a Derived Lorentz Structure}\\[0.45em]
+\large Affine/Poincar\'e branch: intrinsic Lie-group closure and recovery of the Lorentz Lie algebra\\[0.35em]
+\normalsize Version 26}
+
+\author{%
+\textbf{Editor:} Jan Seeck\\
+\textbf{AI Assistant:} OpenAI ChatGPT (GPT-5.6 Sol)\\
+\textbf{Lean Agent:} Aristotle (Harmonic)}
+\date{30 August 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Version~26 returns directly to the affine/Poincar\'e branch opened in Version~10 and does not continue the causal-order development of Version~24.  The Version-10 branch already contained the intrinsic proper Lorentz group $\GL$, the translation group $T=(\Sspin,+)$, the algebraic semidirect product
+\[
+\GP=T\rtimes\GL,
+\qquad
+(a,L)\cdot x=a+Lx,
+\]
+faithfulness of the affine action, and covariance under change of origin.  Independently, the same Version-10 branching development constructed the $\BS$-skew endomorphism Lie algebra
+\[
+\gB=\{A\in\operatorname{End}_{\R}(\Sspin):
+\BS(Ax,y)+\BS(x,Ay)=0\},
+\]
+with the ordinary endomorphism commutator.  These two Version-10 outputs are the only project-specific mathematical branches consumed here.
+
+Task~25 asks whether the algebraic affine group closes intrinsically to a smooth Lie group without importing the standard Poincar\'e Lie group.  Because the available mathlib version supplies neither a closed-subgroup theorem suitable for this purpose nor a level-set submanifold constructor, the proof builds an explicit atlas.  The intrinsic Lorentz group is realized inside the units of the Banach algebra of continuous real-linear endomorphisms of $\Sspin$.  From the already derived Lorentz form $\BS$ an intrinsic adjoint $A\mapsto A^\dagger$ is constructed, and the skew model space is
+\[
+\gAlg=\{A\in\EndS:A^\dagger=-A\}.
+\]
+For $\|A\|<1$, the Cayley transform
+\[
+\operatorname{cay}(A)=(1-A)^{-1}(1+A)
+\]
+is proved to satisfy exactly the three frozen defining conditions of $\GL$: preservation of $\NS$, preservation of the selected future cone, and determinant one.  The inverse Cayley transform gives a chart at the identity, left translation produces the atlas, and the rational transition maps are proved smooth.  This yields a genuine Lean \code{LieGroup} instance for the intrinsic $\GL$.  The product carrier $\Sspin\times\GL$ is then equipped with the frozen semidirect multiplication, yielding an intrinsic Lie-group realization of $\GP$ and a jointly smooth faithful affine action.  Each fixed affine transformation is packaged as a diffeomorphism.  A separate downstream compatibility module proves that this smooth packaging is algebraically identical to the frozen Version-10 affine group; the old standard identification with $\R^{1,3}\rtimes SO^+(1,3)$ is not used and is not upgraded.
+
+Task~26 then tests an internal consistency question left open by the branching construction: is the genuine Mathlib group Lie algebra $\Lie(\GL)$ the same Lie algebra as the independently constructed $\gB$?  First, the Task-25 skew model space and the Task-10 skew algebra are shown linearly equivalent.  The central calculation does not impose a bracket by definition: it pulls back the genuine Mathlib group-Lie bracket, defined through left-invariant vector fields, into the Task-25 Cayley coordinates.  In those raw coordinates the exact result is
+\[
+[v,w]_{\Lie(\GL)}=2(vw-wv).
+\]
+The coefficient $+2$ is derived from the actual Cayley atlas.  Equivalently, the ambient derivative of the Cayley transform at zero is $D_0\operatorname{cay}=2\,\mathrm{id}$.  After applying precisely this tangent normalization, Task~26 proves the genuine Lie-algebra equivalence
+\[
+\boxed{
+\Lie(\GL)\simeq_{\mathrm{Lie}}\gB.
+}
+\]
+Thus two independent Version-10 derivation paths converge: the direct $\BS$-skew endomorphism construction and the infinitesimal algebra of the later intrinsically completed Lorentz Lie group.
+
+The full supplied Task-26 repository build is reported green with 8165 jobs and zero errors.  The principal Task-25 and Task-26 endpoints report only \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.  Byte-level comparison of the supplied successive archives finds 130 pre-Task-25 Lean files unchanged when the seven Task-25 modules are added, and all 137 then-existing Lean files unchanged when the two Task-26 modules are added.  No standard Lorentz matrix group, standard Poincar\'e Lie group, $SL(2,\mathbb C)$, Pauli realization, Clifford comparison, Hodge structure, shell geometry, or Version-24 causal-topology result occurs in the intrinsic proof closure of the principal Task-26 endpoint.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorentz structure; Poincar\'e group; affine group; Lie group; Cayley transform; Lorentz Lie algebra; semidirect product; formal verification; Lean 4.
+
+\section{Scope and branch provenance}
+
+Version~10 changed the role of the derived Lorentz structure from an endpoint into a branching node \cite{SeeckV10_2026,AristotleTask10_2026}.  The present paper follows only one of those branches and one independently constructed algebra needed for its infinitesimal consistency check.  In particular, Version~26 is not a cumulative continuation of Version~24.  Version~24 belongs to the separate causal-order branch; none of its topology results are consumed by Tasks~25 or 26.
+
+For this paper the relevant Version-10 graph is
+\begin{equation}
+\begin{array}{ccccc}
+(\Sspin,\NS,\BS,\Cone) &\longrightarrow& \GL
+&\longrightarrow& (\Sspin,+)\rtimes\GL,\\[0.4em]
+(\Sspin,\BS) &\longrightarrow& \gB.&&
+\end{array}
+\label{eq:v10fork}
+\end{equation}
+Task~25 continues the upper line by adding smooth structure.  Task~26 then proves that the Lie algebra obtained by differentiating the resulting group is Lie-isomorphic to the independently constructed lower-line object.
+
+\begin{boundary}[Branch-local consolidation]
+The repository contains formal developments of other branches between Tasks~10 and 24.  Their presence in the source tree is engineering history, not a logical dependency of Version~26.  A later task number is not automatically a mathematical premise.  The proof closures and imports, rather than chronological task numbering, determine the dependency graph.
+\end{boundary}
+
+Throughout the paper the following status language is used.
+
+\begin{longtable}{p{0.31\textwidth}p{0.61\textwidth}}
+\toprule
+\textbf{Status} & \textbf{Meaning}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Status} & \textbf{Meaning}\\
+\midrule
+\endhead
+\code{PRIMITIVE} / \code{INHERITED_PRIMITIVE} & Data inherited at the selected branch baseline.\\
+\code{DERIVED} & Follows formally from inherited structures or earlier proved constructions.\\
+\code{CANONICAL_CONSTRUCTION} / \code{CANONICAL_INSTANCE} & Constructed functorially or instantiated canonically from already available data; not an independent primitive.\\
+\code{PROVED_INTRINSIC} & The audited proof closure avoids the project comparison structures excluded for the task.\\
+\code{STANDARD_IDENTIFICATION} & An already constructed intrinsic object is identified afterwards with a standard target object.\\
+\code{COMPARISON_ASSISTED} & The current proof of an intrinsic-looking statement traverses a comparison layer.\\
+\code{NOT_YET_FORMALIZED} / \code{OPEN} & No theorem is currently present; this does not establish a need for new input.\\
+\code{NEW_INPUT_REQUIRED} & Reserved for an actual obstruction or nonuniqueness theorem showing that inherited data do not determine the requested choice.\\
+\bottomrule
+\end{longtable}
+
+\begin{boundary}[No retrospective strengthening]
+A standard identification already present in Version~10 does not become intrinsic merely because later smooth or infinitesimal structure is constructed intrinsically.  Conversely, a downstream statement is not classified as new input merely because it has not yet been formalized.
+\end{boundary}
+
+\section{The Version-10 affine and infinitesimal baseline}
+
+\subsection{The derived Lorentz carrier}
+
+The carrier is the real spin factor
+\begin{equation}
+\Sspin=\R\oplus \R^3,
+\end{equation}
+with inherited quadratic norm and polarization
+\begin{align}
+\NS(a,u)&=a^2-\langle u,u\rangle,\\
+\BS((a,u),(b,v))&=ab-\langle u,v\rangle.
+\end{align}
+The selected future cone is denoted $\Cone$.  The intrinsic proper Lorentz group is
+\begin{equation}
+\GL=
+\left\{
+F\in\operatorname{GL}_{\R}(\Sspin):
+\NS(Fx)=\NS(x),\ F^{-1}(\Cone)=\Cone,\ \det_{\R}F=1
+\right\}.
+\label{eq:GLdef}
+\end{equation}
+The familiar identification $\GL\simeq SO^+(1,3)$ exists downstream in the earlier comparison layer, but is not used in Tasks~25 or 26.
+
+\subsection{The algebraic affine group}
+
+The additive group of $\Sspin$ is already available, hence
+\begin{equation}
+T=(\Sspin,+).
+\end{equation}
+Every $L\in\GL$ is real-linear, giving the Version-10 action \code{glorAct} on translations and the semidirect product
+\begin{equation}
+\boxed{\GP=T\rtimes\GL.}
+\label{eq:GPalg}
+\end{equation}
+The affine action is
+\begin{equation}
+\operatorname{pact}((a,L),x)=a+Lx.
+\label{eq:pact}
+\end{equation}
+Version~10 proves the group action law, faithfulness, and covariance under change of origin.  In particular, conjugating by a translation by $a$ acts as
+\begin{equation}
+x\longmapsto a+g(x-a),
+\label{eq:origin}
+\end{equation}
+so the use of the vector-space zero as a coordinate point does not turn it into a distinguished affine event.
+
+Only after this algebraic object exists does Version~10 compare it with the standard proper orthochronous Poincar\'e group.  That comparison remains \code{STANDARD_IDENTIFICATION} throughout Version~26.
+
+\subsection{The independently constructed skew Lie algebra}
+
+A second Version-10 branch begins directly from $(\Sspin,\BS)$.  Define
+\begin{equation}
+\gB=
+\left\{
+A\in\operatorname{End}_{\R}(\Sspin):
+\BS(Ax,y)+\BS(x,Ay)=0\ \text{for all }x,y
+\right\}.
+\label{eq:gB}
+\end{equation}
+The source proves closure under the commutator
+\begin{equation}
+[A,B]_{\mathrm{comm}}=AB-BA
+\end{equation}
+and packages \eqref{eq:gB} as the Lean Lie subalgebra \code{Task10.gBLie}.  Although Version~10 also studies the exterior-square route to this algebra, Task~26 does not use the bivector equivalence.  It compares directly with \code{gBLie}.
+
+\begin{status}[Version-10 branch frontier used here]
+Before Task~25, $\GP$ is an intrinsic algebraic group with a faithful affine action, and $\gB$ is an intrinsic Lie algebra.  What is not yet proved at this branch frontier is that $\GL$ and $\GP$ carry intrinsic smooth Lie-group structures, nor that $\gB$ is the genuine tangent Lie algebra of $\GL$.
+\end{status}
+
+\section{Task 25: isolating the intrinsic affine branch}
+
+Task~25 asks whether the smooth structure can be obtained without transporting it backwards from the standard Poincar\'e group \cite{AristotleTask25_2026}.  A technical import issue makes the dependency discipline nontrivial: the frozen \code{Task10Affine.lean} contains both the intrinsic algebraic branch and the downstream standard comparison.  It therefore imports \code{Task10Compare}.
+
+Rather than accepting this comparison dependency, Task~25 introduces \code{Task25AffineIntrinsicBase.lean}, a comparison-free repackaging of the already frozen intrinsic affine definitions.  The algebraic formulas are unchanged.  A separate downstream file, \code{Task25AffineCompatibility.lean}, later proves agreement with the frozen Version-10 package; it is not imported by the intrinsic closure.
+
+The canonical topology and smooth structure on the concrete finite-dimensional real carrier $\Sspin$ are taken directly from mathlib's vector-space instances \cite{Mathlib2026}.  This is classified as \code{CANONICAL_INSTANCE}, not as a new continuous primitive.
+
+\section{The intrinsic adjoint and the skew model space}
+
+Let
+\begin{equation}
+\EndS=\operatorname{Hom}_{c,\R}(\Sspin,\Sspin)
+\end{equation}
+be the Banach algebra of continuous real-linear endomorphisms.  Finite dimensionality ensures that the already available real-linear automorphisms can be realized canonically in this continuous setting.
+
+Task~25 constructs an adjoint $A\mapsto A^\dagger$ directly from the frozen carrier and the form $\BS$.  The implementation is coordinate-explicit on the already fixed product carrier $\R\oplus(\mathrm{Fin}\ 3\to\R)$, using the canonical time element and the three canonical coordinate vectors.  Its defining characterization is
+\begin{equation}
+\boxed{
+\BS(x,A^\dagger y)=\BS(Ax,y)
+}
+\qquad\text{for all }x,y\in\Sspin.
+\label{eq:adjchar}
+\end{equation}
+The source proves linearity, involutive behavior as needed, anti-multiplicativity
+\begin{equation}
+(AB)^\dagger=B^\dagger A^\dagger,
+\label{eq:adjmul}
+\end{equation}
+and determinant preservation
+\begin{equation}
+\det(A^\dagger)=\det(A).
+\label{eq:detadj}
+\end{equation}
+No standard Minkowski matrix is used to define or prove these properties.
+
+The intrinsic skew model space is then
+\begin{equation}
+\boxed{
+\gAlg=\ker(\dagger+\mathrm{id})
+=\{A\in\EndS:A^\dagger=-A\}.
+}
+\label{eq:glalg}
+\end{equation}
+This finite-dimensional real normed space becomes the model space of the new Lorentz-group manifold.
+
+\section{Cayley closure of the intrinsic Lorentz group}
+
+\subsection{The rational chart}
+
+For $A\in\EndS$ define
+\begin{equation}
+\operatorname{cay}(A)=(1-A)^{-1}(1+A),
+\qquad
+\operatorname{icay}(X)=(X-1)(X+1)^{-1}.
+\label{eq:cayley}
+\end{equation}
+For $\|A\|<1$, $1-A$ is invertible in the Banach algebra.  The central Task-25 obligation is not merely to show that \eqref{eq:cayley} is an ambient unit, but that a skew $A$ lands in the specific intrinsic group \eqref{eq:GLdef}.
+
+\subsection{Lorentz-norm preservation}
+
+For $A^\dagger=-A$, the Cayley algebra gives
+\begin{equation}
+\operatorname{cay}(A)^\dagger\operatorname{cay}(A)=1.
+\label{eq:cayorth}
+\end{equation}
+Using \eqref{eq:adjchar}, Task~25 proves that \eqref{eq:cayorth} implies
+\begin{equation}
+\NS(\operatorname{cay}(A)x)=\NS(x).
+\label{eq:cayN}
+\end{equation}
+Thus the first defining condition of $\GL$ is obtained intrinsically.
+
+\subsection{Determinant one}
+
+Determinant preservation of the adjoint together with multiplicativity yields
+\begin{equation}
+\det(\operatorname{cay}(A))=1.
+\label{eq:caydet}
+\end{equation}
+This establishes the proper-component condition without importing $SO^+(1,3)$.
+
+\subsection{Future-component preservation}
+
+The time-orientation step is the most geometric part of the Cayley proof.  Task~25 considers the continuous path
+\begin{equation}
+t\longmapsto \operatorname{cay}(tA),
+\qquad 0\le t\le1.
+\label{eq:caypath}
+\end{equation}
+which starts at the identity.  Norm preservation prevents the image of a strictly future timelike reference vector from acquiring vanishing time coordinate.  An intermediate-value argument therefore prevents the path from crossing into the past component.  The endpoint satisfies
+\begin{equation}
+0<\bigl(\operatorname{cay}(A)1_{\Sspin}\bigr)_0.
+\label{eq:timepos}
+\end{equation}
+Combined with norm preservation, this supplies preservation of the selected future cone.
+
+Hence the three frozen defining properties are obtained simultaneously:
+\begin{equation}
+A\in\gAlg,\ \|A\|<1
+\quad\Longrightarrow\quad
+\operatorname{cay}(A)\in\GL.
+\label{eq:cayGL}
+\end{equation}
+Conversely, whenever $u+1$ is invertible, \code{icay} of an intrinsic Lorentz transformation is skew.  The two rational maps are inverse on the corresponding open domains.
+
+\section{An intrinsic manifold and Lie-group structure on the Lorentz group}
+
+The identity chart is obtained from the inverse Cayley map followed by the skew projection.  Its target is the open unit ball in $\gAlg$.  The source domain is defined by the open conditions that $u+1$ be invertible and that the inverse-Cayley coordinate have norm less than one.  Left translation produces charts around arbitrary $g\in\GL$.
+
+The transition maps are restrictions of ambient rational expressions built from addition, multiplication and inversion in $\EndS$.  Their smoothness is proved using the Banach-algebra smoothness of inversion on the unit locus.  Task~25 therefore installs
+\begin{equation}
+\operatorname{ChartedSpace}(\gAlg,\GL)
+\end{equation}
+and proves the genuine manifold endpoint
+\begin{equation}
+\mcode{Task25.isManifoldGLc}.
+\end{equation}
+
+The inclusion of $\GL$ into $\EndS$ is proved smooth.  Multiplication and inversion on $\GL$ are then proved smooth in the new atlas, producing
+\begin{equation}
+\boxed{
+\mcode{Task25.lieGroup_GLc}:
+\operatorname{LieGroup}(\GL).
+}
+\label{eq:GLlie}
+\end{equation}
+The joint evaluation map
+\begin{equation}
+\GL\times\Sspin\longrightarrow\Sspin,
+\qquad
+(L,x)\longmapsto Lx
+\label{eq:eval}
+\end{equation}
+is also proved smooth.
+
+\begin{boundary}[What ``intrinsic'' means here]
+Task~25 constructs a smooth Lie-group structure from the frozen carrier, form, cone and group conditions without transporting a manifold from a standard Lorentz group.  It does not separately prove a uniqueness theorem saying that no other compatible smooth atlas could exist.  The correct claim is therefore that an intrinsic smooth Lie-group structure is constructed, not that an abstractly unique smooth structure is characterized.
+\end{boundary}
+
+\section{Smooth closure of the affine group}
+
+For implementation convenience Task~25 uses the product carrier
+\begin{equation}
+G_{P,25}=\Sspin\times\GL
+\end{equation}
+with the frozen semidirect multiplication
+\begin{equation}
+(a,L)(b,K)=(a+Lb,LK).
+\label{eq:gpmul}
+\end{equation}
+The product manifold is a \code{CANONICAL_CONSTRUCTION}.  Smoothness of addition on $\Sspin$, multiplication and inversion on $\GL$, and the joint evaluation map \eqref{eq:eval} yield smooth multiplication and inversion on \eqref{eq:gpmul}.  Hence Task~25 installs a genuine Lie-group structure on $G_{P,25}$.
+
+The affine action
+\begin{equation}
+\operatorname{pact}_{25}((a,L),x)=a+Lx
+\label{eq:pact25}
+\end{equation}
+is proved jointly smooth as a map
+\begin{equation}
+G_{P,25}\times\Sspin\longrightarrow\Sspin.
+\end{equation}
+For every fixed $p\in G_{P,25}$, the source packages $x\mapsto\operatorname{pact}_{25}(p,x)$ as a genuine manifold diffeomorphism, with inverse supplied by $p^{-1}$.
+
+The original algebraic laws are retained: identity action, action composition, faithfulness and origin covariance are re-proved for the smooth package.  Finally
+\begin{equation}
+\mcode{Task25.gp25MulEquivGP}:\quad
+G_{P,25}\simeq_{\mathrm{Grp}}\GP
+\label{eq:gpcompat}
+\end{equation}
+and the actions agree pointwise.  The separate compatibility module that imports the frozen \code{Task10Affine} confirms that this is the original Version-10 algebraic object, not a replacement theory.
+
+The packaged Task-25 endpoint is
+\begin{equation}
+\mcode{Task25.affine_poincare_smooth_closure}.
+\end{equation}
+Its status is
+\begin{center}
+\code{AFFINE_POINCARE_SMOOTH_CLOSURE: PROVED_INTRINSIC}.
+\end{center}
+
+\section{Task 26: the two Version-10 branches meet}
+
+Task~26 is deliberately narrower than Task~25 \cite{AristotleTask26_2026}.  It asks only whether the genuine Mathlib group Lie algebra of the Task-25 $\GL$ agrees with the independently constructed Version-10 skew Lie algebra $\gB$.
+
+Mathlib's group Lie algebra is the tangent space at the identity equipped with the bracket induced from left-invariant vector fields.  Task~26 uses this actual object:
+\begin{equation}
+\mathfrak g_G:=\operatorname{GroupLieAlgebra}(\GL).
+\label{eq:groupLie}
+\end{equation}
+No surrogate commutator bracket is installed on \eqref{eq:groupLie} by definition.
+
+\subsection{Carrier equivalence}
+
+From $A^\dagger=-A$ and \eqref{eq:adjchar}, one immediately obtains
+\begin{equation}
+\BS(Ax,y)+\BS(x,Ay)=0.
+\end{equation}
+Thus an element of $\gAlg$ gives an element of $\gB$ after forgetting continuity.  Conversely, every finite-dimensional real-linear endomorphism is continuous, and the $\BS$-skew condition implies $A^\dagger=-A$.  The source packages these two directions as
+\begin{equation}
+\mcode{Task26.glAlgLinearEquivGB}:
+\quad
+\gAlg\simeq_{\R}\gB.
+\label{eq:carrierbridge}
+\end{equation}
+This is only a vector-space identification; it is not yet the Task-26 conclusion.
+
+\section{The Cayley normalization and the genuine group-Lie bracket}
+
+\subsection{Chart group law}
+
+Let $y,z$ be sufficiently small skew Cayley coordinates.  Task~26 proves the exact local expression
+\begin{equation}
+\operatorname{icay}\bigl(\operatorname{cay}(y)\operatorname{cay}(z)\bigr)
+=
+(1-y)^{-1}(y+z)(1+yz)^{-1}(1-y).
+\label{eq:chartlaw}
+\end{equation}
+Differentiating \eqref{eq:chartlaw} with respect to $z$ at $z=0$ gives
+\begin{equation}
+k\longmapsto(1+y)k(1-y).
+\label{eq:chartderiv}
+\end{equation}
+This becomes the pulled-back expression for the left-invariant vector field generated by $v$:
+\begin{equation}
+V_v(y)=(1+y)v(1-y).
+\label{eq:lvf}
+\end{equation}
+At $y=0$,
+\begin{equation}
+V_v(0)=v,
+\end{equation}
+and its derivative is
+\begin{equation}
+DV_v(0)[k]=kv-vk.
+\label{eq:dlvf}
+\end{equation}
+
+\subsection{The factor +2}
+
+With Mathlib's vector-field convention
+\begin{equation}
+[V,W](0)=DW(0)[V(0)]-DV(0)[W(0)],
+\end{equation}
+substitution of \eqref{eq:dlvf} yields
+\begin{align}
+[V_v,V_w](0)
+&=(vw-wv)-(wv-vw)\\
+&=2(vw-wv).
+\end{align}
+Thus the genuine group-Lie bracket in the raw Task-25 Cayley coordinates is
+\begin{equation}
+\boxed{
+[v,w]_{\mathfrak g_G}=2(vw-wv).
+}
+\label{eq:factor2}
+\end{equation}
+The principal normalization theorem is \code{Task26.groupLieBracket_eq}, with ambient form \code{Task26.ambG_bracket}.
+
+The coefficient in \eqref{eq:factor2} is not an anomaly and is not chosen to make the final theorem work.  It reflects the normalization of the Cayley parametrization itself.  As an ambient map into $\EndS$,
+\begin{equation}
+D_0\operatorname{cay}=2\,\mathrm{id}.
+\label{eq:dcay}
+\end{equation}
+Therefore a raw Cayley tangent coordinate $v$ represents the ambient infinitesimal endomorphism $2v$.
+
+\begin{remark}[Chart derivative versus ambient derivative]
+The source also proves that the manifold derivative of the local parametrization in its own Task-25 chart coordinates is the identity at zero.  This does not contradict \eqref{eq:dcay}.  The former statement differentiates between the model spaces of the chosen manifold charts; the latter differentiates the Cayley map as an ambient endomorphism-valued function.  Task~26 keeps these two derivatives distinct.
+\end{remark}
+
+\section{Recovery of the intrinsic Lorentz Lie algebra}
+
+Let
+\begin{equation}
+C:\mathfrak g_G\longrightarrow\gB
+\end{equation}
+be the carrier equivalence induced by \eqref{eq:carrierbridge}.  Because of \eqref{eq:dcay}, the actual ambient infinitesimal normalization is
+\begin{equation}
+\Phi(v)=2C(v).
+\label{eq:Phi}
+\end{equation}
+Task~26 proves bracket preservation directly:
+\begin{align}
+\Phi([v,w]_{\mathfrak g_G})
+&=2C\bigl(2(vw-wv)\bigr)\\
+&=4\,C(vw-wv),
+\end{align}
+whereas bilinearity of the commutator bracket on $\gB$ gives
+\begin{equation}
+[\Phi(v),\Phi(w)]_{\gB}
+=[2C(v),2C(w)]
+=4\,C(vw-wv).
+\end{equation}
+Hence
+\begin{equation}
+\Phi([v,w]_{\mathfrak g_G})
+=[\Phi(v),\Phi(w)]_{\gB}.
+\end{equation}
+The source packages the result as the genuine Lean Lie equivalence
+\begin{equation}
+\boxed{
+\mcode{Task26.groupLieAlgebraEquiv_gBLie}:
+\operatorname{GroupLieAlgebra}(\GL)
+\simeq_{\mathrm{Lie}}
+\gB.
+}
+\label{eq:main26}
+\end{equation}
+
+This is the principal mathematical result of Version~26.  The two independently generated Version-10 branches in \eqref{eq:v10fork} now satisfy the convergence diagram
+\begin{equation}
+\begin{array}{ccccc}
+(\Sspin,\BS,\Cone)&\longrightarrow&\GL
+&\longrightarrow&\Lie(\GL)\\
+&&&&\rotatebox{90}{$\simeq$}\\[-0.2em]
+(\Sspin,\BS)&\longrightarrow&&&\gB.
+\end{array}
+\label{eq:convergence}
+\end{equation}
+No $\mathfrak{so}(1,3)$ comparison is required to establish \eqref{eq:main26}.
+
+\section{Dependency closure and comparison firewall}
+
+The Task-25 intrinsic closure imports the Lorentz carrier and the minimum Version-10 algebraic structures needed for the affine package, together with its own new modules.  It explicitly avoids the standard comparison path.  The compatibility module that imports \code{Task10Affine} is downstream and inert with respect to the intrinsic smooth proof.
+
+Task~26 is even narrower.  Its mechanically recomputed project-module proof closure for \eqref{eq:main26} is exactly
+\begin{enumerate}[leftmargin=2.2em]
+\item \code{RequestProject.Task9SpinFactor},
+\item \code{RequestProject.Task10Base},
+\item \code{RequestProject.Task10Bivector},
+\item \code{RequestProject.Task25GLorTopology},
+\item \code{RequestProject.Task25GLorCayley},
+\item \code{RequestProject.Task25GLorSmooth},
+\item \code{RequestProject.Task26GLorLieAlgebra}.
+\end{enumerate}
+In particular it contains none of
+\begin{equation}
+\begin{gathered}
+\text{Task10Compare},\ \text{Task10LieCompare},\ \text{Task11Compare},\ \text{Task11SL2},\\
+SO^+(1,3),\ \Poincare,\ SL(2,\mathbb C),\ \text{Pauli},\\
+\text{Task25GPSmooth},\ \text{Task25AffineCompatibility},\ \text{or Tasks 15--24}.
+\end{gathered}
+\end{equation}
+The exterior-square equivalence $\Lambda^2\Sspin\simeq\gB$ is also not used in Task~26.
+
+\begin{boundary}[Version 24 is not a premise]
+The causal-order topology recovery of Version~24 is a parallel branch result.  It is neither imported nor used in the smooth-affine or Lie-algebra proofs presented here.  Version numbering records the chronological research sequence, whereas the proof closure records the mathematical dependency sequence.
+\end{boundary}
+
+\section{Engineering provenance and source retention}
+
+The supplied artifacts use Lean~4.28.0 and mathlib revision
+\begin{center}
+\code{8f9d9cff6bd728b17a24e163c9402775d9e6a365}.
+\end{center}
+The Task-26 report states that the full cumulative project builds successfully with 8165 jobs and zero errors \cite{AristotleTask26_2026,Lean4_2026}.  The principal endpoints are audited by \texttt{\#print axioms}; the reported result is exactly
+\begin{equation}
+[\texttt{propext},\ \texttt{Classical.choice},\ \texttt{Quot.sound}].
+\end{equation}
+No Task-25/26 source contains \code{sorry}, \code{admit}, a project \code{axiom}, \code{unsafe}, \code{native_decide}, or \code{implemented_by}.
+
+An editorial byte-hash comparison of the supplied successive Aristotle archives gives:
+\begin{longtable}{p{0.23\textwidth}r p{0.49\textwidth}}
+\toprule
+\textbf{Transition} & \textbf{Lean files} & \textbf{Result}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Transition} & \textbf{Lean files} & \textbf{Result}\\
+\midrule
+\endhead
+pre-Task-25 $\to$ Task~25 & $130\to137$ & All 130 earlier Lean files byte-identical; exactly seven Task-25 modules added.\\
+Task~25 $\to$ Task~26 & $137\to139$ & All 137 earlier Lean files byte-identical; exactly two Task-26 modules added.\\
+\bottomrule
+\end{longtable}
+The pre-Task-25 archive happens chronologically to contain the separate Version-24 branch.  Its use in this paragraph is only as an engineering retention checkpoint; it is not a mathematical dependency of Version~26.
+
+The seven Task-25 modules are
+\begin{enumerate}[leftmargin=2.2em]
+\item \code{Task25AffineIntrinsicBase.lean},
+\item \code{Task25GLorTopology.lean},
+\item \code{Task25GLorCayley.lean},
+\item \code{Task25GLorSmooth.lean},
+\item \code{Task25GPSmooth.lean},
+\item \code{Task25Final.lean},
+\item \code{Task25AffineCompatibility.lean}.
+\end{enumerate}
+Task~26 adds only
+\begin{enumerate}[leftmargin=2.2em]
+\item \code{Task26GLorLieAlgebra.lean},
+\item \code{Task26Final.lean}.
+\end{enumerate}
+
+Task~25 records several abandoned routes as engineering provenance: a closed-subgroup theorem was unavailable in the pinned mathlib; a generic regular-level-set/submanifold route could not be packaged by the available API; exponential charts would have introduced substantially more analysis; and several continuous-linear-map smoothness proofs required local rerouting around typeclass-instance mismatches.  Task~26 similarly records failed intermediate derivative and typeclass formulations before the final ambient-vector-field route closed.  These are engineering facts, not mathematical obstructions.
+
+\section{Consolidated theorem-level ledger}
+
+{\small
+\begin{tabularx}{\textwidth}{p{0.25\textwidth} X p{0.22\textwidth}}
+\toprule
+\textbf{Object/result} & \textbf{Principal declaration} & \textbf{Status / origin}\\
+\midrule
+Algebraic affine group $\GP$ & \code{Task10.GP} & \code{DERIVED} / Task 10\\
+Faithful affine action & \code{Task10.pact_faithful} & \code{PROVED_INTRINSIC} / Task 10\\
+Origin covariance & \code{Task10.pact_conj_translate} & \code{PROVED_INTRINSIC} / Task 10\\
+$\BS$-skew Lie algebra $\gB$ & \code{Task10.gBLie} & \code{PROVED_INTRINSIC} / Task 10\\
+Intrinsic Lorentz manifold & \code{Task25.isManifoldGLc} & \code{PROVED_INTRINSIC} / Task 25\\
+Intrinsic Lorentz Lie group & \code{Task25.lieGroup_GLc} & \code{PROVED_INTRINSIC} / Task 25\\
+Smooth Lorentz evaluation & \code{Task25.contMDiff_glEval} & \code{PROVED_INTRINSIC} / Task 25\\
+Smooth affine Lie group & Task-25 \code{GP25} instance & \code{PROVED_INTRINSIC} / Task 25\\
+Joint smooth affine action & \code{Task25.GP25.contMDiff_pact} & \code{PROVED_INTRINSIC} / Task 25\\
+Fixed affine diffeomorphism & \code{Task25.GP25.pactDiffeo} & \code{PROVED_INTRINSIC} / Task 25\\
+Smooth/algebraic GP agreement & \code{Task25.gp25MulEquivGP} & \code{PROVED_INTRINSIC} / Task 25\\
+Raw Cayley bracket normalization & \code{Task26.groupLieBracket_eq} & \code{PROVED_INTRINSIC} / Task 26\\
+$\Lie(\GL)\simeq\gB$ & \code{Task26.groupLieAlgebraEquiv_gBLie} & \code{PROVED_INTRINSIC} / Task 26\\
+$\GP\simeq\R^{1,3}\rtimes SO^+(1,3)$ & \code{Task10.gpMulEquivPoincare} & \code{STANDARD_IDENTIFICATION} / Task 10\\
+\bottomrule
+\end{tabularx}
+}
+
+The two new closure statements are therefore
+\begin{center}
+\code{AFFINE_POINCARE_SMOOTH_CLOSURE: PROVED_INTRINSIC}
+\end{center}
+and
+\begin{center}
+\code{INTRINSIC_LIE_ALGEBRA_RECOVERY: PROVED_INTRINSIC}.
+\end{center}
+
+\section{What Version 26 does not claim}
+
+The branch is closed only through the milestones proved in Tasks~25 and 26.  The following remain downstream and are not used here:
+\begin{itemize}[leftmargin=2.2em]
+\item a Lie-group isomorphism from the new intrinsic smooth $\GP$ to the standard Poincar\'e Lie group;
+\item the Lie algebra $\Lie(\GP)$ and its identification with a semidirect product $\Sspin\rtimes\gB$;
+\item identification with the standard Poincar\'e Lie algebra $\mathfrak{iso}(1,3)$;
+\item differentiation of the affine action to affine vector fields;
+\item exponential maps and one-parameter subgroups;
+\item canonical selection or classification of boost and rotation generators;
+\item adjoint or coadjoint representations, Casimir invariants, representation theory, Wigner classification, mass, spin, or particle interpretation;
+\item Haar measure or a canonical normalization of such a measure;
+\item any result from the Version-24 Alexandrov-topology branch, shell geometry, Hodge theory, Clifford theory, or field theory as a premise of the present closure.
+\end{itemize}
+
+No claim is made here that additional input is required for these downstream constructions.  Their absence is classified as \code{NOT_YET_FORMALIZED} or \code{OPEN} unless and until a formal obstruction proves otherwise.
+
+\section{Conclusion}
+
+Version~10 already contained two structures that, at that time, were only known to be algebraically compatible with standard Lorentz/Poincar\'e mathematics: the affine semidirect product $\GP$ built from the intrinsic Lorentz group, and the independently constructed $\BS$-skew Lie algebra $\gB$.  Tasks~25 and 26 remove two substantial formal gaps without using the standard comparison layer as construction data.
+
+Task~25 proves that the intrinsic Lorentz group itself supports an explicitly constructed smooth atlas and a genuine Lie-group structure.  This is achieved by deriving an intrinsic adjoint, using its skew kernel as model space, and proving that the Cayley transform stays inside the exact norm-, cone-, and determinant-preserving group already frozen in Version~10.  The affine semidirect product then becomes a genuine Lie group acting jointly smoothly and faithfully on the carrier.
+
+Task~26 differentiates this newly completed group rather than postulating the expected infinitesimal algebra.  The genuine Mathlib group-Lie bracket is computed in the actual Cayley coordinates, producing the derived coefficient $+2$.  After applying precisely the corresponding ambient tangent normalization, the resulting Lie algebra is proved Lie-isomorphic to the independently constructed Version-10 $\gB$.
+
+The consolidated branch therefore closes the diagram
+\begin{equation}
+\boxed{
+\begin{array}{c}
+(\Sspin,\NS,\BS,\Cone)\\
+\Downarrow\\
+\GL\\
+\Downarrow\ \text{Task 25}\\
+\GL\ \text{as an intrinsic Lie group}\\
+\Downarrow\\
+\GP=\Sspin\rtimes\GL\ \text{as an intrinsic affine Lie group}
+\end{array}
+\qquad
+\begin{array}{c}
+(\Sspin,\BS)\\
+\Downarrow\ \text{Task 10}\\
+\gB\\
+\Uparrow\ \simeq_{\mathrm{Lie}}\\
+\Lie(\GL)\\
+\Uparrow\ \text{Task 26}
+\end{array}
+}
+\end{equation}
+without importing $SO^+(1,3)$, the standard Poincar\'e Lie group, or $\mathfrak{so}(1,3)$ as a construction premise.  The affine/Poincar\'e branch is therefore closed at the level of smooth group structure and Lorentz infinitesimal-algebra recovery, while its further zero-new-input frontier remains a separate research question.
+
+\printbibliography
+
+\end{document}
